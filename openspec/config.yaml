@@ -48,6 +48,16 @@ context: |
   - Las claves de proveedores nunca llegan al navegador. La telemetría excluye
     nombres, correos y respuestas libres.
 
+  Identidad visual: un universo propio de magia y fantasía con espíritu de
+  cuento clásico (cálido, luminoso, encantador, con animaciones suaves). La
+  referencia es la sensación de las películas de animación de Disney, pero
+  todo es original de Nubo: nunca uses personajes, nombres, logotipos,
+  tipografías propietarias, siluetas reconocibles (como su castillo), música ni
+  otros elementos de Disney o de cualquier otra marca. Cada recurso gráfico,
+  tipográfico o sonoro debe tener origen y licencia registrados. La corrección
+  de un error anima, nunca castiga. El panel adulto usa una variante más sobria
+  de la misma identidad.
+
   Nivel de calidad: PC y tableta, ratón y tacto, zonas táctiles de al menos
   44x44 px CSS, foco visible, señales que no dependan solo del color, audio
   repetible y respuestas pendientes conservadas sin conexión. La interfaz
