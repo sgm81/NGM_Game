@@ -85,6 +85,25 @@ importers:
         specifier: ^3.2.0
         version: 3.2.7(@types/node@22.20.8)(jsdom@26.1.0)
 
+  packages/exercise-generators:
+    dependencies:
+      '@nubo/exercise-engine':
+        specifier: workspace:*
+        version: link:../exercise-engine
+      '@nubo/shared-types':
+        specifier: workspace:*
+        version: link:../shared-types
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.8
+        version: 22.20.8
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/node@22.20.8)(jsdom@26.1.0)
+
   packages/shared-types:
     devDependencies:
       typescript:
