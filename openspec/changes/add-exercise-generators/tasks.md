@@ -8,12 +8,12 @@
 
 ## 2. Plantillas y validación (RF19)
 
-- [ ] 2.1 Implementar la disposición de objetos y los validadores de D5 (sin solapamiento, márgenes, opciones distintas y en rango, única correcta); verificar con pruebas que detectan una disposición solapada y una opción duplicada construidas a mano
-- [ ] 2.2 Implementar la plantilla de contar con niveles 1 y 2 y sus enunciados (D4); verificar con 100 variantes por nivel los escenarios «Rango de conteo por nivel» y «Ocho objetos, el enunciado y la solución coinciden»
-- [ ] 2.3 Implementar la plantilla de comparar con niveles 1 y 2 (lado correcto al 50 %, sin empates); verificar con 100 variantes por nivel el escenario «Comparación sin empates» y que el lado correcto sale entre el 35 % y el 65 % de las veces
-- [ ] 2.4 Implementar la plantilla de sumar con niveles 1 y 2; verificar con 100 variantes por nivel el escenario «Suma dentro del rango»
-- [ ] 2.5 Implementar la regeneración de variantes inválidas con `intento + 1`; verificar «Cien variantes válidas por plantilla y nivel» y «Una variante inválida no llega al niño» con una semilla forzada a fallar
-- [ ] 2.6 Verificar «Misma semilla, mismo ejercicio» generando dos veces cada plantilla y nivel y comparando el resultado completo
+- [x] 2.1 Implementar la disposición de objetos y los validadores de D5 (sin solapamiento, márgenes, opciones distintas y en rango, única correcta); verificar con pruebas que detectan una disposición solapada y una opción duplicada construidas a mano
+- [x] 2.2 Implementar la plantilla de contar con niveles 1 y 2 y sus enunciados (D4); verificar con 100 variantes por nivel los escenarios «Rango de conteo por nivel» y «Ocho objetos, el enunciado y la solución coinciden»
+- [x] 2.3 Implementar la plantilla de comparar con niveles 1 y 2 (lado correcto al 50 %, sin empates); verificar con 100 variantes por nivel el escenario «Comparación sin empates» y que el lado correcto sale entre el 35 % y el 65 % de las veces
+- [x] 2.4 Implementar la plantilla de sumar con niveles 1 y 2; verificar con 100 variantes por nivel el escenario «Suma dentro del rango»
+- [x] 2.5 Implementar la regeneración de variantes inválidas con `intento + 1`; verificar «Cien variantes válidas por plantilla y nivel» y «Una variante inválida no llega al niño» con una semilla forzada a fallar
+- [x] 2.6 Verificar «Misma semilla, mismo ejercicio» generando dos veces cada plantilla y nivel y comparando el resultado completo
 
 ## 3. Selección y no repetición
 
