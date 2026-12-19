@@ -36,7 +36,7 @@ export const fonts = {
 } as const;
 
 export const textSizes = {
-  option: '3rem',
+  option: '3.5rem',
   prompt: '1.75rem',
   button: '1.375rem',
   body: '1.125rem',

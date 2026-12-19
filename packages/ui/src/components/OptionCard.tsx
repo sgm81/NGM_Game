@@ -26,10 +26,10 @@ export function OptionCard({
       type={type}
       data-state={state}
       className={cn(
-        'relative flex min-h-32 w-full cursor-pointer items-center justify-center rounded-card border-4 bg-parchment',
+        'relative flex min-h-36 w-full cursor-pointer items-center justify-center rounded-card border-4 bg-parchment',
         'font-sans text-option font-semibold text-ink shadow-soft transition-transform duration-(--duration-fast) enabled:active:scale-95',
         'disabled:cursor-default',
-        (state === 'idle' || state === 'disabled') && 'border-magic',
+        (state === 'idle' || state === 'disabled') && 'border-snow',
         showCheck && 'border-success shadow-glow',
         showQuestion && 'border-dashed border-encourage bg-mist',
         className,

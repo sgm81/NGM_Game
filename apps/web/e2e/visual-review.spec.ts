@@ -21,6 +21,7 @@ for (const [sizeName, size] of SIZES) {
     await page.getByTestId('pause').click();
     await shot('4-pausa');
     await page.getByTestId('resume').click();
+    await page.clock.runFor(300 * SECOND); // half of the star trail is lit
     await shot('2-ejercicio');
     await answerCorrectly(page);
     await page.clock.runFor(150);

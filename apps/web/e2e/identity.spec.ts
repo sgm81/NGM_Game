@@ -143,6 +143,37 @@ test.describe('mascot layout (D5)', () => {
   }
 });
 
+test.describe('decorations stay in the safe zone', () => {
+  for (const [name, size] of [['1280×800', DESKTOP], ['820×1180', TABLET]] as const) {
+    test(`islands and clouds never touch the content at ${name}`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await startActivity(page);
+      await answerWrongly(page); // the tallest state: feedback and Pause both visible
+      await expect(page.getByTestId('feedback')).toBeVisible();
+      const content = [
+        page.locator('header'),
+        page.getByTestId('mascot-zone'),
+        page.getByTestId('prompt'),
+        page.getByTestId('feedback'),
+        page.getByTestId('pause'),
+        ...(await page.locator('[data-testid^="option-"]').all()),
+      ];
+      const boxes = [];
+      for (const c of content) boxes.push((await c.boundingBox())!);
+      const decorations = await page.locator('[data-decoration]').all();
+      expect(decorations.length).toBeGreaterThan(0);
+      for (const decoration of decorations) {
+        const d = (await decoration.boundingBox())!;
+        for (const b of boxes) {
+          const overlaps =
+            d.x < b.x + b.width && d.x + d.width > b.x && d.y < b.y + b.height && d.y + d.height > b.y;
+          expect(overlaps, `decoration ${JSON.stringify(d)} overlaps content ${JSON.stringify(b)}`).toBe(false);
+        }
+      }
+    });
+  }
+});
+
 test.describe('star path', () => {
   test('lights up with active time and keeps its progressbar semantics', async ({ page }) => {
     await startActivity(page);
@@ -150,7 +181,8 @@ test.describe('star path', () => {
     const bar = page.getByRole('progressbar');
     await expect(bar).toHaveAttribute('aria-valuenow', '300');
     await expect(bar).toHaveAttribute('aria-valuemax', '600');
-    await expect(page.locator('[data-lit="true"]')).toHaveCount(5);
+    await expect(bar).toHaveAttribute('data-progress', '0.500');
+    await expect(page.locator('[data-lit]')).toHaveCount(0); // a trail, not scoring stars
     await expect(page.getByTestId('star-path-fill')).toHaveCSS('width', /.+/);
   });
 });

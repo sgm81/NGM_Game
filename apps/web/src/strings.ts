@@ -2,7 +2,9 @@
 export const strings = {
   appName: 'Nubo',
   loadingApp: 'Despertando la magia…',
-  welcomeTitle: '¡Hola, explorador!',
+  // Gender-neutral on purpose, and it must not contain "Nubo": the smoke test looks up the
+  // heading named "Nubo" by substring, and a second match would break it.
+  welcomeTitle: '¡Hola!',
   welcomeText: 'Vamos a jugar con las estrellas del cielo.',
   start: 'Empezar',
   loadingExercise: 'Preparando la magia…',

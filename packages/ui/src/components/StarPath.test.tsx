@@ -2,26 +2,25 @@ import { render, screen } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { StarPath } from './StarPath';
 
-const lit = (c: HTMLElement) => c.querySelectorAll('[data-lit="true"]').length;
-
 describe('StarPath', () => {
-  it('lights half of the path at 300 of 600 seconds and reports it as a progressbar', () => {
-    const { container } = render(<StarPath elapsedMs={300_000} totalMs={600_000} label="Tiempo" />);
+  it('fills half of the trail at 300 of 600 seconds and reports it as a progressbar', () => {
+    render(<StarPath elapsedMs={300_000} totalMs={600_000} label="Tiempo" />);
     const bar = screen.getByRole('progressbar', { name: 'Tiempo' });
     expect(bar.getAttribute('aria-valuenow')).toBe('300');
     expect(bar.getAttribute('aria-valuemin')).toBe('0');
     expect(bar.getAttribute('aria-valuemax')).toBe('600');
-    expect(lit(container)).toBe(5);
-    expect(container.querySelectorAll('[data-lit]').length).toBe(10);
+    expect(bar.getAttribute('data-progress')).toBe('0.500');
     expect(screen.getByTestId('star-path-fill').style.width).toBe('50%');
+    expect(screen.getByTestId('star-path-comet').style.left).toBe('50%');
   });
 
-  it('starts dark, ends fully lit and has no visible numbers', () => {
+  it('starts empty, ends full and shows no numbers or scoring stars', () => {
     const start = render(<StarPath elapsedMs={0} totalMs={600_000} label="Tiempo" />);
-    expect(lit(start.container)).toBe(0);
+    expect(screen.getByTestId('star-path-fill').style.width).toBe('0%');
     expect(start.container.textContent).toBe('');
+    expect(start.container.querySelectorAll('svg').length).toBe(1); // only the comet
     start.unmount();
-    const end = render(<StarPath elapsedMs={600_000} totalMs={600_000} label="Tiempo" />);
-    expect(lit(end.container)).toBe(10);
+    render(<StarPath elapsedMs={600_000} totalMs={600_000} label="Tiempo" />);
+    expect(screen.getByTestId('star-path-fill').style.width).toBe('100%');
   });
 });

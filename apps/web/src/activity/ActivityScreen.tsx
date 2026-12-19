@@ -80,6 +80,7 @@ export function ActivityScreen(props: UseActivityOptions = {}) {
         showTime && (
           <>
             <StarPath
+              className="flex-1"
               elapsedMs={elapsedMs}
               totalMs={ACTIVITY_DURATION_MS}
               label={strings.timeLabel}
@@ -164,35 +165,40 @@ export function ActivityScreen(props: UseActivityOptions = {}) {
               );
             })}
           </ul>
-          {feedback && context.lastAnswer && (
-            <Panel
-              role="status"
-              data-testid="feedback"
-              className="nubo-fade-in flex items-center gap-3 text-prompt font-semibold"
-            >
-              {result === 'correct' ? (
-                <>
-                  <CheckIcon className="size-10 shrink-0" />
-                  <span>
-                    <span className="sr-only">✓ </span>
-                    {strings.correct}
-                  </span>
-                </>
-              ) : (
-                <>
-                  <CloudQuestionIcon className="size-10 shrink-0" />
-                  <span>{strings.incorrect(solutionLabel)}</span>
-                </>
-              )}
-            </Panel>
-          )}
-          {(canAnswer || feedback) && (
-            <div>
-              <MagicButton variant="secondary" data-testid="pause" onClick={() => send({ type: 'PAUSE' })}>
+          <div className="flex min-h-24 items-center gap-5">
+            {feedback && context.lastAnswer && (
+              <Panel
+                role="status"
+                data-testid="feedback"
+                className="nubo-fade-in flex flex-1 items-center gap-3 py-4 text-prompt font-semibold"
+              >
+                {result === 'correct' ? (
+                  <>
+                    <CheckIcon className="size-10 shrink-0" />
+                    <span>
+                      <span className="sr-only">✓ </span>
+                      {strings.correct}
+                    </span>
+                  </>
+                ) : (
+                  <>
+                    <CloudQuestionIcon className="size-10 shrink-0" />
+                    <span>{strings.incorrect(solutionLabel)}</span>
+                  </>
+                )}
+              </Panel>
+            )}
+            {(canAnswer || feedback) && (
+              <MagicButton
+                variant="secondary"
+                className="ml-auto"
+                data-testid="pause"
+                onClick={() => send({ type: 'PAUSE' })}
+              >
                 {strings.pause}
               </MagicButton>
-            </div>
-          )}
+            )}
+          </div>
         </section>
       )}
 

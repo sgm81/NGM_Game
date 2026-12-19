@@ -19,7 +19,7 @@ const STARS = Array.from({ length: 46 }, (_, i) => ({
 
 function Island({ x, y, scale, delay }: { x: number; y: number; scale: number; delay: number }) {
   return (
-    <g transform={`translate(${x} ${y}) scale(${scale})`}>
+    <g data-decoration="island" transform={`translate(${x} ${y}) scale(${scale})`}>
       <g className="nubo-drift" style={{ animationDelay: `${delay}s` }}>
         <path d="M-90 0 Q-70 70 -20 96 Q0 108 20 96 Q70 70 90 0 Z" style={fill('ink-soft')} />
         <path d="M-40 40 Q-20 70 0 86 Q-10 60 -40 40 Z" opacity="0.5" style={fill('ink')} />
@@ -37,7 +37,7 @@ function Island({ x, y, scale, delay }: { x: number; y: number; scale: number; d
 
 function Cloud({ x, y, scale, opacity = 0.9 }: { x: number; y: number; scale: number; opacity?: number }) {
   return (
-    <g transform={`translate(${x} ${y}) scale(${scale})`} opacity={opacity} style={fill('snow')}>
+    <g data-decoration="cloud" transform={`translate(${x} ${y}) scale(${scale})`} opacity={opacity} style={fill('snow')}>
       <ellipse cx="0" cy="0" rx="90" ry="26" />
       <circle cx="-30" cy="-18" r="28" />
       <circle cx="18" cy="-26" r="34" />
@@ -46,7 +46,7 @@ function Cloud({ x, y, scale, opacity = 0.9 }: { x: number; y: number; scale: nu
   );
 }
 
-/** Layered fairy-tale sky: gradient, stars, floating islands and clouds. Original artwork. */
+/** Gradient and tiny stars. Full screen; stars are too small to disturb any content. */
 export function SkyArt() {
   return (
     <>
@@ -70,19 +70,24 @@ export function SkyArt() {
           />
         ))}
       </g>
-      <g>
-        <circle cx="1020" cy="120" r="70" opacity="0.22" style={fill('star')} />
-        <circle cx="1020" cy="120" r="44" style={fill('star')} />
-        <circle cx="1006" cy="108" r="9" opacity="0.35" style={fill('gold')} />
-        <circle cx="1032" cy="134" r="6" opacity="0.35" style={fill('gold')} />
-      </g>
-      <Island x={210} y={300} scale={0.9} delay={0} />
-      <Island x={930} y={430} scale={0.7} delay={2} />
-      <Island x={600} y={200} scale={0.45} delay={4} />
-      <Cloud x={120} y={640} scale={1.4} />
-      <Cloud x={520} y={700} scale={1.7} opacity={0.95} />
-      <Cloud x={1000} y={650} scale={1.5} />
-      <Cloud x={800} y={290} scale={0.7} opacity={0.55} />
+    </>
+  );
+}
+
+/**
+ * Floating islands and clouds. They live in a reserved band at the bottom of the screen (the safe
+ * zone below all content), so they never sit behind the header, prompt, options or mascot.
+ * Every decoration carries data-decoration so tests can check it against the content.
+ */
+export function HorizonArt() {
+  return (
+    <>
+      <Island x={190} y={104} scale={0.55} delay={0} />
+      <Island x={1010} y={96} scale={0.45} delay={2} />
+      <Cloud x={90} y={232} scale={1.1} />
+      <Cloud x={420} y={248} scale={1.3} opacity={0.95} />
+      <Cloud x={760} y={240} scale={1.0} />
+      <Cloud x={1110} y={236} scale={1.2} />
     </>
   );
 }
