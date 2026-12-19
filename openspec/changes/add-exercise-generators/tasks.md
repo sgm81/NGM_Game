@@ -2,23 +2,23 @@
 
 ## 1. Tipos y base de generación
 
-- [ ] 1.1 Ampliar `Exercise` en `packages/shared-types` con `skill`, `level`, `theme`, `objectKind`, `params` (unión por plantilla), `exposure` y `options[].kind` (diseño D3); adaptar `buildStubExercise` y verificar que `pnpm typecheck` y `pnpm test` pasan
-- [ ] 1.2 Crear `packages/exercise-generators` con Vitest y la prueba de independencia (sin React, DOM ni almacenamiento) copiada del motor; verificar que la prueba falla al importar `react`
-- [ ] 1.3 Implementar el PRNG de D2 (`mulberry32` + FNV-1a, `int`, `pick`, `shuffle`); verificar con Vitest que la misma cadena da la misma secuencia y que `int(1, 10)` cubre todo el rango en 10.000 tiradas
+- [x] 1.1 Ampliar `Exercise` en `packages/shared-types` con `skill`, `level`, `theme`, `objectKind`, `params` (unión por plantilla), `exposure` y `options[].kind` (diseño D3); adaptar `buildStubExercise` y verificar que `pnpm typecheck` y `pnpm test` pasan
+- [x] 1.2 Crear `packages/exercise-generators` con Vitest y la prueba de independencia (sin React, DOM ni almacenamiento) copiada del motor; verificar que la prueba falla al importar `react`
+- [x] 1.3 Implementar el PRNG de D2 (`mulberry32` + FNV-1a, `int`, `pick`, `shuffle`); verificar con Vitest que la misma cadena da la misma secuencia y que `int(1, 10)` cubre todo el rango en 10.000 tiradas
 
 ## 2. Plantillas y validación (RF19)
 
-- [ ] 2.1 Implementar la disposición de objetos y los validadores de D5 (sin solapamiento, márgenes, opciones distintas y en rango, única correcta); verificar con pruebas que detectan una disposición solapada y una opción duplicada construidas a mano
-- [ ] 2.2 Implementar la plantilla de contar con niveles 1 y 2 y sus enunciados (D4); verificar con 100 variantes por nivel los escenarios «Rango de conteo por nivel» y «Ocho objetos, el enunciado y la solución coinciden»
-- [ ] 2.3 Implementar la plantilla de comparar con niveles 1 y 2 (lado correcto al 50 %, sin empates); verificar con 100 variantes por nivel el escenario «Comparación sin empates» y que el lado correcto sale entre el 35 % y el 65 % de las veces
-- [ ] 2.4 Implementar la plantilla de sumar con niveles 1 y 2; verificar con 100 variantes por nivel el escenario «Suma dentro del rango»
-- [ ] 2.5 Implementar la regeneración de variantes inválidas con `intento + 1`; verificar «Cien variantes válidas por plantilla y nivel» y «Una variante inválida no llega al niño» con una semilla forzada a fallar
-- [ ] 2.6 Verificar «Misma semilla, mismo ejercicio» generando dos veces cada plantilla y nivel y comparando el resultado completo
+- [x] 2.1 Implementar la disposición de objetos y los validadores de D5 (sin solapamiento, márgenes, opciones distintas y en rango, única correcta); verificar con pruebas que detectan una disposición solapada y una opción duplicada construidas a mano
+- [x] 2.2 Implementar la plantilla de contar con niveles 1 y 2 y sus enunciados (D4); verificar con 100 variantes por nivel los escenarios «Rango de conteo por nivel» y «Ocho objetos, el enunciado y la solución coinciden»
+- [x] 2.3 Implementar la plantilla de comparar con niveles 1 y 2 (lado correcto al 50 %, sin empates); verificar con 100 variantes por nivel el escenario «Comparación sin empates» y que el lado correcto sale entre el 35 % y el 65 % de las veces
+- [x] 2.4 Implementar la plantilla de sumar con niveles 1 y 2; verificar con 100 variantes por nivel el escenario «Suma dentro del rango»
+- [x] 2.5 Implementar la regeneración de variantes inválidas con `intento + 1`; verificar «Cien variantes válidas por plantilla y nivel» y «Una variante inválida no llega al niño» con una semilla forzada a fallar
+- [x] 2.6 Verificar «Misma semilla, mismo ejercicio» generando dos veces cada plantilla y nivel y comparando el resultado completo
 
 ## 3. Selección y no repetición
 
-- [ ] 3.1 Implementar `createGeneratedExerciseSource` con la rotación de D7 y la no repetición sin estado de D6 (caché por sesión); verificar «Rotación de habilidades» y «Cinco ejercicios seguidos distintos» sobre 300 ejercicios
-- [ ] 3.2 Verificar con Vitest que el motor de actividad funciona con la fuente generada: una actividad simulada de 600 s con el reloj falso presenta ejercicios de las tres habilidades y la recuperación tras recarga devuelve el mismo ejercicio
+- [x] 3.1 Implementar `createGeneratedExerciseSource` con la rotación de D7 y la no repetición sin estado de D6 (caché por sesión); verificar «Rotación de habilidades» y «Cinco ejercicios seguidos distintos» sobre 300 ejercicios
+- [x] 3.2 Verificar con Vitest que el motor de actividad funciona con la fuente generada: una actividad simulada de 600 s con el reloj falso presenta ejercicios de las tres habilidades y la recuperación tras recarga devuelve el mismo ejercicio
 
 ## 4. Escenas y temas
 
