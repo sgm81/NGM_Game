@@ -22,18 +22,18 @@
 
 ## 4. Escenas y temas
 
-- [ ] 4.1 Crear `packages/exercise-renderers` con los objetos SVG propios de los tres temas (D8), registrados en `assets/REGISTRO.md`; verificar que la prueba de registro de recursos pasa
-- [ ] 4.2 Implementar `CountingScene` y `AdditionScene` con cifras en `OptionCard` y `data-object` por objeto; verificar con pruebas de componente que el número de objetos coincide con los parámetros y que «Sumar muestra dos grupos» se cumple
-- [ ] 4.3 Implementar `ComparisonScene` con los grupos como opciones táctiles (`option-left` y `option-right`); verificar con una prueba de componente que tocar un grupo envía `SUBMIT` con su id
-- [ ] 4.4 Verificar con una prueba de componente «El tema no cambia la solución» dibujando un ejercicio con dos temas
+- [x] 4.1 Crear `packages/exercise-renderers` con los objetos SVG propios de los tres temas (D8), registrados en `assets/REGISTRO.md`; verificar que la prueba de registro de recursos pasa
+- [x] 4.2 Implementar `CountingScene` y `AdditionScene` con cifras en `OptionCard` y `data-object` por objeto; verificar con pruebas de componente que el número de objetos coincide con los parámetros y que «Sumar muestra dos grupos» se cumple
+- [x] 4.3 Implementar `ComparisonScene` con los grupos como opciones táctiles (`option-left` y `option-right`); verificar con una prueba de componente que tocar un grupo envía `SUBMIT` con su id
+- [x] 4.4 Verificar con una prueba de componente «El tema no cambia la solución» dibujando un ejercicio con dos temas
 
 ## 5. Integración en la web
 
-- [ ] 5.1 Sustituir `stubExerciseSource` por la fuente generada en `useActivity` y las opciones por `<ExerciseScene>` en `ActivityScreen`, manteniendo corrección, mascota y `data-testid`; descartar al restaurar las sesiones sin `params` (D3); verificar que `pnpm build` pasa y que la app arranca con `pnpm dev`
-- [ ] 5.2 Añadir en `e2e/helpers.ts` el ayudante que lee `currentExercise.solutionOptionId` de IndexedDB y usarlo en todos los e2e en lugar del enunciado; verificar que los e2e existentes pasan
-- [ ] 5.3 Añadir e2e con `page.clock` pausado: una actividad que responde bien a varias plantillas, comparar tocando un grupo, y «Recargar no cambia la escena» comparando las posiciones de `[data-object]` antes y después de recargar
-- [ ] 5.4 Añadir el e2e de «Nada se sale ni se solapa» sobre 20 ejercicios de cada plantilla en 1280×800 y 820×1180, y el de «Cifras grandes en contar»; verificar que pasan
-- [ ] 5.5 Añadir a las capturas de revisión visual (de `add-visual-identity`) una por plantilla y tema, y actualizar el `Readme.md` con la descripción de las plantillas y cómo añadir una nueva; verificar que la CI del PR publica las capturas
+- [x] 5.1 Sustituir `stubExerciseSource` por la fuente generada en `useActivity` y las opciones por `<ExerciseScene>` en `ActivityScreen`, manteniendo corrección, mascota y `data-testid`; descartar al restaurar las sesiones sin `params` (D3); verificar que `pnpm build` pasa y que la app arranca con `pnpm dev`
+- [x] 5.2 Añadir en `e2e/helpers.ts` el ayudante que lee `currentExercise.solutionOptionId` de IndexedDB y usarlo en todos los e2e en lugar del enunciado; verificar que los e2e existentes pasan
+- [x] 5.3 Añadir e2e con `page.clock` pausado: una actividad que responde bien a varias plantillas, comparar tocando un grupo, y «Recargar no cambia la escena» comparando las posiciones de `[data-object]` antes y después de recargar
+- [x] 5.4 Añadir el e2e de «Nada se sale ni se solapa» sobre 20 ejercicios de cada plantilla en 1280×800 y 820×1180, y el de «Cifras grandes en contar»; verificar que pasan
+- [x] 5.5 Añadir a las capturas de revisión visual (de `add-visual-identity`) una por plantilla y tema, y actualizar el `Readme.md` con la descripción de las plantillas y cómo añadir una nueva; verificar que la CI del PR publica las capturas
 
 ## Workflow follow-up
 

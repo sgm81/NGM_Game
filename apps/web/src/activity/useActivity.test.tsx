@@ -2,7 +2,8 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { InMemoryRepository, ResilientRepository } from '../storage';
-import { useActivity } from './useActivity';
+import { generateExercise } from '@nubo/exercise-generators';
+import { useActivity, usableSession } from './useActivity';
 
 function setVisibility(state: 'hidden' | 'visible') {
   Object.defineProperty(document, 'visibilityState', { configurable: true, get: () => state });
@@ -47,5 +48,34 @@ describe('useActivity', () => {
     await waitFor(() => expect(second.result.current.ready).toBe(true));
     expect(second.result.current.snapshot!.matches('paused')).toBe(true);
     expect(second.result.current.snapshot!.context.currentExercise!.id).toBe(exerciseId);
+  });
+});
+
+describe('usableSession (design D3)', () => {
+  const base = {
+    id: 's',
+    status: 'in_progress',
+    activeMs: 0,
+    phase: 'presenting',
+    exercisesPresented: 1,
+    attemptCount: 0,
+    pendingAttempt: null,
+    unansweredExerciseIds: [],
+    startedAt: '2026-01-01T00:00:00.000Z',
+    updatedAt: '2026-01-01T00:00:00.000Z',
+    completedAt: null,
+  } as const;
+
+  it('discards a session whose exercise has no params (old test exercise)', () => {
+    const old = { ...base, currentExercise: { id: 'x', template: 'stub-tap-number' } };
+    expect(usableSession(old as never)).toBeNull();
+  });
+
+  it('keeps a session with a generated exercise, and one with no pending exercise', () => {
+    const generated = { ...base, currentExercise: generateExercise('counting', 1, 's', 0) };
+    expect(usableSession(generated as never)).toBe(generated);
+    const closed = { ...base, status: 'completed', currentExercise: null };
+    expect(usableSession(closed as never)).toBe(closed);
+    expect(usableSession(null)).toBeNull();
   });
 });

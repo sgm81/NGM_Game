@@ -1,11 +1,11 @@
 import {
   createActivityMachine,
   elapsedActiveMs,
-  stubExerciseSource,
   ACTIVITY_DURATION_MS,
   type ActivityEvent,
   type ActivityMachine,
 } from '@nubo/exercise-engine';
+import { createGeneratedExerciseSource } from '@nubo/exercise-generators';
 import type { ActivitySession } from '@nubo/shared-types';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createActor, type Actor, type SnapshotFrom } from 'xstate';
@@ -37,6 +37,16 @@ export interface ActivityView {
 
 const REFRESH_MS = 250;
 
+/**
+ * Sessions saved before the generators existed carry an exercise without `params`.
+ * They cannot be drawn, so they are discarded and the child sees the welcome (design D3).
+ */
+export function usableSession(saved: ActivitySession | null): ActivitySession | null {
+  const exercise = saved?.currentExercise;
+  if (exercise && !(exercise as { params?: unknown }).params) return null;
+  return saved;
+}
+
 export function useActivity(options: UseActivityOptions = {}): ActivityView {
   const [storage, setStorage] = useState<StorageHandle | null>(options.storage ?? null);
   const [restored, setRestored] = useState<ActivitySession | null | undefined>(undefined);
@@ -54,7 +64,7 @@ export function useActivity(options: UseActivityOptions = {}): ActivityView {
       const saved = await handle.repository.loadActive();
       if (cancelled) return;
       setStorage(handle);
-      setRestored(saved);
+      setRestored(usableSession(saved));
     })();
     return () => {
       cancelled = true;
@@ -68,7 +78,7 @@ export function useActivity(options: UseActivityOptions = {}): ActivityView {
     const machine = createActivityMachine(
       {
         clock: browserClock,
-        exerciseSource: stubExerciseSource,
+        exerciseSource: createGeneratedExerciseSource(),
         repository: storage.repository,
         ids: { newId: () => crypto.randomUUID() },
       },

@@ -4,6 +4,7 @@ import {
   answerCorrectly,
   expectSavedActiveMs,
   readStore,
+  solutionOptionId,
   startActivity,
   state,
 } from './helpers';
@@ -40,10 +41,9 @@ test.describe('pause and reload (RF05, RF08, RF22)', () => {
 test.describe('answers around submit and close (RF05, RF08, RF20)', () => {
   test('a double tap records one attempt', async ({ page }) => {
     await startActivity(page);
-    const prompt = await page.getByTestId('prompt').innerText();
-    const target = prompt.match(/\d/)![0];
+    const target = await solutionOptionId(page);
     // Two clicks in the same task, before the page can disable the button.
-    await page.getByTestId(`option-n${target}`).evaluate((button) => {
+    await page.getByTestId(`option-${target}`).evaluate((button) => {
       (button as HTMLButtonElement).click();
       (button as HTMLButtonElement).click();
     });

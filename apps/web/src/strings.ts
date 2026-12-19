@@ -19,7 +19,8 @@ export const strings = {
   remaining: 'Quedan',
   correct: '¡Magia!',
   /** Gentle encouragement that also tells the right answer (RF07: never punishment). */
-  incorrect: (answer: string) => `¡Casi! Era el ${answer}. ¡Lo intentamos con otro!`,
+  incorrect: (answer: string) => `¡Casi! Era el ${answer}.`,
+  groupName: { left: 'grupo de la izquierda', right: 'grupo de la derecha' },
   optionCorrect: 'Respuesta correcta',
   optionSolution: 'Esta era la respuesta',
   optionWrong: 'Lo intentamos otra vez',

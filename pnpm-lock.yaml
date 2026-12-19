@@ -16,6 +16,12 @@ importers:
       '@nubo/exercise-engine':
         specifier: workspace:*
         version: link:../../packages/exercise-engine
+      '@nubo/exercise-generators':
+        specifier: workspace:*
+        version: link:../../packages/exercise-generators
+      '@nubo/exercise-renderers':
+        specifier: workspace:*
+        version: link:../../packages/exercise-renderers
       '@nubo/shared-types':
         specifier: workspace:*
         version: link:../../packages/shared-types
@@ -118,6 +124,49 @@ importers:
       xstate:
         specifier: ^5.33.5
         version: 5.33.5
+
+  packages/exercise-renderers:
+    dependencies:
+      '@nubo/shared-types':
+        specifier: workspace:*
+        version: link:../shared-types
+      '@nubo/ui':
+        specifier: workspace:*
+        version: link:../ui
+    devDependencies:
+      '@nubo/exercise-generators':
+        specifier: workspace:*
+        version: link:../exercise-generators
+      '@testing-library/dom':
+        specifier: ^10.4.2
+        version: 10.4.2
+      '@testing-library/react':
+        specifier: ^16.3.3
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.4))(@types/react@19.3.4)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@types/node':
+        specifier: ^22.20.8
+        version: 22.20.8
+      '@types/react':
+        specifier: ^19.1.0
+        version: 19.3.4
+      '@types/react-dom':
+        specifier: ^19.1.0
+        version: 19.3.0(@types/react@19.3.4)
+      jsdom:
+        specifier: ^26.1.0
+        version: 26.1.0
+      react:
+        specifier: ^19.1.0
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.1.0
+        version: 19.3.1(react@19.3.1)
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/node@22.20.8)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)
 
   packages/shared-types:
     devDependencies:

@@ -5,7 +5,6 @@ import {
   MagicButton,
   Mascot,
   Notice,
-  OptionCard,
   Panel,
   SkyBackground,
   Sparkles,
@@ -13,6 +12,7 @@ import {
   type MascotState,
   type OptionCardState,
 } from '@nubo/ui';
+import { ExerciseScene } from '@nubo/exercise-renderers';
 import type { ReactNode } from 'react';
 import { strings } from '../strings';
 import { formatClock, stateName } from './format';
@@ -70,7 +70,11 @@ export function ActivityScreen(props: UseActivityOptions = {}) {
   else if (snapshot.matches('loadError')) mascot = 'encourage';
   else if (feedback && result) mascot = result === 'correct' ? 'celebrate' : 'encourage';
 
-  const solutionLabel = exercise?.options.find((o) => o.id === exercise.solutionOptionId)?.label ?? '';
+  const solutionOption = exercise?.options.find((o) => o.id === exercise.solutionOptionId);
+  const solutionLabel =
+    solutionOption?.kind === 'group'
+      ? strings.groupName[solutionOption.id === 'left' ? 'left' : 'right']
+      : (solutionOption?.label ?? '');
 
   return (
     <Shell
@@ -129,14 +133,17 @@ export function ActivityScreen(props: UseActivityOptions = {}) {
       {inRunning && exercise && (
         <section aria-live="polite" className="grid gap-5">
           <Panel>
-            <h2 data-testid="prompt" className="m-0 text-prompt font-semibold">
+            <h2 data-testid="prompt" data-exercise-id={exercise.id} data-template={exercise.params.template} className="m-0 text-prompt font-semibold">
               {exercise.prompt}
             </h2>
           </Panel>
-          <ul className="m-0 grid list-none grid-cols-[repeat(auto-fit,minmax(8rem,1fr))] gap-5 p-0">
-            {exercise.options.map((option) => {
-              const chosen = context.lastAnswer?.optionId === option.id;
-              const isSolution = exercise.solutionOptionId === option.id;
+          <ExerciseScene
+            exercise={exercise}
+            disabled={!canAnswer}
+            onSubmit={(optionId) => send({ type: 'SUBMIT', optionId })}
+            optionView={(optionId) => {
+              const chosen = context.lastAnswer?.optionId === optionId;
+              const isSolution = exercise.solutionOptionId === optionId;
               let state: OptionCardState = 'idle';
               if (feedback && chosen && isSolution) state = 'chosen-correct';
               else if (feedback && chosen) state = 'chosen-wrong';
@@ -149,23 +156,10 @@ export function ActivityScreen(props: UseActivityOptions = {}) {
                     : state === 'solution'
                       ? strings.optionSolution
                       : undefined;
-              return (
-                <li key={option.id} className="relative">
-                  <OptionCard
-                    data-testid={`option-${option.id}`}
-                    state={state}
-                    statusLabel={statusLabel}
-                    disabled={!canAnswer}
-                    onClick={() => send({ type: 'SUBMIT', optionId: option.id })}
-                  >
-                    {option.label}
-                  </OptionCard>
-                  {state === 'chosen-correct' && <Sparkles />}
-                </li>
-              );
-            })}
-          </ul>
-          <div className="flex min-h-24 items-center gap-5">
+              return { state, statusLabel };
+            }}
+          />
+          <div className="flex min-h-[5.25rem] items-center gap-5">
             {feedback && context.lastAnswer && (
               <Panel
                 role="status"
