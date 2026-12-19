@@ -2,7 +2,7 @@ import type { ExerciseSource } from '@nubo/exercise-engine';
 import type { Exercise, ExerciseLevel, Skill } from '@nubo/shared-types';
 import { combinationKey, generateExercise } from './generate';
 
-/** Order in which skills rotate until adaptation exists (D7, RF06 later). */
+/** Order in which the skills take turns. The adaptation decides the level of each turn. */
 export const SKILL_ROTATION: readonly Skill[] = ['counting', 'comparison', 'addition'];
 
 /** Number of previous exercises whose combinations must not repeat (D6). */
@@ -12,6 +12,15 @@ const MAX_CACHED_SESSIONS = 4;
 
 export interface GeneratedSourceOptions {
   startLevel?: Partial<Record<Skill, ExerciseLevel>>;
+  /** Level to practise in the turn of a skill. Replaces the fixed start level (adaptation, D5). */
+  selectLevel?: (skill: Skill) => ExerciseLevel;
+  /**
+   * Objective to practise in the turn of a skill. Unlike `selectLevel` it may name another skill,
+   * which is how a prerequisite is recovered. Takes precedence over `selectLevel`.
+   */
+  selectObjective?: (turnSkill: Skill) => { skill: Skill; level: ExerciseLevel };
+  /** Combination keys of the latest exercises of the session. Replaces the stateless regeneration (D5). */
+  recentComboKeys?: (sessionId: string) => readonly string[];
 }
 
 /**
@@ -28,6 +37,7 @@ export function createGeneratedExerciseSource(
     addition: 1,
     ...options.startLevel,
   };
+  const adaptive = Boolean(options.selectLevel || options.selectObjective || options.recentComboKeys);
   const cache = new Map<string, Exercise[]>();
 
   function sessionExercises(sessionId: string): Exercise[] {
@@ -56,7 +66,21 @@ export function createGeneratedExerciseSource(
     return list[index]!;
   }
 
+  /** Adaptive mode: level and recent combinations come from outside, nothing is regenerated. */
+  function adaptiveExercise(sessionId: string, index: number): Exercise {
+    const turn = SKILL_ROTATION[index % SKILL_ROTATION.length]!;
+    const chosen = options.selectObjective?.(turn) ?? {
+      skill: turn,
+      level: options.selectLevel?.(turn) ?? startLevel[turn],
+    };
+    const recent = new Set((options.recentComboKeys?.(sessionId) ?? []).slice(-NON_REPETITION_WINDOW));
+    return generateExercise(chosen.skill, chosen.level, sessionId, index, {
+      reject: (candidate) => recent.has(combinationKey(candidate)),
+    });
+  }
+
   return {
-    next: async ({ sessionId, index }) => exerciseAt(sessionId, index),
+    next: async ({ sessionId, index }) =>
+      adaptive ? adaptiveExercise(sessionId, index) : exerciseAt(sessionId, index),
   };
 }

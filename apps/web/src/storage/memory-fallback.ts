@@ -1,9 +1,11 @@
 import type { SessionRepository } from '@nubo/exercise-engine';
-import type { ActivitySession, Attempt } from '@nubo/shared-types';
+import type { LearnerStore } from './learner-store';
+import type { ActivitySession, Attempt, LearnerProgress } from '@nubo/shared-types';
 
 /** Used when IndexedDB is unavailable. Works for the visit but is lost on reload. */
-export class InMemoryRepository implements SessionRepository {
+export class InMemoryRepository implements SessionRepository, LearnerStore {
   private session: ActivitySession | null = null;
+  private readonly progress = new Map<string, LearnerProgress>();
   readonly attempts = new Map<string, Attempt>();
 
   async saveSession(session: ActivitySession): Promise<void> {
@@ -16,5 +18,18 @@ export class InMemoryRepository implements SessionRepository {
 
   async loadActive(): Promise<ActivitySession | null> {
     return this.session ? structuredClone(this.session) : null;
+  }
+
+  async loadAttempts(learnerId: string): Promise<Attempt[]> {
+    return [...this.attempts.values()].filter((a) => a.learnerId === learnerId).map((a) => structuredClone(a));
+  }
+
+  async loadProgress(learnerId: string): Promise<LearnerProgress | null> {
+    const stored = this.progress.get(learnerId);
+    return stored ? structuredClone(stored) : null;
+  }
+
+  async saveProgress(progress: LearnerProgress): Promise<void> {
+    this.progress.set(progress.learnerId, structuredClone(progress));
   }
 }

@@ -77,10 +77,20 @@ export type AttemptResult = 'correct' | 'incorrect';
  */
 export interface Attempt {
   id: string;
+  /** Learner who answered. Always `'local'` in this version (single local learner). */
+  learnerId: string;
   sessionId: string;
   exerciseId: string;
+  skill: Skill;
+  level: ExerciseLevel;
+  /** Template that produced the exercise. */
+  template: string;
+  /** Combination `template:level:values` used by the non-repetition rule. */
+  comboKey: string;
   answerOptionId: string;
   result: AttemptResult;
+  /** First try and no help. Always true in this version (no aids, no second try). */
+  firstTryUnaided: boolean;
   /** 1-based position of the attempt within the activity. */
   order: number;
   /** Active time elapsed when the child submitted, in milliseconds. */
@@ -111,4 +121,60 @@ export interface ActivitySession {
   startedAt: string;
   updatedAt: string;
   completedAt: string | null;
+}
+
+/** Learning objective: a skill at a level, e.g. `counting-1`. */
+export type ObjectiveId = `${Skill}-${ExerciseLevel}`;
+
+export type ObjectiveStatus = 'unassessed' | 'practicing' | 'low' | 'consolidated';
+
+export type DecisionOutcome = 'consolidate' | 'stay' | 'remediate';
+
+/** What the adaptation decided when a window of five answers closed. */
+export interface Decision {
+  ruleVersion: number;
+  objective: ObjectiveId;
+  /** Ids of the five attempts of the window. */
+  attemptIds: string[];
+  /** Correct first-try unaided answers in the window. */
+  correct: number;
+  outcome: DecisionOutcome;
+  next: ObjectiveId;
+  needsExplanation: boolean;
+  /** Human-readable reason, in Spanish. */
+  reason: string;
+  /** Submission time of the fifth attempt (not the current time). */
+  decidedAt: string;
+}
+
+export interface ObjectiveState {
+  status: ObjectiveStatus;
+  /** Ids of the attempts of the open window (fewer than five). */
+  window: string[];
+  windowCorrect: number;
+  answered: number;
+  correctFirstTry: number;
+  lastPracticedAt: string | null;
+  lastDecision: Decision | null;
+}
+
+export interface SkillState {
+  /** Objective the skill is working towards. */
+  target: ObjectiveId;
+  /** Prerequisite being practised after a poor window, and the objective that caused it. */
+  remediation: { prerequisite: ObjectiveId; from: ObjectiveId } | null;
+}
+
+/** Everything the adaptation knows; derived only from attempts. */
+export interface AdaptiveState {
+  objectives: Record<ObjectiveId, ObjectiveState>;
+  skills: Record<Skill, SkillState>;
+  decisions: Decision[];
+}
+
+/** Persisted progress of one learner. */
+export interface LearnerProgress extends AdaptiveState {
+  learnerId: string;
+  ruleVersion: number;
+  updatedAt: string;
 }

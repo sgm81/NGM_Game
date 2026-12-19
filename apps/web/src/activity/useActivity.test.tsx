@@ -2,6 +2,7 @@
 import { act, renderHook, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 import { InMemoryRepository, ResilientRepository } from '../storage';
+import { deriveState } from '@nubo/adaptive-engine';
 import { generateExercise } from '@nubo/exercise-generators';
 import { useActivity, usableSession } from './useActivity';
 
@@ -48,6 +49,43 @@ describe('useActivity', () => {
     await waitFor(() => expect(second.result.current.ready).toBe(true));
     expect(second.result.current.snapshot!.matches('paused')).toBe(true);
     expect(second.result.current.snapshot!.context.currentExercise!.id).toBe(exerciseId);
+  });
+});
+
+describe('adaptation wiring (RF06, RF10)', () => {
+  it('Terminar una actividad actualiza las competencias trabajadas', async () => {
+    const repository = new ResilientRepository(new InMemoryRepository());
+    const exercise = generateExercise('counting', 1, 'near-end', 0);
+    await repository.saveSession({
+      id: 'near-end',
+      status: 'paused',
+      activeMs: 599_000,
+      currentExercise: exercise,
+      phase: 'presenting',
+      exercisesPresented: 1,
+      attemptCount: 0,
+      pendingAttempt: null,
+      unansweredExerciseIds: [],
+      startedAt: '2026-01-01T00:00:00.000Z',
+      updatedAt: '2026-01-01T00:00:00.000Z',
+      completedAt: null,
+    });
+    const { result, unmount } = renderHook(() => useActivity({ storage: { repository, persistent: true } }));
+    await waitFor(() => expect(result.current.snapshot?.matches('paused')).toBe(true));
+    act(() => result.current.send({ type: 'RESUME' }));
+    act(() => result.current.send({ type: 'SUBMIT', optionId: exercise.solutionOptionId }));
+    await waitFor(() => expect(result.current.snapshot!.status).toBe('done'), { timeout: 4000 });
+
+    await waitFor(async () => {
+      const progress = await repository.loadProgress('local');
+      expect(progress?.objectives['counting-1']).toMatchObject({ answered: 1, correctFirstTry: 1 });
+    });
+    const attempts = await repository.loadAttempts('local');
+    expect(attempts).toHaveLength(1);
+    expect(attempts[0]).toMatchObject({ skill: 'counting', level: 1, firstTryUnaided: true });
+    const progress = (await repository.loadProgress('local'))!;
+    expect(progress.objectives).toEqual(deriveState(attempts).objectives);
+    unmount();
   });
 });
 

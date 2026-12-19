@@ -17,6 +17,7 @@
     "@nubo/shared-types": "workspace:*"
   },
   "devDependencies": {
+    "@nubo/adaptive-engine": "workspace:*",
     "@types/node": "^22.20.8",
     "typescript": "^5.9.0",
     "vitest": "^3.2.0",

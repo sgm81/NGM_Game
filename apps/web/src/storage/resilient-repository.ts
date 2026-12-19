@@ -1,5 +1,6 @@
 import type { SessionRepository } from '@nubo/exercise-engine';
-import type { ActivitySession, Attempt } from '@nubo/shared-types';
+import type { LearnerStore } from './learner-store';
+import type { ActivitySession, Attempt, LearnerProgress } from '@nubo/shared-types';
 
 export interface SyncState {
   /**
@@ -23,10 +24,12 @@ const DEFAULT_RETRY_DELAYS = [500, 1000, 2000, 5000, 10_000];
  * flushed in order and retried with backoff until the store accepts it.
  * Attempts are all kept; for sessions only the latest state matters.
  */
-export class ResilientRepository implements SessionRepository {
+export class ResilientRepository implements SessionRepository, LearnerStore {
   private pendingAttempts = new Map<string, Attempt>();
   private latestSession: ActivitySession | null = null;
   private sessionDirty = false;
+  private latestProgress: LearnerProgress | null = null;
+  private progressDirty = false;
   private flushing = false;
   private retryHandle: unknown = null;
   private failures = 0;
@@ -37,7 +40,7 @@ export class ResilientRepository implements SessionRepository {
   private readonly retryDelays: number[];
 
   constructor(
-    private readonly inner: SessionRepository,
+    private readonly inner: SessionRepository & LearnerStore,
     options: ResilientOptions = {},
   ) {
     this.schedule = options.schedule ?? ((fn, ms) => setTimeout(fn, ms));
@@ -45,7 +48,7 @@ export class ResilientRepository implements SessionRepository {
   }
 
   getState(): SyncState {
-    const pending = this.pendingAttempts.size > 0 || this.sessionDirty;
+    const pending = this.pendingAttempts.size > 0 || this.sessionDirty || this.progressDirty;
     return { unsaved: this.failing && pending };
   }
 
@@ -65,6 +68,28 @@ export class ResilientRepository implements SessionRepository {
     this.pendingAttempts.set(attempt.id, attempt);
     this.publish();
     void this.flush();
+  }
+
+  async saveProgress(progress: LearnerProgress): Promise<void> {
+    this.latestProgress = progress;
+    this.progressDirty = true;
+    this.publish();
+    void this.flush();
+  }
+
+  async loadAttempts(learnerId: string): Promise<Attempt[]> {
+    const stored = await this.inner.loadAttempts(learnerId);
+    const ids = new Set(stored.map((a) => a.id));
+    // Attempts still waiting to be saved belong to the learner's history too.
+    const waiting = [...this.pendingAttempts.values()].filter(
+      (a) => a.learnerId === learnerId && !ids.has(a.id),
+    );
+    return [...stored, ...waiting];
+  }
+
+  async loadProgress(learnerId: string): Promise<LearnerProgress | null> {
+    if (this.latestProgress?.learnerId === learnerId) return this.latestProgress;
+    return this.inner.loadProgress(learnerId);
   }
 
   async loadActive(): Promise<ActivitySession | null> {
@@ -92,6 +117,12 @@ export class ResilientRepository implements SessionRepository {
           await this.inner.saveSession(snapshot);
           // Only clear the flag if nothing newer arrived while saving.
           if (this.latestSession === snapshot) this.sessionDirty = false;
+          continue;
+        }
+        if (this.progressDirty && this.latestProgress) {
+          const snapshot = this.latestProgress;
+          await this.inner.saveProgress(snapshot);
+          if (this.latestProgress === snapshot) this.progressDirty = false;
           continue;
         }
         break;

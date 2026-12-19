@@ -1,3 +1,4 @@
+import { comboKeyOf } from '@nubo/exercise-engine';
 import type { Exercise, ExerciseLevel, Skill } from '@nubo/shared-types';
 import { attemptSeed, createRng } from './prng';
 import { additionTemplate } from './templates/addition';
@@ -28,16 +29,7 @@ export function buildFromSeed(
 }
 
 /** Combination used to avoid close repetitions: template, level and values (D6). */
-export function combinationKey(exercise: Exercise): string {
-  const p = exercise.params;
-  const values =
-    p.template === 'counting'
-      ? [p.count]
-      : p.template === 'comparison'
-        ? [p.left, p.right]
-        : [p.a, p.b];
-  return `${p.template}:${exercise.level}:${values.join(',')}`;
-}
+export const combinationKey = comboKeyOf;
 
 export interface RegenerationRequest {
   sessionId: string;

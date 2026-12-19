@@ -13,6 +13,7 @@
   },
   "dependencies": {
     "@fontsource-variable/fredoka": "^5.3.1",
+    "@nubo/adaptive-engine": "workspace:*",
     "@nubo/exercise-engine": "workspace:*",
     "@nubo/exercise-generators": "workspace:*",
     "@nubo/exercise-renderers": "workspace:*",

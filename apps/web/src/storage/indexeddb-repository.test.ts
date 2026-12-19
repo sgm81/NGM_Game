@@ -22,8 +22,14 @@ const session = (id: string, updatedAt: string, patch: Partial<ActivitySession> 
 
 const attempt = (id: string, patch: Partial<Attempt> = {}): Attempt => ({
   id,
+  learnerId: 'local',
   sessionId: 's1',
   exerciseId: 'e1',
+  skill: 'counting',
+  level: 1,
+  template: 'counting',
+  comboKey: 'counting:1:1',
+  firstTryUnaided: true,
   answerOptionId: 'n1',
   result: 'correct',
   order: 1,
@@ -44,10 +50,10 @@ describe('IndexedDbRepository', () => {
     ({ repository } = await freshRepository());
   });
 
-  it('creates the sessions and attempts stores on first open', async () => {
+  it('creates the sessions, attempts and progress stores on first open', async () => {
     const { db } = await freshRepository();
-    expect([...db.objectStoreNames].sort()).toEqual(['attempts', 'sessions']);
-    expect(db.version).toBe(1);
+    expect([...db.objectStoreNames].sort()).toEqual(['attempts', 'progress', 'sessions']);
+    expect(db.version).toBe(2);
   });
 
   it('keeps one record when the same attempt id is recorded again', async () => {

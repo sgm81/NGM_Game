@@ -13,6 +13,9 @@ importers:
       '@fontsource-variable/fredoka':
         specifier: ^5.3.1
         version: 5.3.1
+      '@nubo/adaptive-engine':
+        specifier: workspace:*
+        version: link:../../packages/adaptive-engine
       '@nubo/exercise-engine':
         specifier: workspace:*
         version: link:../../packages/exercise-engine
@@ -84,6 +87,22 @@ importers:
         specifier: ^3.2.0
         version: 3.2.7(@types/node@22.20.8)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)
 
+  packages/adaptive-engine:
+    dependencies:
+      '@nubo/shared-types':
+        specifier: workspace:*
+        version: link:../shared-types
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.8
+        version: 22.20.8
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/node@22.20.8)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)
+
   packages/exercise-engine:
     dependencies:
       '@nubo/shared-types':
@@ -112,6 +131,9 @@ importers:
         specifier: workspace:*
         version: link:../shared-types
     devDependencies:
+      '@nubo/adaptive-engine':
+        specifier: workspace:*
+        version: link:../adaptive-engine
       '@types/node':
         specifier: ^22.20.8
         version: 22.20.8

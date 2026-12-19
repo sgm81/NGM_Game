@@ -7,6 +7,7 @@ import type {
   SessionStatus,
 } from '@nubo/shared-types';
 import { assign, emit, fromCallback, fromPromise, setup } from 'xstate';
+import { comboKeyOf, LOCAL_LEARNER_ID } from './combo-key';
 import { ACTIVITY_DURATION_MS, CHECKPOINT_INTERVAL_MS, type EngineDeps } from './ports';
 
 /*
@@ -179,10 +180,16 @@ export function createActivityMachine(deps: EngineDeps, options: ActivityMachine
         const exercise = context.currentExercise;
         const attempt: Attempt = {
           id: deps.ids.newId(),
+          learnerId: LOCAL_LEARNER_ID,
           sessionId: context.sessionId,
           exerciseId: exercise.id,
+          skill: exercise.skill,
+          level: exercise.level,
+          template: exercise.template,
+          comboKey: comboKeyOf(exercise),
           answerOptionId: event.optionId,
           result: event.optionId === exercise.solutionOptionId ? 'correct' : 'incorrect',
+          firstTryUnaided: true,
           order: context.attemptCount + 1,
           activeMsAtSubmit: Math.min(ACTIVITY_DURATION_MS, Math.round(elapsed(context))),
           submittedAt: wall().toISOString(),

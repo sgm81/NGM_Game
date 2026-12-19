@@ -58,3 +58,37 @@ describe('createGeneratedExerciseSource (D6, D7)', () => {
     }
   });
 });
+
+describe('adaptive options (D5)', () => {
+  it('uses the level given by selectLevel', async () => {
+    const source = createGeneratedExerciseSource({ selectLevel: (skill) => (skill === 'counting' ? 2 : 1) });
+    const six = await run('sel', 6, source);
+    expect(six.map((e) => `${e.skill}-${e.level}`)).toEqual([
+      'counting-2', 'comparison-1', 'addition-1', 'counting-2', 'comparison-1', 'addition-1',
+    ]);
+  });
+
+  it('selectObjective may name another skill (recovering a prerequisite)', async () => {
+    const source = createGeneratedExerciseSource({
+      selectObjective: (turn) => (turn === 'addition' ? { skill: 'counting', level: 1 } : { skill: turn, level: 1 }),
+    });
+    const three = await run('rec', 3, source);
+    expect(three.map((e) => e.skill)).toEqual(['counting', 'comparison', 'counting']);
+  });
+
+  it('avoids the combinations returned by recentComboKeys', async () => {
+    const free = (await run('rk', 1))[0]!;
+    const source = createGeneratedExerciseSource({ recentComboKeys: () => [combinationKey(free)] });
+    const [again] = await run('rk', 1, source);
+    expect(combinationKey(again!)).not.toBe(combinationKey(free));
+  });
+
+  it('is deterministic for the same session, index and options', async () => {
+    const make = () => createGeneratedExerciseSource({ selectLevel: () => 2, recentComboKeys: () => ['counting:2:5'] });
+    expect(await run('det', 8, make())).toEqual(await run('det', 8, make()));
+  });
+
+  it('without options keeps the previous behaviour', async () => {
+    expect(await run('same', 10)).toEqual(await run('same', 10, createGeneratedExerciseSource({})));
+  });
+});
