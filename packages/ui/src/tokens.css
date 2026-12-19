@@ -1,0 +1,39 @@
+/* Single source of the design tokens (D2). Keep in sync with tokens.ts (tokens.test.ts checks it). */
+@theme static {
+  --color-*: initial;
+  --color-ink: #2A2350;
+  --color-ink-soft: #4B4380;
+  --color-parchment: #FFF8EC;
+  --color-mist: #EEE9FF;
+  --color-snow: #FFFFFF;
+  --color-dusk-1: #3B2C85;
+  --color-dusk-2: #7A5AE0;
+  --color-dusk-3: #F7B4C6;
+  --color-gold: #F6C343;
+  --color-gold-deep: #8A6000;
+  --color-magic: #6C4AD8;
+  --color-star: #FFE27A;
+  --color-success: #1E7F55;
+  --color-encourage: #B5471F;
+  --color-focus: #FF9F1C;
+
+  --radius-control: 1rem;
+  --radius-card: 1.5rem;
+  --radius-pill: 999px;
+
+  --shadow-soft: 0 4px 14px rgb(42 35 80 / 0.22);
+  --shadow-glow: 0 0 18px rgb(255 226 122 / 0.85);
+
+  --font-sans: 'Fredoka Variable', 'Fredoka', ui-rounded, system-ui, sans-serif;
+
+  --text-option: 3rem;
+  --text-prompt: 1.75rem;
+  --text-button: 1.375rem;
+  --text-body: 1.125rem;
+
+  --spacing: 0.25rem;
+
+  --duration-fast: 150ms;
+  --duration-base: 300ms;
+  --duration-celebration: 1200ms;
+}

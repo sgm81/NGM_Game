@@ -1,0 +1,5 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/fredoka/wght.css';
+@import '@nubo/ui/tokens.css';
+@import '@nubo/ui/base.css';
+@source '../../../packages/ui/src';
