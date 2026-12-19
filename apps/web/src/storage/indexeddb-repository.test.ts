@@ -1,5 +1,5 @@
 import 'fake-indexeddb/auto';
-import type { ActivitySession, Attempt } from '@nubo/shared-types';
+import type { ActivitySession, Attempt, Exercise } from '@nubo/shared-types';
 import { beforeEach, describe, expect, it } from 'vitest';
 import { openNuboDb } from './db';
 import { IndexedDbRepository } from './indexeddb-repository';
@@ -88,13 +88,22 @@ describe('IndexedDbRepository', () => {
   });
 
   it('overwrites a session with its latest state and round-trips an exercise and pending attempt', async () => {
-    const exercise = {
+    const exercise: Exercise = {
       id: 'e1',
       template: 't',
       version: 1,
       seed: 3,
       prompt: 'Tap 3',
-      options: [{ id: 'n3', label: '3' }, { id: 'n1', label: '1' }],
+      skill: 'counting',
+      level: 1,
+      theme: 'enchanted-forest',
+      objectKind: 'mushroom',
+      params: { template: 'counting', count: 3, objects: [] },
+      exposure: { mode: 'visible' },
+      options: [
+        { id: 'n3', label: '3', kind: 'number' },
+        { id: 'n1', label: '1', kind: 'number' },
+      ],
       solutionOptionId: 'n3',
     };
     await repository.saveSession(session('s1', '2026-01-01T10:00:00.000Z'));

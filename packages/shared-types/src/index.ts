@@ -4,9 +4,45 @@ export type ExercisePhase = 'presenting' | 'evaluating' | 'feedback';
 /** Lifecycle status of a persisted activity session. */
 export type SessionStatus = 'in_progress' | 'paused' | 'completed';
 
+export type Skill = 'counting' | 'comparison' | 'addition';
+export type ExerciseLevel = 1 | 2;
+export type ThemeId = 'enchanted-forest' | 'floating-islands' | 'magic-sea';
+
+/** Point of a scene in normalized coordinates (0..1 on both axes). */
+export interface ScenePoint {
+  x: number;
+  y: number;
+}
+
+/** Parameters of an exercise. Scene, prompt, options and solution all derive from them. */
+export type ExerciseParams =
+  | { template: 'counting'; count: number; objects: ScenePoint[] }
+  | {
+      template: 'comparison';
+      left: number;
+      right: number;
+      leftObjects: ScenePoint[];
+      rightObjects: ScenePoint[];
+      ask: 'more';
+    }
+  | {
+      template: 'addition';
+      a: number;
+      b: number;
+      aObjects: ScenePoint[];
+      bObjects: ScenePoint[];
+    };
+
 export interface ExerciseOption {
   id: string;
   label: string;
+  /** A digit to tap, or a group of the scene to tap. */
+  kind: 'number' | 'group';
+}
+
+/** How the stimulus was shown (RF21). Always visible in this version. */
+export interface ExerciseExposure {
+  mode: 'visible';
 }
 
 /**
@@ -15,11 +51,18 @@ export interface ExerciseOption {
  */
 export interface Exercise {
   id: string;
-  /** Template that produced the exercise (generators arrive in a later change). */
+  /** Template that produced the exercise. */
   template: string;
   version: number;
   seed: number;
   prompt: string;
+  skill: Skill;
+  level: ExerciseLevel;
+  theme: ThemeId;
+  /** Kind of object drawn in the scene, e.g. `mushroom`. */
+  objectKind: string;
+  params: ExerciseParams;
+  exposure: ExerciseExposure;
   /** Options in the order they are displayed. */
   options: ExerciseOption[];
   /** Id of the single correct option, computed before the exercise is shown. */

@@ -16,7 +16,13 @@ export function buildStubExercise(sessionId: string, index: number): Exercise {
     version: 1,
     seed: index,
     prompt: `Toca el número ${target}`,
-    options: rotated.map((n) => ({ id: `n${n}`, label: String(n) })),
+    skill: 'counting',
+    level: 1,
+    theme: 'enchanted-forest',
+    objectKind: 'mushroom',
+    params: { template: 'counting', count: target, objects: [] },
+    exposure: { mode: 'visible' },
+    options: rotated.map((n) => ({ id: `n${n}`, label: String(n), kind: 'number' as const })),
     solutionOptionId: `n${target}`,
   };
 }
