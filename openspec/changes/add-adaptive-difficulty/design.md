@@ -37,15 +37,18 @@ interface ObjectiveState {
 }
 interface SkillState {
   target: ObjectiveId;                           // objetivo de la habilidad
-  remediation: { prerequisite: ObjectiveId; from: ObjectiveId } | null;
+  remediation: {
+    prerequisite: ObjectiveId; from: ObjectiveId;
+    window: string[]; windowCorrect: number;     // ventana propia de la recuperación
+  } | null;
 }
 interface Decision {
   ruleVersion: number; objective: ObjectiveId; attemptIds: string[];
-  correct: number; outcome: 'consolidate' | 'stay' | 'remediate';
+  correct: number; outcome: 'consolidate' | 'stay' | 'remediate' | 'resume';
   next: ObjectiveId; needsExplanation: boolean; reason: string; decidedAt: string;
 }
 ```
-Un intento se asigna al objetivo `skill-level` de su ejercicio. Al llegar a cinco, se decide (spec `adaptive-difficulty`) y la ventana se vacía. Consolidar actualiza `target` al siguiente nivel si existe. Recuperar fija `remediation` en la habilidad que estaba practicando el objetivo fallido; esa recuperación termina con la siguiente decisión sobre el prerrequisito: con 2 o más aciertos se borra `remediation`; con 0 o 1 se aplica la regla al prerrequisito (su propio prerrequisito, o quedarse si no lo tiene). `nextObjective(state, skill)` devuelve `remediation.prerequisite` si existe y, si no, `target`.
+Un intento se asigna al objetivo `skill-level` de su ejercicio. Al llegar a cinco, se decide (spec `adaptive-difficulty`) y la ventana se vacía. Consolidar actualiza `target` al siguiente nivel si existe. Recuperar fija `remediation` en la habilidad que estaba practicando el objetivo fallido, con una **ventana de recuperación propia y vacía**, independiente de las respuestas que el prerrequisito ya tuviera abiertas en su propia ventana. Una respuesta pertenece a la ventana de recuperación de una habilidad si es del objetivo prerrequisito y se dio en el turno de esa habilidad (el turno sale de la posición del intento: `(order - 1) % 3`, con el orden contar, comparar, sumar). Esa misma respuesta sigue contando para las estadísticas y la ventana propias del prerrequisito. La decisión de vuelta se toma al cerrarse la ventana de recuperación (cinco respuestas), nunca antes: con 2 o más aciertos se borra `remediation` y se vuelve a `from` (decisión `resume`); con 0 o 1 se aplica la regla al prerrequisito, es decir, `remediation` pasa a su propio prerrequisito con otra ventana vacía, o, si no lo tiene, se sigue en el mismo prerrequisito con otra ventana vacía (decisión `remediate`). Las decisiones de vuelta se guardan con el prerrequisito como objetivo, las cinco respuestas de la ventana de recuperación y su motivo. `nextObjective(state, skill)` devuelve `remediation.prerequisite` si existe y, si no, `target`.
 
 ### D4. Orden y determinismo
 `deriveState` ordena los intentos por `submittedAt`, después por `sessionId` y después por `order`. Los motivos (`reason`) se generan con plantillas fijas en castellano, por ejemplo: «5 respuestas de contar (nivel 1) con 4 aciertos al primer intento: consolidado. Pasa a contar (nivel 2).». `decidedAt` es el `submittedAt` del quinto intento, no la hora actual, para que recalcular dé lo mismo.

@@ -155,7 +155,7 @@ describe('Each attempt is recorded once', () => {
 });
 
 describe('Attempt details kept for later sync', () => {
-  it('stores identifier, activity, exercise, answer, result, order and active time', async () => {
+  it('stores identifier, activity, exercise, skill, level, template, answer, result, first-try flag, order and active time', async () => {
     const h = createHarness();
     await h.start();
     await h.advance(8 * SECOND);
@@ -168,6 +168,12 @@ describe('Attempt details kept for later sync', () => {
       result: 'incorrect',
       order: 1,
       activeMsAtSubmit: 8 * SECOND,
+      learnerId: 'local',
+      skill: 'counting',
+      level: 1,
+      template: exercise.template,
+      comboKey: `counting:1:${exercise.params.template === 'counting' ? exercise.params.count : ''}`,
+      firstTryUnaided: true,
     });
     expect(attempt!.id).toEqual(expect.any(String));
     expect(attempt!.answerOptionId).not.toBe(exercise.solutionOptionId);

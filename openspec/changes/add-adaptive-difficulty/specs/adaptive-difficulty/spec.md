@@ -50,7 +50,12 @@ Al cerrarse una ventana, el sistema SHALL decidir: con 4 o 5 aciertos, consolida
 - **THEN** se sigue practicando contar 1 y la decisión indica que hace falta una explicación visual
 
 ### Requirement: Vuelta tras recuperar el prerrequisito
-Tras la ventana de recuperación, el sistema SHALL volver al objetivo que la provocó si el prerrequisito obtuvo 2 o más aciertos; si obtuvo 0 o 1, SHALL aplicar la misma regla al prerrequisito. (RF06)
+La recuperación del prerrequisito SHALL tener su propia ventana de cinco respuestas a ejercicios del prerrequisito dados en el turno de la habilidad que la provocó, independiente de las respuestas que el prerrequisito ya tuviera abiertas. Al cerrarse esa ventana, el sistema SHALL volver al objetivo que la provocó si el prerrequisito obtuvo 2 o más aciertos; si obtuvo 0 o 1, SHALL aplicar la misma regla al prerrequisito. (RF06)
+
+#### Scenario: La recuperación dura cinco ejercicios aunque el prerrequisito tuviera respuestas abiertas
+- **GIVEN** contar 1 con tres respuestas abiertas y una ventana de sumar 1 con 1 acierto
+- **WHEN** se presentan los ejercicios del turno de sumar
+- **THEN** los cinco primeros son de contar 1 y la decisión de vuelta se toma con la quinta de ellos
 
 #### Scenario: Recuperación superada
 - **GIVEN** una recuperación de contar 1 provocada por sumar 1

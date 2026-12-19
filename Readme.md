@@ -35,6 +35,7 @@ Si tu máquina no permite `corepack enable`, ejecuta cualquiera de los comandos 
 | `scripts/` | Utilidades de CI, como `check-bundle-size.mjs` |
 | `packages/exercise-generators/` | Generadores de ejercicios (contar, comparar, sumar): puros, deterministas por semilla y validados. Sin React, DOM ni almacenamiento |
 | `packages/exercise-renderers/` | Escenas SVG de cada plantilla y los objetos y fondos de los tres temas. Dibuja un ejercicio solo a partir de sus parámetros |
+| `packages/adaptive-engine/` | Regla de adaptación de dificultad y progreso por objetivo: puros y deterministas. Sin React, DOM ni almacenamiento |
 | `packages/exercise-engine/` | Máquina de estados de la sesión y reloj de tiempo activo. Sin dependencias de React ni de almacenamiento |
 | `packages/shared-types/` | Tipos compartidos por el motor y la aplicación |
 | `openspec/` | Specs (`specs/`) y cambios planificados (`changes/`) |
@@ -62,7 +63,23 @@ Reglas automáticas (`pnpm test` y `pnpm e2e`): contraste WCAG de los pares decl
 ## Notas
 
 - El progreso se guarda en el navegador (IndexedDB). Borrar los datos del sitio lo elimina. Si IndexedDB no está disponible, la aplicación sigue funcionando pero avisa de que una recarga perderá el progreso.
-- La habilidad de cada ejercicio rota por ahora (contar, comparar, sumar) y siempre en el nivel 1 de partida; elegir el nivel según el rendimiento llegará con la adaptación de dificultad.
+- La habilidad de cada ejercicio rota (contar, comparar, sumar) y el nivel lo decide la adaptación de dificultad (ver más abajo).
+
+## Adaptación de dificultad
+
+`packages/adaptive-engine` decide qué practicar a partir de los intentos guardados, sin LLM y sin estado oculto: `deriveState(intentos)` da siempre el mismo resultado, así que una recarga no cambia las decisiones. Cada habilidad y nivel es un objetivo (contar 1 y 2, comparar 1 y 2, sumar 1 y 2). Prerrequisitos: contar 2 ← contar 1; comparar 1 ← contar 1; comparar 2 ← comparar 1; sumar 1 ← contar 1; sumar 2 ← sumar 1.
+
+La regla (`RULE_V1`, versión 1) evalúa cada objetivo en ventanas de **cinco respuestas** (solo cuentan los aciertos al primer intento y sin ayuda; un ejercicio sin contestar no cuenta):
+
+| Aciertos de la ventana | Decisión |
+|---|---|
+| 4 o 5 | El objetivo queda consolidado y se pasa al nivel siguiente de la habilidad (si existe) |
+| 2 o 3 | Se sigue en el mismo objetivo con ejemplos nuevos |
+| 0 o 1 | Se practica el prerrequisito durante cinco ejercicios del turno de la habilidad (ventana de recuperación propia, aunque el prerrequisito ya tuviera respuestas abiertas) y se marca que hace falta una explicación visual (aún no se muestra). Sin prerrequisito, se sigue en el mismo objetivo |
+
+Al cerrarse la ventana de recuperación, con 2 o más aciertos en el prerrequisito se vuelve al objetivo que la provocó; con 0 o 1 se aplica la misma regla al prerrequisito. Cada decisión se guarda con su motivo en castellano, los cinco intentos de la ventana y la versión de la regla. El progreso (objetivos consolidados sobre objetivos definidos, p. ej. «2 de 6», con el detalle de cada objetivo) se guarda en IndexedDB (almacén `progress`, base de datos versión 2) y se recalcula al arrancar si cambia la versión de la regla.
+
+> **Pendiente de validar:** los umbrales (ventana de 5, 4 de 5 para consolidar, 2 de 5 para seguir) vienen de la regla inicial de Requisitos-Smartick.md y **no están validados pedagógicamente**. Un especialista debe revisarlos antes de usarlos para evaluar el aprendizaje de un niño.
 
 ## Ejercicios generados
 

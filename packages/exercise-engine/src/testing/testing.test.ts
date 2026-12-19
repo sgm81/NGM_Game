@@ -19,10 +19,16 @@ const session = (id: string): ActivitySession => ({
 
 const attempt = (id: string): Attempt => ({
   id,
+  learnerId: 'local',
   sessionId: 's1',
   exerciseId: 'e1',
+  skill: 'counting',
+  level: 1,
+  template: 'counting',
+  comboKey: 'counting:1:1',
   answerOptionId: 'n1',
   result: 'correct',
+  firstTryUnaided: true,
   order: 1,
   activeMsAtSubmit: 1000,
   submittedAt: '2026-01-01T00:00:01.000Z',

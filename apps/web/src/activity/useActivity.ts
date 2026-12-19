@@ -5,12 +5,12 @@ import {
   type ActivityEvent,
   type ActivityMachine,
 } from '@nubo/exercise-engine';
-import { createGeneratedExerciseSource } from '@nubo/exercise-generators';
 import type { ActivitySession } from '@nubo/shared-types';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createActor, type Actor, type SnapshotFrom } from 'xstate';
 import { createStorage, type StorageHandle } from '../storage';
 import { browserClock } from './browser-clock';
+import { createAdaptiveRuntime, loadAdaptiveHistory, type AdaptiveRuntime } from './adaptive-runtime';
 import { bindVisibility } from './visibility';
 
 export type ActivitySnapshot = SnapshotFrom<ActivityMachine>;
@@ -50,6 +50,7 @@ export function usableSession(saved: ActivitySession | null): ActivitySession | 
 export function useActivity(options: UseActivityOptions = {}): ActivityView {
   const [storage, setStorage] = useState<StorageHandle | null>(options.storage ?? null);
   const [restored, setRestored] = useState<ActivitySession | null | undefined>(undefined);
+  const [runtime, setRuntime] = useState<AdaptiveRuntime | null>(null);
   const [generation, setGeneration] = useState(0);
   const [snapshot, setSnapshot] = useState<ActivitySnapshot | null>(null);
   const [remainingMs, setRemainingMs] = useState(ACTIVITY_DURATION_MS);
@@ -62,7 +63,9 @@ export function useActivity(options: UseActivityOptions = {}): ActivityView {
     void (async () => {
       const handle = options.storage ?? (await createStorage());
       const saved = await handle.repository.loadActive();
+      const history = await loadAdaptiveHistory(handle.repository);
       if (cancelled) return;
+      setRuntime(createAdaptiveRuntime(handle.repository, history));
       setStorage(handle);
       setRestored(usableSession(saved));
     })();
@@ -74,12 +77,12 @@ export function useActivity(options: UseActivityOptions = {}): ActivityView {
 
   // Create the actor when storage is ready (and again for each new activity).
   useEffect(() => {
-    if (!storage || restored === undefined) return;
+    if (!storage || !runtime || restored === undefined) return;
     const machine = createActivityMachine(
       {
         clock: browserClock,
-        exerciseSource: createGeneratedExerciseSource(),
-        repository: storage.repository,
+        exerciseSource: runtime.exerciseSource,
+        repository: runtime.repository,
         ids: { newId: () => crypto.randomUUID() },
       },
       { feedbackMs: options.feedbackMs },
@@ -114,7 +117,7 @@ export function useActivity(options: UseActivityOptions = {}): ActivityView {
       actorRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [storage, restored, generation]);
+  }, [storage, runtime, restored, generation]);
 
   const send = useCallback((event: ActivityEvent) => actorRef.current?.send(event), []);
   const startNew = useCallback(() => setGeneration((g) => g + 1), []);

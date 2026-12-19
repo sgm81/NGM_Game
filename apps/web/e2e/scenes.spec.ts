@@ -187,7 +187,12 @@ for (const [name, size] of [['1280×800', DESKTOP], ['820×1180', TABLET]] as co
       }
 
       // Everything the child sees stays inside the window, above the decorated band, with no scrolling.
-      await answerWrongly(page); // the tallest state: feedback and Pause visible
+      // Wrong on even positions (the tallest state: feedback and Pause visible), right on odd ones.
+      // Answering everything wrongly would make the adaptation recover counting in every turn
+      // and the three templates would stop alternating. With this pattern no window of five
+      // answers of a skill has fewer than two hits, so the rotation stays the same.
+      if (i % 2 === 0) await answerWrongly(page);
+      else await answerCorrectly(page);
       await expect(page.getByTestId('feedback')).toBeVisible();
       const targets = [
         page.locator('header'),
