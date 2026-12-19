@@ -2,9 +2,9 @@
 
 ## 1. Tipos y base de generación
 
-- [ ] 1.1 Ampliar `Exercise` en `packages/shared-types` con `skill`, `level`, `theme`, `objectKind`, `params` (unión por plantilla), `exposure` y `options[].kind` (diseño D3); adaptar `buildStubExercise` y verificar que `pnpm typecheck` y `pnpm test` pasan
-- [ ] 1.2 Crear `packages/exercise-generators` con Vitest y la prueba de independencia (sin React, DOM ni almacenamiento) copiada del motor; verificar que la prueba falla al importar `react`
-- [ ] 1.3 Implementar el PRNG de D2 (`mulberry32` + FNV-1a, `int`, `pick`, `shuffle`); verificar con Vitest que la misma cadena da la misma secuencia y que `int(1, 10)` cubre todo el rango en 10.000 tiradas
+- [x] 1.1 Ampliar `Exercise` en `packages/shared-types` con `skill`, `level`, `theme`, `objectKind`, `params` (unión por plantilla), `exposure` y `options[].kind` (diseño D3); adaptar `buildStubExercise` y verificar que `pnpm typecheck` y `pnpm test` pasan
+- [x] 1.2 Crear `packages/exercise-generators` con Vitest y la prueba de independencia (sin React, DOM ni almacenamiento) copiada del motor; verificar que la prueba falla al importar `react`
+- [x] 1.3 Implementar el PRNG de D2 (`mulberry32` + FNV-1a, `int`, `pick`, `shuffle`); verificar con Vitest que la misma cadena da la misma secuencia y que `int(1, 10)` cubre todo el rango en 10.000 tiradas
 
 ## 2. Plantillas y validación (RF19)
 
