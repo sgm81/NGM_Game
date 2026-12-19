@@ -34,11 +34,23 @@ jobs:
       - name: Build
         run: pnpm build
 
+      - name: Check initial bundle size (500 KB gzip)
+        run: node scripts/check-bundle-size.mjs
+
       - name: Install Playwright browser
         run: pnpm --filter @nubo/web exec playwright install --with-deps chromium
 
       - name: End-to-end tests
         run: pnpm e2e
+
+      - name: Upload visual review screenshots
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: visual-review
+          path: apps/web/test-results/visual
+          if-no-files-found: error
+          retention-days: 14
 
       - name: Upload Playwright report
         if: failure()

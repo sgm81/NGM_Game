@@ -69,3 +69,16 @@ export async function answerCorrectly(page: Page) {
 }
 
 export const state = (page: Page) => page.getByTestId('screen');
+
+/** Taps an option that is not the correct one. */
+export async function answerWrongly(page: Page) {
+  const prompt = await page.getByTestId('prompt').innerText();
+  const target = prompt.match(/\d/)![0];
+  const wrong = (await page.locator('[data-testid^="option-"]').evaluateAll((els) =>
+    els.map((el) => el.getAttribute('data-testid')!),
+  )).find((id) => id !== `option-n${target}`)!;
+  await page.getByTestId(wrong).click();
+}
+
+export const TABLET = { width: 820, height: 1180 };
+export const DESKTOP = { width: 1280, height: 800 };
