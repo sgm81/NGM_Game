@@ -14,6 +14,8 @@
   "dependencies": {
     "@fontsource-variable/fredoka": "^5.3.1",
     "@nubo/exercise-engine": "workspace:*",
+    "@nubo/exercise-generators": "workspace:*",
+    "@nubo/exercise-renderers": "workspace:*",
     "@nubo/shared-types": "workspace:*",
     "@nubo/ui": "workspace:*",
     "idb": "^8.0.4",

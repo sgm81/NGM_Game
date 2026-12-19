@@ -4,7 +4,7 @@ import { join, relative, resolve } from 'node:path';
 import { describe, expect, it } from 'vitest';
 
 const root = resolve(import.meta.dirname, '../../..');
-const SCANNED = ['apps/web/src', 'packages/ui/src'];
+const SCANNED = ['apps/web/src', 'packages/ui/src', 'packages/exercise-renderers/src'];
 const COLOR = /#[0-9a-fA-F]{3,8}\b|\brgba?\(|\bhsla?\(|\boklch\(/;
 
 function listFiles(dir: string): string[] {
@@ -19,7 +19,7 @@ export function filesWithHandWrittenColors(files: Array<{ path: string; text: st
 }
 
 describe('no hand-written colors outside the tokens (D9)', () => {
-  it('apps/web/src and packages/ui/src only use design tokens', () => {
+  it('apps/web/src, packages/ui/src and packages/exercise-renderers/src only use design tokens', () => {
     const files = SCANNED.flatMap((dir) => listFiles(join(root, dir)))
       .map((f) => relative(root, f))
       .filter((f) => /\.(tsx?|css)$/.test(f))

@@ -1,5 +1,15 @@
 import { test } from '@playwright/test';
-import { DESKTOP, SECOND, TABLET, answerCorrectly, answerWrongly, startActivity } from './helpers';
+import type { Skill, ThemeId } from '@nubo/shared-types';
+import {
+  DESKTOP,
+  SECOND,
+  TABLET,
+  answerCorrectly,
+  answerWrongly,
+  pickExercise,
+  resumeWithExercise,
+  startActivity,
+} from './helpers';
 
 /**
  * Takes review screenshots of the six child screens (D10). They are not compared pixel by pixel:
@@ -42,4 +52,40 @@ for (const [sizeName, size] of SIZES) {
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: `test-results/visual/${sizeName}-1-inicio.png`, animations: 'disabled' });
   });
+}
+
+/**
+ * The fullest variant of each template (ten objects), so the screenshots show the hardest scene.
+ * Each template rotates the object of the theme, so the nine objects all appear.
+ */
+const FULLEST: Record<Skill, Parameters<typeof pickExercise>[3]> = {
+  counting: (e) => e.params.template === 'counting' && e.params.count === 10,
+  comparison: (e) => e.params.template === 'comparison' && Math.max(e.params.left, e.params.right) === 10,
+  addition: (e) => e.params.template === 'addition' && e.params.a + e.params.b === 10,
+};
+const SCENE_NAMES: Record<Skill, string> = { counting: 'contar', comparison: 'comparar', addition: 'sumar' };
+const THEMES: ThemeId[] = ['enchanted-forest', 'floating-islands', 'magic-sea'];
+
+for (const [sizeName, size] of SIZES) {
+  for (const [skillIndex, skill] of (Object.keys(FULLEST) as Skill[]).entries()) {
+    for (const [themeIndex, theme] of THEMES.entries()) {
+      test(`visual review: ${skill} in ${theme} (${sizeName})`, async ({ page }) => {
+        await page.setViewportSize(size);
+        await resumeWithExercise(page, pickExercise(skill, theme, (themeIndex + skillIndex) % 3, FULLEST[skill]));
+        await page.evaluate(() => document.fonts.ready);
+        await page.screenshot({
+          path: `test-results/visual/${sizeName}-escena-${SCENE_NAMES[skill]}-${theme}.png`,
+          animations: 'disabled',
+        });
+        if (themeIndex === 0) {
+          await answerWrongly(page);
+          await page.clock.runFor(150);
+          await page.screenshot({
+            path: `test-results/visual/${sizeName}-escena-${SCENE_NAMES[skill]}-error.png`,
+            animations: 'disabled',
+          });
+        }
+      });
+    }
+  }
 }

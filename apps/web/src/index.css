@@ -2,4 +2,6 @@
 @import '@fontsource-variable/fredoka/wght.css';
 @import '@nubo/ui/tokens.css';
 @import '@nubo/ui/base.css';
+@import '@nubo/exercise-renderers/scene.css';
 @source '../../../packages/ui/src';
+@source '../../../packages/exercise-renderers/src';

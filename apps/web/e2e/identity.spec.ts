@@ -5,6 +5,7 @@ import {
   TABLET,
   answerCorrectly,
   answerWrongly,
+  solutionOptionId,
   startActivity,
 } from './helpers';
 
@@ -48,7 +49,7 @@ test.describe('typography', () => {
     await page.setViewportSize(TABLET);
     await startActivity(page);
     const options = page.locator('[data-testid^="option-"]');
-    await expect(options).toHaveCount(5);
+    await expect(options).toHaveCount(4);
     for (const option of await options.all()) {
       const px = await option.evaluate((el) => parseFloat(getComputedStyle(el).fontSize));
       expect(px).toBeGreaterThanOrEqual(40);
@@ -231,9 +232,7 @@ test.describe('touch tablet emulation', () => {
 
   test('a whole round can be played with taps', async ({ page }) => {
     await startActivity(page);
-    const prompt = await page.getByTestId('prompt').innerText();
-    const target = prompt.match(/\d/)![0];
-    await page.getByTestId(`option-n${target}`).tap();
+    await page.getByTestId(`option-${await solutionOptionId(page)}`).tap();
     await expect(page.getByTestId('feedback')).toContainText('¡Magia!');
     await page.getByTestId('pause').tap();
     await expect(page.getByTestId('screen')).toHaveAttribute('data-state', 'paused');

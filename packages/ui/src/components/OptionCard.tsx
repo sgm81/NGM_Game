@@ -8,12 +8,15 @@ export interface OptionCardProps extends ButtonHTMLAttributes<HTMLButtonElement>
   state?: OptionCardState;
   /** Accessible text for the result, such as "correct answer". Read by screen readers. */
   statusLabel?: string;
+  /** `number` is a large digit; `group` holds a drawing of a group of objects (RF21). */
+  variant?: 'number' | 'group';
 }
 
 /** Large touch option. Its result is told by icon and text, not only color (RF07). */
 export function OptionCard({
   state = 'idle',
   statusLabel,
+  variant = 'number',
   className,
   children,
   type = 'button',
@@ -25,9 +28,11 @@ export function OptionCard({
     <button
       type={type}
       data-state={state}
+      data-variant={variant}
       className={cn(
-        'relative flex min-h-36 w-full cursor-pointer items-center justify-center rounded-card border-4 bg-parchment',
-        'font-sans text-option font-semibold text-ink shadow-soft transition-transform duration-(--duration-fast) enabled:active:scale-95',
+        'relative flex w-full cursor-pointer items-center justify-center rounded-card border-4 bg-parchment',
+        variant === 'number' ? 'min-h-36 font-sans text-option font-semibold text-ink' : 'p-1.5',
+        'shadow-soft transition-transform duration-(--duration-fast) enabled:active:scale-95',
         'disabled:cursor-default',
         (state === 'idle' || state === 'disabled') && 'border-snow',
         showCheck && 'border-success shadow-glow',
@@ -38,7 +43,7 @@ export function OptionCard({
     >
       {showCheck && <CheckIcon className="absolute -right-3 -top-3 size-10" />}
       {showQuestion && <CloudQuestionIcon className="absolute -right-3 -top-3 size-10" />}
-      <span>{children}</span>
+      <span className={variant === 'group' ? 'block w-full' : undefined}>{children}</span>
       {statusLabel && (showCheck || showQuestion) && <span className="sr-only">{statusLabel}</span>}
     </button>
   );

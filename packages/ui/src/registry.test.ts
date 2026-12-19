@@ -5,7 +5,7 @@ import { describe, expect, it } from 'vitest';
 
 const root = resolve(import.meta.dirname, '../../..');
 const REGISTRY = join(root, 'assets/REGISTRO.md');
-const ASSET_DIRS = ['packages/ui/src/assets', 'apps/web/public'];
+const ASSET_DIRS = ['packages/ui/src/assets', 'packages/exercise-renderers/src/assets', 'apps/web/public'];
 
 function listFiles(dir: string): string[] {
   if (!existsSync(dir)) return [];

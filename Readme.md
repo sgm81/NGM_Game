@@ -33,6 +33,8 @@ Si tu máquina no permite `corepack enable`, ejecuta cualquiera de los comandos 
 | `packages/ui/` | Sistema de diseño de Nubo: tokens, componentes, mascota y fondos (ver «Identidad visual») |
 | `assets/REGISTRO.md` | Registro de origen, autor y licencia de cada recurso gráfico o tipográfico |
 | `scripts/` | Utilidades de CI, como `check-bundle-size.mjs` |
+| `packages/exercise-generators/` | Generadores de ejercicios (contar, comparar, sumar): puros, deterministas por semilla y validados. Sin React, DOM ni almacenamiento |
+| `packages/exercise-renderers/` | Escenas SVG de cada plantilla y los objetos y fondos de los tres temas. Dibuja un ejercicio solo a partir de sus parámetros |
 | `packages/exercise-engine/` | Máquina de estados de la sesión y reloj de tiempo activo. Sin dependencias de React ni de almacenamiento |
 | `packages/shared-types/` | Tipos compartidos por el motor y la aplicación |
 | `openspec/` | Specs (`specs/`) y cambios planificados (`changes/`) |
@@ -60,4 +62,25 @@ Reglas automáticas (`pnpm test` y `pnpm e2e`): contraste WCAG de los pares decl
 ## Notas
 
 - El progreso se guarda en el navegador (IndexedDB). Borrar los datos del sitio lo elimina. Si IndexedDB no está disponible, la aplicación sigue funcionando pero avisa de que una recarga perderá el progreso.
-- Los ejercicios son provisionales y fijos («toca el número N») hasta que lleguen los generadores en un cambio posterior.
+- La habilidad de cada ejercicio rota por ahora (contar, comparar, sumar) y siempre en el nivel 1 de partida; elegir el nivel según el rendimiento llegará con la adaptación de dificultad.
+
+## Ejercicios generados
+
+Cada ejercicio sale de `createGeneratedExerciseSource()` (`packages/exercise-generators`). Se genera con una semilla (`<sesión>:<posición>:<intento>`), así que la misma semilla da siempre el mismo ejercicio. El ejercicio guarda sus parámetros (cantidades y posición de cada objeto), el tema, las opciones y la solución, y la escena se dibuja solo a partir de eso: una recarga recupera exactamente la misma escena. Cada variante pasa validadores (opciones distintas y en rango, una única correcta, sin empates en comparar, objetos sin solaparse y dentro de márgenes); una variante inválida se regenera con `intento + 1` y nunca llega al niño.
+
+| Plantilla | Nivel 1 | Nivel 2 | Cómo responde el niño |
+|---|---|---|---|
+| Contar | 1–5 objetos | 1–10 objetos | Toca la cifra (4 opciones) |
+| Comparar | 1–5, diferencia de al menos 2 | 1–10, diferencia de al menos 1 | Toca el grupo con más objetos |
+| Sumar | dos grupos, total hasta 5 | dos grupos, total hasta 10 | Toca la cifra del total (4 opciones) |
+
+Los temas son «bosque encantado», «islas flotantes» y «mar mágico», cada uno con tres objetos propios (ver `packages/exercise-generators/src/themes.ts` y `packages/exercise-renderers/src/assets/`). El tema se elige con la semilla y no cambia la parte matemática.
+
+**Cómo añadir una plantilla nueva.**
+1. En `packages/shared-types`, añade la habilidad a `Skill` y su variante a `ExerciseParams`.
+2. En `packages/exercise-generators/src/templates/`, crea la plantilla (`build` devuelve el ejercicio o `null` si no cabe), regístrala en `TEMPLATES` (`generate.ts`) y en `SKILL_ROTATION` (`source.ts`), y amplía `validate.ts` y `combinationKey` con sus reglas. Sube su `version` cuando la cambies.
+3. En `packages/exercise-renderers/src/`, crea la escena (usa `SceneSvg`, `ObjectsLayer` y `NumberOptions` de `scene.tsx`), añádela al `switch` de `ExerciseScene.tsx` y, si hace falta, ajusta `scene.css`. Cada objeto debe llevar `data-object`.
+4. Añade pruebas de propiedades (100 variantes por nivel) y de componente, y la plantilla a `FULLEST` de `e2e/visual-review.spec.ts` y a las pruebas de `e2e/scenes.spec.ts`.
+5. Los objetos o fondos nuevos van en `packages/exercise-renderers/src/assets/` con su fila en `assets/REGISTRO.md`.
+
+**Revisión visual.** `pnpm e2e` guarda además en `apps/web/test-results/visual/` una captura de cada plantilla y tema (`<tamaño>-escena-<plantilla>-<tema>.png`, con la variante de diez objetos, la más llena) y una con respuesta equivocada por plantilla (`…-error.png`), en tableta vertical y escritorio. La CI las publica en el artefacto `visual-review`.
