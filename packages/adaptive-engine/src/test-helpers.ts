@@ -7,11 +7,15 @@ export function makeAttempts(
   skill: Skill,
   level: ExerciseLevel,
   results: boolean[],
-  options: { sessionId?: string; startOrder?: number; startSecond?: number } = {},
+  options: { sessionId?: string; startOrder?: number; startSecond?: number; turn?: Skill } = {},
 ): Attempt[] {
   const sessionId = options.sessionId ?? 's1';
   return results.map((ok, i) => {
-    const order = (options.startOrder ?? 1) + i;
+    // With `turn`, the attempt is answered in that skill's turn (positions 1, 2, 3, 4… rotate by skill).
+    const turnIndex = (['counting', 'comparison', 'addition'] as Skill[]).indexOf(options.turn ?? skill);
+    const order = options.turn
+      ? ((options.startOrder ?? 1) - 1 + i) * 3 + turnIndex + 1
+      : (options.startOrder ?? 1) + i;
     const second = (options.startSecond ?? 0) + i;
     return {
       id: `${sessionId}-${skill}-${level}-${++counter}`,

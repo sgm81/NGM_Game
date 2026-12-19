@@ -40,7 +40,6 @@ function reasonFor(
   correct: number,
   outcome: Decision['outcome'],
   next: ObjectiveId,
-  extra: string,
 ): string {
   const head = `${RULE.windowSize} respuestas de ${objectiveName(objective)} con ${correct} ${
     correct === 1 ? 'acierto' : 'aciertos'
@@ -58,7 +57,7 @@ function reasonFor(
   } else {
     tail = `: recupera ${objectiveName(next)}. Hace falta una explicación visual.`;
   }
-  return head + tail + extra;
+  return head + tail;
 }
 
 /**
@@ -75,7 +74,21 @@ function step(state: AdaptiveState, attempt: Attempt): void {
   objective.lastPracticedAt = attempt.submittedAt;
   objective.window.push(attempt.id);
   if (correct) objective.windowCorrect += 1;
-  if (objective.window.length < RULE.windowSize) return;
+  // An answer to the prerequisite given in the turn of a skill that is recovering it
+  // also fills that recovery's own window.
+  const recoveringSkill = turnSkillOf(attempt);
+  const recovery = state.skills[recoveringSkill].remediation;
+  const inRecovery = recovery !== null && recovery.prerequisite === id;
+  if (inRecovery) {
+    recovery.window.push(attempt.id);
+    if (correct) recovery.windowCorrect += 1;
+  }
+  if (objective.window.length >= RULE.windowSize) closeObjectiveWindow(state, attempt, id);
+  if (inRecovery && recovery.window.length >= RULE.windowSize) closeRecovery(state, attempt, recoveringSkill);
+}
+
+function closeObjectiveWindow(state: AdaptiveState, attempt: Attempt, id: ObjectiveId): void {
+  const objective = state.objectives[id];
 
   // The window is closed: decide.
   const attemptIds = objective.window;
@@ -93,25 +106,7 @@ function step(state: AdaptiveState, attempt: Attempt): void {
   const { skill } = parseObjective(id);
   const own = state.skills[skill];
   const prerequisite = prerequisiteOf(id);
-  const notes: string[] = [];
   let next: ObjectiveId = id;
-
-  // A recovery that was waiting for this objective ends (or goes one level down).
-  for (const other of SKILLS) {
-    const remediation = state.skills[other].remediation;
-    if (!remediation || remediation.prerequisite !== id) continue;
-    if (hits >= RULE.stayMin) {
-      state.skills[other].remediation = null;
-      notes.push(` Vuelve a ${objectiveName(remediation.from)}.`);
-      if (other !== skill || own.target !== id) next = remediation.from;
-    } else if (prerequisite) {
-      state.skills[other].remediation = { prerequisite, from: remediation.from };
-      notes.push(` Recupera ${objectiveName(prerequisite)} antes de volver a ${objectiveName(remediation.from)}.`);
-      next = prerequisite;
-    } else {
-      notes.push(` Sigue en ${objectiveName(id)} antes de volver a ${objectiveName(remediation.from)}.`);
-    }
-  }
 
   // The skill's own target.
   if (own.target === id) {
@@ -122,7 +117,7 @@ function step(state: AdaptiveState, attempt: Attempt): void {
     } else if (outcome === 'stay') {
       next = id;
     } else if (prerequisite) {
-      own.remediation = { prerequisite, from: id };
+      own.remediation = { prerequisite, from: id, window: [], windowCorrect: 0 };
       next = prerequisite;
     } else {
       next = id;
@@ -137,7 +132,7 @@ function step(state: AdaptiveState, attempt: Attempt): void {
     outcome,
     next,
     needsExplanation: outcome === 'remediate',
-    reason: reasonFor(id, hits, outcome, next, notes.join('')),
+    reason: reasonFor(id, hits, outcome, next),
     decidedAt: attempt.submittedAt,
   };
   objective.lastDecision = decision;
@@ -179,4 +174,51 @@ export function deriveState(attempts: readonly Attempt[]): AdaptiveState {
 export function nextObjective(state: AdaptiveState, skill: Skill): ObjectiveId {
   const { target, remediation } = state.skills[skill];
   return remediation ? remediation.prerequisite : target;
+}
+
+/** Skill whose turn an attempt was answered in: the skills take turns by position in the activity. */
+export function turnSkillOf(attempt: Attempt): Skill {
+  return SKILLS[(attempt.order - 1) % SKILLS.length]!;
+}
+
+/** The recovery window of a skill closed: go back to the original objective, or recover one level further. */
+function closeRecovery(state: AdaptiveState, attempt: Attempt, skill: Skill): void {
+  const remediation = state.skills[skill].remediation!;
+  const { prerequisite, from } = remediation;
+  const hits = remediation.windowCorrect;
+  const attemptIds = remediation.window;
+  const deeper = prerequisiteOf(prerequisite);
+  const head = `Recuperación de ${objectiveName(prerequisite)} para ${objectiveName(from)}: ${
+    RULE.windowSize
+  } respuestas con ${hits} ${hits === 1 ? 'acierto' : 'aciertos'} al primer intento`;
+  let outcome: Decision['outcome'];
+  let next: ObjectiveId;
+  let tail: string;
+  if (hits >= RULE.stayMin) {
+    outcome = 'resume';
+    next = from;
+    state.skills[skill].remediation = null;
+    tail = `: vuelve a ${objectiveName(from)}.`;
+  } else if (deeper) {
+    outcome = 'remediate';
+    next = deeper;
+    state.skills[skill].remediation = { prerequisite: deeper, from, window: [], windowCorrect: 0 };
+    tail = `: recupera ${objectiveName(deeper)}. Hace falta una explicación visual.`;
+  } else {
+    outcome = 'remediate';
+    next = prerequisite;
+    state.skills[skill].remediation = { prerequisite, from, window: [], windowCorrect: 0 };
+    tail = `: sigue en ${objectiveName(prerequisite)}, que no tiene prerrequisito. Hace falta una explicación visual.`;
+  }
+  state.decisions.push({
+    ruleVersion: RULE.version,
+    objective: prerequisite,
+    attemptIds,
+    correct: hits,
+    outcome,
+    next,
+    needsExplanation: outcome === 'remediate',
+    reason: head + tail,
+    decidedAt: attempt.submittedAt,
+  });
 }

@@ -75,9 +75,9 @@ La regla (`RULE_V1`, versión 1) evalúa cada objetivo en ventanas de **cinco re
 |---|---|
 | 4 o 5 | El objetivo queda consolidado y se pasa al nivel siguiente de la habilidad (si existe) |
 | 2 o 3 | Se sigue en el mismo objetivo con ejemplos nuevos |
-| 0 o 1 | Se practica el prerrequisito hasta que termine su ventana y se marca que hace falta una explicación visual (aún no se muestra). Sin prerrequisito, se sigue en el mismo objetivo |
+| 0 o 1 | Se practica el prerrequisito durante cinco ejercicios del turno de la habilidad (ventana de recuperación propia, aunque el prerrequisito ya tuviera respuestas abiertas) y se marca que hace falta una explicación visual (aún no se muestra). Sin prerrequisito, se sigue en el mismo objetivo |
 
-Tras la recuperación, con 2 o más aciertos en el prerrequisito se vuelve al objetivo que la provocó; con 0 o 1 se aplica la misma regla al prerrequisito. Cada decisión se guarda con su motivo en castellano, los cinco intentos de la ventana y la versión de la regla. El progreso (objetivos consolidados sobre objetivos definidos, p. ej. «2 de 6», con el detalle de cada objetivo) se guarda en IndexedDB (almacén `progress`, base de datos versión 2) y se recalcula al arrancar si cambia la versión de la regla.
+Al cerrarse la ventana de recuperación, con 2 o más aciertos en el prerrequisito se vuelve al objetivo que la provocó; con 0 o 1 se aplica la misma regla al prerrequisito. Cada decisión se guarda con su motivo en castellano, los cinco intentos de la ventana y la versión de la regla. El progreso (objetivos consolidados sobre objetivos definidos, p. ej. «2 de 6», con el detalle de cada objetivo) se guarda en IndexedDB (almacén `progress`, base de datos versión 2) y se recalcula al arrancar si cambia la versión de la regla.
 
 > **Pendiente de validar:** los umbrales (ventana de 5, 4 de 5 para consolidar, 2 de 5 para seguir) vienen de la regla inicial de Requisitos-Smartick.md y **no están validados pedagógicamente**. Un especialista debe revisarlos antes de usarlos para evaluar el aprendizaje de un niño.
 

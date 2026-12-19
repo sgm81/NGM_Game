@@ -105,7 +105,7 @@ describe('decisions', () => {
     expect(nextObjective(s, 'counting')).toBe('counting-1');
     expect(s.objectives['addition-1'].status).toBe('low');
     expect(s.decisions[0]).toMatchObject({ outcome: 'remediate', next: 'counting-1', needsExplanation: true });
-    expect(s.skills.addition.remediation).toEqual({ prerequisite: 'counting-1', from: 'addition-1' });
+    expect(s.skills.addition.remediation).toEqual({ prerequisite: 'counting-1', from: 'addition-1', window: [], windowCorrect: 0 });
   });
 
   it('Sin prerrequisito se mantiene el objetivo', () => {
@@ -115,36 +115,80 @@ describe('decisions', () => {
     expect(s.objectives['counting-1'].status).toBe('low');
   });
 
-  it('Recuperación superada', () => {
-    const s = apply([
-      ...makeAttempts('addition', 1, window5(1)),
-      ...makeAttempts('counting', 1, window5(3), { startSecond: 20 }),
-    ]);
+  const fail1 = () => makeAttempts('addition', 1, window5(1));
+  const recovery = (hits: number, extra: Parameters<typeof makeAttempts>[3] = {}) =>
+    makeAttempts('counting', 1, window5(hits), { startSecond: 20, turn: 'addition', ...extra });
+
+  it('Un acierto recupera el prerrequisito: la recuperación tiene su propia ventana, aunque la del prerrequisito ya tuviera 3 respuestas', () => {
+    // Three open answers of counting 1 (its own turns), then addition 1 fails.
+    const open = makeAttempts('counting', 1, [true, false, true], { startSecond: 0, turn: 'counting' });
+    let s = apply([...open, ...makeAttempts('addition', 1, window5(1), { startSecond: 10 })]);
+    expect(s.skills.addition.remediation).toMatchObject({ prerequisite: 'counting-1', window: [] });
+    expect(s.objectives['counting-1'].window).toHaveLength(3);
+    // Four recovery exercises are not enough to decide, and the open window closes on the fifth counting answer
+    // without ending the recovery.
+    s = [...recovery(4, { startSecond: 30 }).slice(0, 4)].reduce(applyAttempt, s);
+    expect(s.skills.addition.remediation).not.toBeNull();
+    expect(nextObjective(s, 'addition')).toBe('counting-1');
+    expect(s.decisions.filter((d) => d.objective === 'counting-1')).toHaveLength(1); // the objective's own window
+    expect(s.decisions.some((d) => d.outcome === 'resume')).toBe(false);
+    // The fifth recovery exercise closes the recovery.
+    s = applyAttempt(s, recovery(4, { startSecond: 30 })[4]!);
     expect(s.skills.addition.remediation).toBeNull();
-    expect(nextObjective(s, 'addition')).toBe('addition-1');
-    expect(s.decisions[1]!.reason).toContain('Vuelve a sumar (nivel 1)');
   });
 
-  it('a failed recovery applies the rule to the prerequisite (one level further down)', () => {
+  it('Recuperación superada: vuelve al objetivo original tras exactamente cinco ejercicios', () => {
+    const attempts = recovery(3);
+    let s = apply(fail1());
+    for (const a of attempts.slice(0, 4)) {
+      s = applyAttempt(s, a);
+      expect(nextObjective(s, 'addition')).toBe('counting-1');
+    }
+    s = applyAttempt(s, attempts[4]!);
+    expect(s.skills.addition.remediation).toBeNull();
+    expect(nextObjective(s, 'addition')).toBe('addition-1');
+    const last = s.decisions.at(-1)!;
+    expect(last).toMatchObject({ outcome: 'resume', objective: 'counting-1', next: 'addition-1', correct: 3, needsExplanation: false });
+    expect(last.attemptIds).toEqual(attempts.map((a) => a.id));
+    expect(last.reason).toBe(
+      'Recuperación de contar (nivel 1) para sumar (nivel 1): 5 respuestas con 3 aciertos al primer intento: vuelve a sumar (nivel 1).',
+    );
+    // The answers still count for the prerequisite's own progress.
+    expect(s.objectives['counting-1'].answered).toBe(5);
+  });
+
+  it('Recuperación fallida: aplica la misma regla al prerrequisito (otro nivel hacia abajo)', () => {
     const reachLevel2 = [
       ...makeAttempts('addition', 1, window5(5)),
       ...makeAttempts('addition', 2, window5(0), { startSecond: 10 }),
     ];
-    const s = apply([...reachLevel2, ...makeAttempts('addition', 1, window5(1), { startSecond: 20 })]);
-    expect(s.skills.addition.remediation).toEqual({ prerequisite: 'counting-1', from: 'addition-2' });
-    expect(nextObjective(s, 'addition')).toBe('counting-1');
-    const back = apply([...reachLevel2, ...makeAttempts('addition', 1, window5(3), { startSecond: 20 })]);
-    expect(back.skills.addition.remediation).toBeNull();
-    expect(nextObjective(back, 'addition')).toBe('addition-2');
+    const s = apply([
+      ...reachLevel2,
+      ...makeAttempts('addition', 1, window5(1), { startSecond: 20, turn: 'addition', startOrder: 10 }),
+    ]);
+    expect(s.skills.addition.remediation).toMatchObject({ prerequisite: 'counting-1', from: 'addition-2', window: [] });
+    expect(s.decisions.at(-1)).toMatchObject({ outcome: 'remediate', objective: 'addition-1', next: 'counting-1', needsExplanation: true });
   });
 
-  it('a failed recovery of an objective without prerequisite keeps practising it', () => {
-    const s = apply([
-      ...makeAttempts('addition', 1, window5(1)),
-      ...makeAttempts('counting', 1, window5(0), { startSecond: 20 }),
-    ]);
+  it('Recuperación fallida de un objetivo sin prerrequisito: sigue practicándolo con otra ventana', () => {
+    const s = apply([...fail1(), ...recovery(0)]);
+    expect(s.skills.addition.remediation).toMatchObject({ prerequisite: 'counting-1', from: 'addition-1', window: [] });
     expect(nextObjective(s, 'addition')).toBe('counting-1');
-    expect(s.skills.addition.remediation?.from).toBe('addition-1');
+    expect(s.decisions.at(-1)).toMatchObject({ outcome: 'remediate', objective: 'counting-1', next: 'counting-1', needsExplanation: true });
+    expect(s.decisions.at(-1)!.reason).toContain('sigue en contar (nivel 1)');
+  });
+
+  it('one level down: failing addition 1 recovery moves to counting 1 and returns to addition 2 when passed', () => {
+    const reachLevel2 = [
+      ...makeAttempts('addition', 1, window5(5)),
+      ...makeAttempts('addition', 2, window5(0), { startSecond: 10 }),
+    ];
+    // addition 2 failed → recover addition 1 in the addition turn
+    const failedRecovery = makeAttempts('addition', 1, window5(1), { startSecond: 20, turn: 'addition', startOrder: 10 });
+    const back = makeAttempts('counting', 1, window5(3), { startSecond: 40, turn: 'addition', startOrder: 20 });
+    const s = apply([...reachLevel2, ...failedRecovery, ...back]);
+    expect(s.skills.addition.remediation).toBeNull();
+    expect(nextObjective(s, 'addition')).toBe('addition-2');
   });
 
   it('the top level stays when consolidated', () => {

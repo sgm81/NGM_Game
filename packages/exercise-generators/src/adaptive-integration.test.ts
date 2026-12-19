@@ -94,6 +94,17 @@ describe('adaptation with the engine and the generated source (D8)', () => {
     });
   });
 
+  it('the recovery lasts exactly five addition turns, then addition 1 comes back', async () => {
+    const { play } = setup();
+    const shown = await play(36, (e) => e.skill !== 'addition');
+    const turns = shown.filter((_, i) => i % 3 === 2).map((e) => `${e.skill}-${e.level}`);
+    expect(turns.slice(0, 11)).toEqual([
+      ...Array(5).fill('addition-1'),
+      ...Array(5).fill('counting-1'),
+      'addition-1',
+    ]);
+  });
+
   it('the state kept while playing equals the state derived from the stored attempts', async () => {
     const { play, attempts, getState } = setup();
     await play(24, (_, i) => i % 4 !== 0);

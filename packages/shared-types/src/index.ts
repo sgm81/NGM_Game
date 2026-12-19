@@ -128,7 +128,8 @@ export type ObjectiveId = `${Skill}-${ExerciseLevel}`;
 
 export type ObjectiveStatus = 'unassessed' | 'practicing' | 'low' | 'consolidated';
 
-export type DecisionOutcome = 'consolidate' | 'stay' | 'remediate';
+/** `resume`: the recovery window of a prerequisite closed well and the child goes back to the original objective. */
+export type DecisionOutcome = 'consolidate' | 'stay' | 'remediate' | 'resume';
 
 /** What the adaptation decided when a window of five answers closed. */
 export interface Decision {
@@ -161,8 +162,18 @@ export interface ObjectiveState {
 export interface SkillState {
   /** Objective the skill is working towards. */
   target: ObjectiveId;
-  /** Prerequisite being practised after a poor window, and the objective that caused it. */
-  remediation: { prerequisite: ObjectiveId; from: ObjectiveId } | null;
+  /**
+   * Prerequisite being practised after a poor window, and the objective that caused it.
+   * It has its own window of five answers: the exercises of this skill's turns that
+   * were the prerequisite, whatever the prerequisite's own open window held.
+   */
+  remediation: {
+    prerequisite: ObjectiveId;
+    from: ObjectiveId;
+    /** Ids of the attempts of the open recovery window (fewer than five). */
+    window: string[];
+    windowCorrect: number;
+  } | null;
 }
 
 /** Everything the adaptation knows; derived only from attempts. */
