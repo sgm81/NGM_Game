@@ -54,11 +54,11 @@ Cada envío SHALL llevar un identificador único asignado cuando el niño envía
 - **THEN** el ejercicio 5 tiene exactamente un intento y la actividad continúa con el siguiente ejercicio
 
 ### Requirement: Los intentos guardan el detalle necesario para sincronizar más adelante
-Cada intento registrado SHALL guardar la actividad, el ejercicio, la respuesta, el resultado, el orden de envío y el tiempo activo en el momento del envío, para que más adelante los intentos puedan enviarse a un servidor y eliminarse duplicados por identificador. (RF08)
+Cada intento registrado SHALL guardar la actividad, el ejercicio, la habilidad, el nivel, la plantilla, la respuesta, el resultado, si fue al primer intento y sin ayuda, el orden de envío y el tiempo activo en el momento del envío, para que más adelante los intentos puedan enviarse a un servidor y eliminarse duplicados por identificador, y para que la adaptación pueda calcularse solo a partir de ellos. (RF08, RF06)
 
 #### Scenario: Contenido de un intento
 - **WHEN** se registra un intento
-- **THEN** incluye su identificador único, el identificador de la actividad, el identificador del ejercicio, la respuesta, el resultado, el orden dentro de la actividad y el tiempo activo en el momento del envío
+- **THEN** incluye su identificador único, el identificador de la actividad, el identificador del ejercicio, la habilidad, el nivel, la plantilla, la respuesta, el resultado, si fue al primer intento y sin ayuda, el orden dentro de la actividad y el tiempo activo en el momento del envío
 
 ### Requirement: Un fallo de almacenamiento no pierde la respuesta
 Si un guardado falla, el sistema SHALL conservar en memoria la respuesta pendiente, reintentar el guardado e indicar que la respuesta aún no está guardada, sin bloquear la actividad. (RF08)
