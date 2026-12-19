@@ -28,7 +28,7 @@
 - [x] 4.1 Añadir la prueba de Playwright de peticiones externas (D9); verificar que la carga y una actividad completa solo piden recursos del mismo origen
 - [x] 4.2 Añadir `scripts/check-bundle-size.mjs` y ejecutarlo en CI tras el build; verificar localmente que la carga inicial queda por debajo de 500 KB comprimidos e indicar el valor en el PR
 - [x] 4.3 Añadir la prueba de Playwright de movimiento reducido (sin destellos tras un acierto, con mensaje e icono); verificar que pasa
-- [ ] 4.4 Añadir las capturas de revisión visual de D10 y subirlas como artefacto en `.github/workflows/ci.yml`; verificar que la ejecución de CI del PR publica el artefacto con las seis pantallas en dos tamaños
+- [x] 4.4 Añadir las capturas de revisión visual de D10 y subirlas como artefacto en `.github/workflows/ci.yml`; verificar que la ejecución de CI del PR publica el artefacto con las seis pantallas en dos tamaños
 
 ## 5. Cierre
 
