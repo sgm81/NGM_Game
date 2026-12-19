@@ -103,6 +103,9 @@ importers:
       vitest:
         specifier: ^3.2.0
         version: 3.2.7(@types/node@22.20.8)(jsdom@26.1.0)
+      xstate:
+        specifier: ^5.33.5
+        version: 5.33.5
 
   packages/shared-types:
     devDependencies:

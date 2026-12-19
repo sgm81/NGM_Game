@@ -17,8 +17,8 @@
 
 ## 3. Selección y no repetición
 
-- [ ] 3.1 Implementar `createGeneratedExerciseSource` con la rotación de D7 y la no repetición sin estado de D6 (caché por sesión); verificar «Rotación de habilidades» y «Cinco ejercicios seguidos distintos» sobre 300 ejercicios
-- [ ] 3.2 Verificar con Vitest que el motor de actividad funciona con la fuente generada: una actividad simulada de 600 s con el reloj falso presenta ejercicios de las tres habilidades y la recuperación tras recarga devuelve el mismo ejercicio
+- [x] 3.1 Implementar `createGeneratedExerciseSource` con la rotación de D7 y la no repetición sin estado de D6 (caché por sesión); verificar «Rotación de habilidades» y «Cinco ejercicios seguidos distintos» sobre 300 ejercicios
+- [x] 3.2 Verificar con Vitest que el motor de actividad funciona con la fuente generada: una actividad simulada de 600 s con el reloj falso presenta ejercicios de las tres habilidades y la recuperación tras recarga devuelve el mismo ejercicio
 
 ## 4. Escenas y temas
 
