@@ -6,7 +6,7 @@
 - [x] 1.2 Crear `packages/shared-types` y `packages/exercise-engine` como paquetes TypeScript de solo código fuente con Vitest configurado; verificar que `pnpm -r typecheck` y `pnpm -r test` pasan con una prueba provisional
 - [x] 1.3 Montar `apps/web` con Vite, React y TypeScript importando ambos paquetes mediante enlaces del workspace; verificar que `pnpm --filter web build` funciona y que `pnpm --filter web dev` sirve la página
 - [x] 1.4 Añadir Playwright a `apps/web` (Chromium) con una prueba básica que carga la página; verificar que `pnpm --filter web e2e` pasa
-- [ ] 1.5 Añadir `.github/workflows/ci.yml` (Node 22.20, caché de pnpm) que ejecute comprobación de tipos, Vitest, build y Playwright en los pull requests; verificar que el workflow pasa en verde en una rama de prueba
+- [x] 1.5 Añadir `.github/workflows/ci.yml` (Node 22.20, caché de pnpm) que ejecute comprobación de tipos, Vitest, build y Playwright en los pull requests; verificar que el workflow pasa en verde en una rama de prueba
 
 ## 2. Tipos compartidos y puertos del motor
 
