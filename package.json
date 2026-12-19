@@ -1,0 +1,16 @@
+{
+  "name": "nubo",
+  "private": true,
+  "version": "0.0.0",
+  "packageManager": "pnpm@10.34.10",
+  "engines": {
+    "node": ">=22.20"
+  },
+  "scripts": {
+    "typecheck": "pnpm -r typecheck",
+    "test": "pnpm -r test",
+    "build": "pnpm -r build",
+    "dev": "pnpm --filter @nubo/web dev",
+    "e2e": "pnpm --filter @nubo/web e2e"
+  }
+}

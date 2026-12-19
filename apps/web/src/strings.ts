@@ -1,0 +1,23 @@
+/** All visible text, in one place so the language can be switched later (RF11). */
+export const strings = {
+  appName: 'Nubo',
+  loadingApp: 'Preparando…',
+  start: 'Empezar',
+  loadingExercise: 'Cargando ejercicio…',
+  loadFailed: 'No se pudo cargar el ejercicio.',
+  retry: 'Reintentar',
+  pause: 'Pausa',
+  paused: 'En pausa',
+  resume: 'Continuar',
+  welcomeBack: '¡Hola de nuevo! Tu práctica te espera.',
+  pageHidden: 'Vuelve a esta pestaña para seguir.',
+  timeLabel: 'Tiempo de práctica',
+  remaining: 'Quedan',
+  correct: '¡Muy bien!',
+  incorrect: 'Casi. La respuesta era',
+  finished: 'Actividad terminada',
+  answered: 'Ejercicios contestados',
+  startAnother: 'Empezar otra',
+  unsaved: 'Sin guardar todavía. Reintentando…',
+  notPersistent: 'Este navegador no puede guardar tu progreso: si recargas, se perderá.',
+} as const;

@@ -1,0 +1,76 @@
+schema: spec-driven
+skillsScope: project
+
+context: |
+  Idioma: castellano. Escribe todos los artefactos de OpenSpec en castellano.
+  Mantén en inglés las cabeceras estructurales de OpenSpec (## ADDED Requirements,
+  ### Requirement:, #### Scenario:, ## Purpose), las palabras clave SHALL/MUST
+  y los marcadores de escenario WHEN/THEN/GIVEN/AND: el validador los busca
+  literalmente.
+
+  Proyecto: Nubo, una aplicación web (PWA) de aprendizaje adaptativo, partiendo
+  de cero, en la que un niño practica de forma autónoma y la familia sigue su
+  progreso. Fuentes de verdad: Requisitos-Smartick.md (requisitos RF01-RF22 y
+  pruebas de aceptación) y Stack-Nubo.md (arquitectura). Cita los IDs RF en
+  specs y tareas. Smartick es solo una referencia de comportamiento: usa
+  identidad, ilustraciones, voces y contenidos originales; nunca copies sus
+  materiales.
+
+  Reglas de producto:
+  - Una actividad son 10 minutos (600 s) de práctica ACTIVA. El reloj se para
+    en pausa, con la pestaña oculta y durante cargas bloqueantes. Se cierra
+    exactamente una vez. Las respuestas enviadas antes del límite cuentan; una
+    pregunta pendiente queda sin evaluar.
+  - Los ejercicios se generan automáticamente con un generador pseudoaleatorio
+    con semilla. La solución se calcula antes de dibujar; escena, audio,
+    opciones y corrección comparten los mismos parámetros. Una recarga
+    recupera la misma variante. Un reintento o un doble envío nunca debe
+    duplicar un intento.
+  - La adaptación es código determinista (sin LLM por ejercicio). Registra los
+    aciertos al primer intento por separado de las correcciones y ayudas, y
+    anota el motivo de cada cambio de nivel. Los umbrales necesitan revisión
+    de un especialista antes de usarse para evaluar aprendizaje.
+  - La primera versión es para niños de 5 años: conteo, comparación de
+    cantidades y sumas visuales.
+
+  Restricciones de arquitectura:
+  - La fase 1 es solo local (TypeScript, React, Vite, XState, IndexedDB, PWA
+    sin conexión). Sin backend ni autenticación todavía. Diseña los datos de
+    la fase 1 para que los intentos sean idempotentes y sincronizables.
+  - El backend de la fase 2 es solo Supabase (PostgreSQL, Auth, seguridad a
+    nivel de fila, Edge Functions en TypeScript). Esto prevalece sobre
+    Stack-Nubo.md: sin NestJS, sin Prisma, sin PostgreSQL aparte.
+  - El audio se reproduce con la Web Audio API (o Howler.js), no con HTML
+    Audio básico, para evitar retrasos y bloqueos de reproducción automática
+    en Safari de iPad. Esto también prevalece sobre Stack-Nubo.md.
+  - Monorepo; el motor pedagógico (exercise-engine, generadores,
+    adaptive-engine) no debe depender de React ni de la base de datos.
+  - Las claves de proveedores nunca llegan al navegador. La telemetría excluye
+    nombres, correos y respuestas libres.
+
+  Nivel de calidad: PC y tableta, ratón y tacto, zonas táctiles de al menos
+  44x44 px CSS, foco visible, señales que no dependan solo del color, audio
+  repetible y respuestas pendientes conservadas sin conexión. La interfaz
+  infantil muestra una sola decisión principal; el panel adulto puede mostrar
+  varias opciones.
+
+# Reglas por artefacto
+rules:
+  proposal:
+    - Indica qué queda fuera de alcance y qué IDs RF cubre el cambio.
+  specs:
+    - Convierte en escenarios la prueba de aceptación correspondiente de Requisitos-Smartick.md.
+  tasks:
+    - Incluye las pruebas automáticas necesarias (Vitest para generadores y reloj, Playwright para recorridos).
+
+# Indicaciones por operación (opcional)
+# Indicaciones orientativas sobre cómo aplicar y archivar cambios.
+# Son independientes de las reglas por artefacto.
+# Ejemplo:
+#   operations:
+#     apply:
+#       guidance:
+#         - Resume los resultados de las pruebas de forma breve
+#     archive:
+#       guidance:
+#         - Resume el resultado del archivado antes de terminar
