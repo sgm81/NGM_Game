@@ -48,3 +48,17 @@ export function assessmentIntroPhrase(): Phrase {
 export function assessmentDonePhrase(): Phrase {
   return [segment('dx-ya-nos-conocemos'), segment('dx-a-jugar')];
 }
+
+/**
+ * What is said when the child chooses something: the number (or the group) and, the first time in an
+ * exercise, «Toca ¡Listo!». `null` when the selection says nothing (nothing typed).
+ */
+export function selectedPhrase(selection: string, first: boolean): Phrase | null {
+  const hint = first ? [segment('q-toca-listo')] : [];
+  if (selection === 'left' || selection === 'right') {
+    return [segment(selection === 'left' ? 'fb-grupo-izquierda' : 'fb-grupo-derecha', first ? '.' : undefined), ...hint];
+  }
+  const number = /^n(\d{1,2})$/.exec(selection)?.[1];
+  if (number === undefined) return null;
+  return [segment(`num-${Number(number)}`, first ? '.' : undefined), ...hint];
+}

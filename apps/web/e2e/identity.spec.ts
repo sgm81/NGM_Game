@@ -6,7 +6,6 @@ import {
   answerCorrectly,
   answerWrongly,
   installFakeVoice,
-  solutionOptionId,
   startActivity,
 } from './helpers';
 
@@ -257,7 +256,7 @@ test.describe('touch tablet emulation', () => {
 
   test('a whole round can be played with taps', async ({ page }) => {
     await startActivity(page);
-    await page.getByTestId(`option-${await solutionOptionId(page)}`).tap();
+    await answerCorrectly(page, true);
     await expect(page.getByTestId('feedback')).toContainText('¡Magia!');
     await page.getByTestId('pause').tap();
     await expect(page.getByTestId('screen')).toHaveAttribute('data-state', 'paused');

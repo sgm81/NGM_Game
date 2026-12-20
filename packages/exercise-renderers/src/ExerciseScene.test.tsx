@@ -9,8 +9,13 @@ import { RADIUS, type SceneProps } from './scene';
 
 const idle: SceneProps['optionView'] = () => ({ state: 'idle' });
 
-function draw(exercise: Exercise, onSubmit: (id: string) => void = () => {}) {
-  return render(<ExerciseScene exercise={exercise} disabled={false} optionView={idle} onSubmit={onSubmit} />);
+const labels: SceneProps['labels'] = {
+  selected: 'Elegida',
+  keypad: { display: 'Número escrito', empty: 'ninguno', delete: 'Borrar', digit: (n) => `Número ${n}` },
+};
+
+function draw(exercise: Exercise, onSelect: (id: string) => void = () => {}, extra: Partial<SceneProps> = {}) {
+  return render(<ExerciseScene exercise={exercise} disabled={false} optionView={idle} onSelect={onSelect} labels={labels} {...extra} />);
 }
 
 /** First exercise of a skill with a given property, found by scanning positions. */
@@ -127,12 +132,12 @@ describe('object count matches the parameters', () => {
 
 describe('options', () => {
   it('counting offers the digits as buttons', () => {
-    const e = generateExercise('counting', 2, 'digits', 0);
+    const e = { ...generateExercise('counting', 2, 'digits', 0), answerMode: 'options' as const };
     draw(e);
     for (const option of e.options) expect(screen.getByTestId(`option-${option.id}`).textContent).toBe(option.label);
   });
 
-  it('tapping a comparison group submits its id', () => {
+  it('tapping a comparison group selects it (nothing is sent here)', () => {
     const onSubmit = vi.fn();
     draw(generateExercise('comparison', 1, 'tap', 1), onSubmit);
     fireEvent.click(screen.getByTestId('option-right'));
@@ -141,7 +146,7 @@ describe('options', () => {
     expect(onSubmit).toHaveBeenLastCalledWith('left');
   });
 
-  it('tapping a digit submits its id', () => {
+  it('tapping a digit selects it', () => {
     const onSubmit = vi.fn();
     const e = generateExercise('addition', 1, 'tap', 2);
     draw(e, onSubmit);
@@ -149,11 +154,70 @@ describe('options', () => {
     expect(onSubmit).toHaveBeenCalledWith(e.options[0]!.id);
   });
 
-  it('disabled options do not submit', () => {
+  it('disabled options do not select', () => {
     const onSubmit = vi.fn();
-    render(<ExerciseScene exercise={generateExercise('comparison', 1, 'x', 0)} disabled optionView={idle} onSubmit={onSubmit} />);
+    render(<ExerciseScene exercise={generateExercise('comparison', 1, 'x', 0)} disabled optionView={idle} onSelect={onSubmit} labels={labels} />);
     fireEvent.click(screen.getByTestId('option-left'));
     expect(onSubmit).not.toHaveBeenCalled();
+  });
+});
+
+describe('selection (RF20)', () => {
+  it('a selected option shows a star seal and an accessible text, not only a color', () => {
+    const e = { ...generateExercise('counting', 1, 'sel', 0), answerMode: 'options' as const };
+    const chosen = e.options[1]!.id;
+    draw(e, () => {}, { optionView: (id) => ({ state: id === chosen ? 'selected' : 'idle' }) });
+    const card = screen.getByTestId(`option-${chosen}`);
+    expect(card.getAttribute('data-state')).toBe('selected');
+    expect(card.getAttribute('aria-pressed')).toBe('true');
+    expect(card.querySelector('[data-icon="selected"]')).not.toBeNull();
+    expect(card.textContent).toContain('Elegida');
+    expect(screen.getByTestId(`option-${e.options[0]!.id}`).getAttribute('aria-pressed')).toBe('false');
+  });
+
+  it('a selected comparison group is marked the same way', () => {
+    const e = generateExercise('comparison', 1, 'sel', 1);
+    draw(e, () => {}, { optionView: (id) => ({ state: id === 'left' ? 'selected' : 'idle' }) });
+    expect(screen.getByTestId('option-left').querySelector('[data-icon="selected"]')).not.toBeNull();
+    expect(screen.getByTestId('option-right').querySelector('[data-icon="selected"]')).toBeNull();
+  });
+});
+
+describe('keypad (RF07)', () => {
+  const typed = (): Exercise => ({ ...generateExercise('counting', 2, 'keypad', 0), answerMode: 'keypad' });
+
+  it('replaces the four digits with a display and ten digit keys plus delete, each with a name', () => {
+    draw(typed());
+    expect(document.querySelector('[data-testid^="option-"]')).toBeNull();
+    for (let d = 0; d <= 9; d++) expect(screen.getByTestId(`key-${d}`).getAttribute('aria-label')).toBe(`Número ${d}`);
+    expect(screen.getByTestId('key-delete').getAttribute('aria-label')).toBe('Borrar');
+    expect(screen.getByTestId('keypad-display').getAttribute('aria-label')).toBe('Número escrito: ninguno');
+  });
+
+  it('shows what is typed, large, and reports each key', () => {
+    const onKey = vi.fn();
+    draw(typed(), () => {}, { typed: '12', onKey });
+    expect(screen.getByTestId('keypad-display').textContent).toBe('12');
+    expect(screen.getByTestId('keypad-display').getAttribute('aria-label')).toBe('Número escrito: 12');
+    fireEvent.click(screen.getByTestId('key-7'));
+    expect(onKey).toHaveBeenLastCalledWith({ kind: 'digit', digit: 7 });
+    fireEvent.click(screen.getByTestId('key-delete'));
+    expect(onKey).toHaveBeenLastCalledWith({ kind: 'delete' });
+  });
+
+  it('the keys do nothing when the scene is disabled', () => {
+    const onKey = vi.fn();
+    draw(typed(), () => {}, { disabled: true, onKey });
+    fireEvent.click(screen.getByTestId('key-3'));
+    expect(onKey).not.toHaveBeenCalled();
+  });
+
+  it('draws the same scene as the options mode', () => {
+    const e = typed();
+    const withKeypad = draw(e);
+    const objects = count(withKeypad.container);
+    withKeypad.unmount();
+    expect(count(draw({ ...e, answerMode: 'options' }).container)).toBe(objects);
   });
 });
 

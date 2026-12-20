@@ -2,6 +2,7 @@ import { expect, test } from '@playwright/test';
 import {
   SECOND,
   answerCorrectly,
+  chooseAnswer,
   expectSavedActiveMs,
   readStore,
   solutionOptionId,
@@ -42,8 +43,9 @@ test.describe('answers around submit and close (RF05, RF08, RF20)', () => {
   test('a double tap records one attempt', async ({ page }) => {
     await startActivity(page);
     const target = await solutionOptionId(page);
-    // Two clicks in the same task, before the page can disable the button.
-    await page.getByTestId(`option-${target}`).evaluate((button) => {
+    await chooseAnswer(page, target);
+    // Two clicks in the same task, before the page can remove the button.
+    await page.getByTestId('confirm').evaluate((button) => {
       (button as HTMLButtonElement).click();
       (button as HTMLButtonElement).click();
     });

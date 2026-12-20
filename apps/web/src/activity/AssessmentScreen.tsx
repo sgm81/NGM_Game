@@ -20,6 +20,7 @@ import { strings } from '../strings';
 import { stateName } from './format';
 import { FamilyLink } from '../family/FamilyLink';
 import { Shell } from './Shell';
+import { ConfirmButton, answerControls, sceneLabels, withSelection } from './answering';
 import { useActivity, type UseActivityOptions } from './useActivity';
 
 export interface AssessmentScreenProps extends Omit<UseActivityOptions, 'variant'> {
@@ -182,8 +183,9 @@ export function AssessmentScreen(props: AssessmentScreenProps) {
           <ExerciseScene
             exercise={exercise}
             disabled={!canAnswer}
-            onSubmit={(optionId) => send({ type: 'SUBMIT', optionId })}
-            optionView={() => ({ state: 'idle' })}
+            labels={sceneLabels}
+            {...answerControls(context, send)}
+            optionView={(optionId) => ({ state: withSelection('idle', canAnswer ? context.selection : null, optionId) })}
           />
           <div className="flex min-h-[5.75rem] items-center gap-5">
             {feedback && (
@@ -199,8 +201,11 @@ export function AssessmentScreen(props: AssessmentScreenProps) {
                 </span>
               </Panel>
             )}
+            {canAnswer && (
+              <ConfirmButton disabled={context.selection === null} onConfirm={() => send({ type: 'CONFIRM' })} />
+            )}
             {(canAnswer || feedback) && (
-              <MagicButton variant="secondary" className="ml-auto" data-testid="pause" onClick={() => send({ type: 'PAUSE' })}>
+              <MagicButton variant="secondary" className={canAnswer ? undefined : 'ml-auto'} data-testid="pause" onClick={() => send({ type: 'PAUSE' })}>
                 {strings.pause}
               </MagicButton>
             )}

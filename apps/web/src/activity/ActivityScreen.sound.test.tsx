@@ -5,6 +5,7 @@ import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/re
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { InMemoryRepository, ResilientRepository } from '../storage';
 import { ActivityScreen } from './ActivityScreen';
+import { answerOnScreen } from './test-answer';
 
 beforeAll(() => {
   window.matchMedia = ((query: string) => ({
@@ -101,7 +102,7 @@ describe('speaker button and sound toggle', () => {
     fireEvent.click(screen.getByTestId('speaker'));
     await waitFor(() => expect(speaker.spokenText).toHaveLength(3));
     const session = await inner.loadActive();
-    fireEvent.click(screen.getByTestId(`option-${session!.currentExercise!.solutionOptionId}`));
+    answerOnScreen(session!.currentExercise!, session!.currentExercise!.solutionOptionId);
     await waitFor(() => expect(inner.attempts.size).toBe(1));
     const attempt = [...inner.attempts.values()][0]!;
     expect(attempt.result).toBe('correct');

@@ -162,3 +162,51 @@ describe('narrator', () => {
     expect(speaker.spokenText).toEqual(['¡Ya nos conocemos! Ahora vamos a jugar.']);
   });
 });
+
+describe('narrator: what the child chooses', () => {
+  it('says the number and «Toca ¡Listo!» the first time', async () => {
+    const { narrator, speaker } = setup();
+    narrator.selected('n7', true);
+    await flush();
+    expect(speaker.spokenText).toEqual(['siete. Toca ¡Listo!']);
+  });
+
+  it('replaces the prompt and earlier choices, without piling up or repeating the hint', async () => {
+    const { narrator, speaker } = setup();
+    narrator.presented(exercise(0));
+    await flush();
+    narrator.selected('n3', true);
+    narrator.selected('n4', false);
+    narrator.selected('n5', false);
+    await flush();
+    speaker.finish();
+    await flush();
+    expect(speaker.spokenText).toEqual([exercise(0).prompt, 'cinco']);
+  });
+
+  it('reads a typed number and a chosen group', async () => {
+    const { narrator, speaker } = setup();
+    narrator.selected('n1', true);
+    await flush();
+    speaker.finish();
+    await flush();
+    narrator.selected('n12', false);
+    await flush();
+    speaker.finish();
+    await flush();
+    narrator.selected('right', false);
+    await flush();
+    expect(speaker.spokenText).toEqual(['uno. Toca ¡Listo!', 'doce', 'grupo de la derecha']);
+  });
+
+  it('is silent with the sound off and ignores a selection that says nothing', async () => {
+    const off = setup(false);
+    off.narrator.selected('n7', true);
+    await flush();
+    expect(off.speaker.spokenText).toEqual([]);
+    const on = setup();
+    on.narrator.selected('banana', true);
+    await flush();
+    expect(on.speaker.spokenText).toEqual([]);
+  });
+});

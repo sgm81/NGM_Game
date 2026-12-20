@@ -1,4 +1,4 @@
-import { THEME_OBJECTS, maxValue } from '@nubo/exercise-generators';
+import { THEME_OBJECTS } from '@nubo/exercise-generators';
 
 /** Stable key of a piece of speech. A recorded clip will be one audio per key. */
 export type SegmentKey = string;
@@ -34,7 +34,24 @@ export const NUMBER_WORDS = [
   'diez',
 ] as const;
 
+const UNITS = ['', 'uno', 'dos', 'tres', 'cuatro', 'cinco', 'seis', 'siete', 'ocho', 'nueve'] as const;
+const TEENS = ['diez', 'once', 'doce', 'trece', 'catorce', 'quince', 'dieciséis', 'diecisiete', 'dieciocho', 'diecinueve'] as const;
+const TWENTIES = ['veinte', 'veintiuno', 'veintidós', 'veintitrés', 'veinticuatro', 'veinticinco', 'veintiséis', 'veintisiete', 'veintiocho', 'veintinueve'] as const;
+const TENS = ['', '', '', 'treinta', 'cuarenta', 'cincuenta', 'sesenta', 'setenta', 'ochenta', 'noventa'] as const;
+
+/** A whole number from 0 to 99 in Spanish words, as the voice says it (the keypad accepts up to two digits). */
+export function numberWord(n: number): string {
+  if (!Number.isInteger(n) || n < 0 || n > 99) throw new Error(`No word for ${n}`);
+  if (n === 0) return 'cero';
+  if (n < 10) return UNITS[n]!;
+  if (n < 20) return TEENS[n - 10]!;
+  if (n < 30) return TWENTIES[n - 20]!;
+  const unit = n % 10;
+  return unit === 0 ? TENS[n / 10]! : `${TENS[Math.floor(n / 10)]!} y ${UNITS[unit]!}`;
+}
+
 const STATIC_ENTRIES = {
+  'q-toca-listo': 'Toca ¡Listo!',
   'q-cuantas-f': '¿Cuántas',
   'q-cuantos-m': '¿Cuántos',
   'q-hay': 'hay?',
@@ -60,7 +77,7 @@ const objectEntries = Object.values(THEME_OBJECTS)
   .flat()
   .map((o) => [`obj-${o.id}`, o.plural] as const);
 
-const numberEntries = Array.from({ length: maxValue(2) }, (_, i) => [`num-${i + 1}`, NUMBER_WORDS[i + 1]!] as const);
+const numberEntries = Array.from({ length: 100 }, (_, i) => [`num-${i}`, numberWord(i)] as const);
 
 /** The only place that says what is said. Objects come from the generators' themes (one source for plural and gender). */
 export const CATALOG: Readonly<Record<SegmentKey, string>> = Object.freeze({

@@ -26,6 +26,7 @@ import { FamilyLink } from '../family/FamilyLink';
 import { FinishStars } from '../wardrobe/FinishStars';
 import { WardrobeLink } from '../wardrobe/WardrobeLink';
 import { Shell } from './Shell';
+import { ConfirmButton, answerControls, sceneLabels, withSelection } from './answering';
 import { useActivity, type UseActivityOptions } from './useActivity';
 
 export interface ActivityScreenProps extends UseActivityOptions {
@@ -182,7 +183,8 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
           <ExerciseScene
             exercise={exercise}
             disabled={!canAnswer}
-            onSubmit={(optionId) => send({ type: 'SUBMIT', optionId })}
+            labels={sceneLabels}
+            {...answerControls(context, send)}
             optionView={(optionId) => {
               const chosen = context.lastAnswer?.optionId === optionId;
               const isSolution = exercise.solutionOptionId === optionId;
@@ -198,7 +200,7 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
                     : state === 'solution'
                       ? strings.optionSolution
                       : undefined;
-              return { state, statusLabel };
+              return { state: withSelection(state, canAnswer ? context.selection : null, optionId), statusLabel };
             }}
           />
           <div className="flex min-h-[5.75rem] items-center gap-5">
@@ -227,10 +229,13 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
                 )}
               </Panel>
             )}
+            {canAnswer && (
+              <ConfirmButton disabled={context.selection === null} onConfirm={() => send({ type: 'CONFIRM' })} />
+            )}
             {(canAnswer || feedback) && (
               <MagicButton
                 variant="secondary"
-                className="ml-auto"
+                className={canAnswer ? undefined : 'ml-auto'}
                 data-testid="pause"
                 onClick={() => send({ type: 'PAUSE' })}
               >

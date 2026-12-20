@@ -46,9 +46,11 @@ test('Error con la solución en voz alta, y el siguiente enunciado después', as
   await page.clock.runFor(2 * SECOND);
   await settleVoice(page, 600);
   const all = await spoken(page);
-  expect(all).toHaveLength(3);
-  expect(all[2]).toBe(await promptText(page));
-  expect(all[2]).not.toBe(all[0]);
+  // The prompt, what the child chose («ocho. Toca ¡Listo!»), the correction, and the next prompt.
+  expect(all).toHaveLength(4);
+  expect(all[1]).toBe('ocho. Toca ¡Listo!');
+  expect(all[3]).toBe(await promptText(page));
+  expect(all[3]).not.toBe(all[0]);
 });
 
 test('Acierto: «¡Magia!» is read', async ({ page }) => {

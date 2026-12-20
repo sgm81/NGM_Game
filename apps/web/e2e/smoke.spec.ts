@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test';
-import { gotoPractice, solutionOptionId } from './helpers';
+import { answerCorrectly, gotoPractice } from './helpers';
 
 async function expectTouchTarget(locator: Locator) {
   const box = await locator.boundingBox();
@@ -50,6 +50,6 @@ test('a correct answer shows a mark that is not only a color', async ({ page }) 
   await page.clock.install();
   await gotoPractice(page);
   await page.getByTestId('start').click();
-  await page.getByTestId(`option-${await solutionOptionId(page)}`).click();
+  await answerCorrectly(page);
   await expect(page.getByTestId('feedback')).toContainText('✓');
 });

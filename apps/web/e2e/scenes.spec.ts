@@ -5,6 +5,7 @@ import {
   TABLET,
   answerCorrectly,
   answerWrongly,
+  confirmAnswer,
   installFakeVoice,
   readStore,
   solutionOptionId,
@@ -51,6 +52,7 @@ test('comparing is answered by tapping a group', async ({ page }) => {
   const solution = await solutionOptionId(page);
   expect(['left', 'right']).toContain(solution);
   await page.getByTestId(`option-${solution}`).click();
+  await confirmAnswer(page);
   await expect(page.getByTestId('feedback')).toContainText('¡Magia!');
   await expect(page.locator('[data-state="chosen-correct"] [data-icon="check"]')).toBeVisible();
   await expect.poll(async () => (await readStore(page)).attempts.at(-1)?.result).toBe('correct');

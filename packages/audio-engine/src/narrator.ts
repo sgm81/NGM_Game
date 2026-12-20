@@ -1,11 +1,16 @@
 import type { AttemptResult, Exercise } from '@nubo/shared-types';
 import type { Phrase } from './catalog';
 import type { Effects, Speaker } from './ports';
-import { acknowledgePhrase, feedbackPhrase, promptPhrase } from './phrases';
+import { acknowledgePhrase, feedbackPhrase, promptPhrase, selectedPhrase } from './phrases';
 
 export interface Narrator {
   /** An exercise is on screen (also when resuming). Reads its prompt after anything already being read. */
   presented(exercise: Exercise): void;
+  /**
+   * The child chose an option or typed a number: says it (and «Toca ¡Listo!» the first time in the
+   * exercise). Replaces the prompt and earlier choices being read; never accumulates.
+   */
+  selected(selection: string, first: boolean): void;
   /** The child asked to hear the prompt again. */
   replay(exercise: Exercise): void;
   /** The child answered: effect plus correction. */
@@ -27,7 +32,7 @@ export interface Narrator {
 }
 
 interface Item {
-  kind: 'prompt' | 'feedback';
+  kind: 'prompt' | 'feedback' | 'selection';
   phrase: Phrase;
 }
 
@@ -54,6 +59,12 @@ export function createNarrator(deps: { speaker: Speaker; effects: Effects; enabl
     pump();
   };
 
+  /** The child answered: the prompt and the choices being read give way to the correction. */
+  const dropPromptAndChoices = () => {
+    queue = queue.filter((i) => i.kind === 'feedback');
+    if (current && current.kind !== 'feedback') speaker.cancel();
+  };
+
   const silence = () => {
     queue = [];
     effects.stop();
@@ -65,6 +76,13 @@ export function createNarrator(deps: { speaker: Speaker; effects: Effects; enabl
       if (!enabled) return;
       enqueue({ kind: 'prompt', phrase: promptPhrase(exercise) });
     },
+    selected(selection, first) {
+      if (!enabled) return;
+      const phrase = selectedPhrase(selection, first);
+      if (!phrase) return;
+      dropPromptAndChoices();
+      enqueue({ kind: 'selection', phrase });
+    },
     replay(exercise) {
       if (!enabled) return;
       queue = queue.filter((i) => i.kind !== 'prompt');
@@ -73,15 +91,13 @@ export function createNarrator(deps: { speaker: Speaker; effects: Effects; enabl
     },
     answered(exercise, result) {
       if (!enabled) return;
-      queue = queue.filter((i) => i.kind !== 'prompt');
-      if (current?.kind === 'prompt') speaker.cancel();
+      dropPromptAndChoices();
       effects.play(result === 'correct' ? 'correct' : 'incorrect');
       enqueue({ kind: 'feedback', phrase: feedbackPhrase(exercise, result) });
     },
     acknowledged() {
       if (!enabled) return;
-      queue = queue.filter((i) => i.kind !== 'prompt');
-      if (current?.kind === 'prompt') speaker.cancel();
+      dropPromptAndChoices();
       enqueue({ kind: 'feedback', phrase: acknowledgePhrase() });
     },
     say(phrase) {

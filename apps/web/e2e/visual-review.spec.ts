@@ -156,3 +156,41 @@ test.describe('visual review: ballet objects close-up', () => {
     });
   }
 });
+
+/** Choosing before sending (RF20) and the on-screen keypad (RF07): one picture per way to answer. */
+for (const [sizeName, size] of SIZES) {
+  test(`visual review: choose and confirm, keypad (${sizeName})`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await installFakeVoice(page);
+    const exercise = pickExercise('counting', 'enchanted-forest', 0, FULLEST.counting);
+    await resumeWithExercise(page, { ...exercise, answerMode: 'options' });
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: `test-results/visual/${sizeName}-respuesta-1-sin-elegir.png`, animations: 'disabled' });
+    await page.locator('[data-testid^="option-"]').nth(1).click();
+    await page.screenshot({ path: `test-results/visual/${sizeName}-respuesta-2-elegida.png`, animations: 'disabled' });
+  });
+
+  test(`visual review: keypad with a number (${sizeName})`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await installFakeVoice(page);
+    const exercise = pickExercise('addition', 'magic-sea', 1, FULLEST.addition);
+    await resumeWithExercise(page, { ...exercise, answerMode: 'keypad' });
+    await page.evaluate(() => document.fonts.ready);
+    await page.screenshot({ path: `test-results/visual/${sizeName}-teclado-1-vacio.png`, animations: 'disabled' });
+    await page.getByTestId('key-1').click();
+    await page.getByTestId('key-0').click();
+    await page.screenshot({ path: `test-results/visual/${sizeName}-teclado-2-escrito.png`, animations: 'disabled' });
+    await page.getByTestId('confirm').click();
+    await page.clock.runFor(150);
+    await page.screenshot({ path: `test-results/visual/${sizeName}-teclado-3-correccion.png`, animations: 'disabled' });
+  });
+
+  test(`visual review: comparing, a group chosen (${sizeName})`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await installFakeVoice(page);
+    await resumeWithExercise(page, pickExercise('comparison', 'floating-islands', 0, FULLEST.comparison));
+    await page.evaluate(() => document.fonts.ready);
+    await page.getByTestId('option-right').click();
+    await page.screenshot({ path: `test-results/visual/${sizeName}-comparar-elegido.png`, animations: 'disabled' });
+  });
+}

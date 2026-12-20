@@ -8,12 +8,14 @@ import type {
 } from '@nubo/shared-types';
 import { assign, emit, fromCallback, fromPromise, setup } from 'xstate';
 import { comboKeyOf, LOCAL_LEARNER_ID } from './combo-key';
+import { deleteDigit, isKeypadAnswer, pressDigit, selectionOf, typedOf } from './keypad';
 import { ACTIVITY_DURATION_MS, CHECKPOINT_INTERVAL_MS, type EngineDeps } from './ports';
 
 /*
  * State chart (see design.md D2-D4)
  *
- *   boot ─► idle ─START─► loading ─► running{presenting ─SUBMIT─► evaluating ─► feedback} ─► loading …
+ *   boot ─► idle ─START─► loading ─► running{presenting ─CONFIRM─► evaluating ─► feedback} ─► loading …
+ *   (presenting also takes SELECT / CLEAR_SELECTION: a changeable choice that records nothing)
  *                                      │  ▲
  *                                      ▼  │ RESUME / PAGE_VISIBLE
  *                                 paused | hidden
@@ -38,6 +40,8 @@ export interface ActivityContext {
   /** Phase of the current exercise; kept while paused so resume returns to it. */
   phase: ExercisePhase | null;
   pendingAttempt: Attempt | null;
+  /** Answer chosen for the exercise on screen and not confirmed yet. Saved with the session. */
+  selection: string | null;
   /** Answer to the exercise being corrected; shown during feedback, not persisted. */
   lastAnswer: { optionId: string; result: AttemptResult } | null;
   unansweredExerciseIds: string[];
@@ -52,6 +56,15 @@ export type ActivityEvent =
   | { type: 'RESUME' }
   | { type: 'PAGE_HIDDEN' }
   | { type: 'PAGE_VISIBLE' }
+  /** Choose an answer (changeable). Records nothing. */
+  | { type: 'SELECT'; optionId: string }
+  | { type: 'CLEAR_SELECTION' }
+  /** A key of the on-screen keypad (exercises answered by typing). Builds the selection digit by digit. */
+  | { type: 'TYPE_DIGIT'; digit: number }
+  | { type: 'DELETE_DIGIT' }
+  /** Send the selection: creates the attempt. */
+  | { type: 'CONFIRM' }
+  /** Select and confirm in one step (simulators and tests; the child screens use SELECT + CONFIRM). */
   | { type: 'SUBMIT'; optionId: string }
   | { type: 'NEXT' }
   | { type: 'RETRY' }
@@ -75,6 +88,13 @@ export interface ActivityMachineOptions {
 }
 
 export type ClosedEvent = { type: 'closed'; session: ActivitySession };
+
+/** Whether `answerId` can be answered for the exercise: one of its options, or a number on the keypad. */
+function isValidAnswer(exercise: Exercise | null, answerId: string): boolean {
+  if (!exercise) return false;
+  if (exercise.answerMode === 'keypad') return isKeypadAnswer(answerId);
+  return exercise.options.some((o) => o.id === answerId);
+}
 
 /** Raw active time at `now`, not capped at the limit. */
 export function elapsedActiveMs(context: ActivityContext, now: number): number {
@@ -102,6 +122,7 @@ export function contextToSession(
     exercisesPresented: context.exercisesPresented,
     attemptCount: context.attemptCount,
     pendingAttempt: context.pendingAttempt,
+    selection: context.phase === 'presenting' ? context.selection : null,
     unansweredExerciseIds: context.unansweredExerciseIds,
     startedAt: context.startedAt,
     updatedAt: wall().toISOString(),
@@ -157,13 +178,21 @@ export function createActivityMachine(deps: EngineDeps, options: ActivityMachine
     guards: {
       isRestoredCompleted: ({ context }) => context.restored && context.completedAt !== null,
       isRestored: ({ context }) => context.restored,
+      canSelect: ({ context, event }) =>
+        event.type === 'SELECT' &&
+        isValidAnswer(context.currentExercise, event.optionId) &&
+        elapsed(context) < durationMs,
+      isKeypadExercise: ({ context }) => context.currentExercise?.answerMode === 'keypad',
       canSubmit: ({ context, event }) =>
         event.type === 'SUBMIT' &&
-        context.currentExercise !== null &&
-        context.currentExercise.options.some((o) => o.id === event.optionId) &&
+        isValidAnswer(context.currentExercise, event.optionId) &&
+        elapsed(context) < durationMs,
+      canConfirm: ({ context }) =>
+        context.selection !== null &&
+        isValidAnswer(context.currentExercise, context.selection) &&
         elapsed(context) < durationMs,
       limitReachedOnSubmit: ({ context, event }) =>
-        event.type === 'SUBMIT' && elapsed(context) >= durationMs,
+        (event.type === 'SUBMIT' || event.type === 'CONFIRM') && elapsed(context) >= durationMs,
       limitReached: ({ context }) =>
         context.timeUpPending || elapsed(context) >= durationMs,
       quotaReached: ({ context }) => context.attemptCount >= maxExercises,
@@ -184,10 +213,24 @@ export function createActivityMachine(deps: EngineDeps, options: ActivityMachine
       presentExercise: assign({
         currentExercise: (_, params: { exercise: Exercise }) => params.exercise,
         exercisesPresented: ({ context }) => context.exercisesPresented + 1,
+        selection: () => null,
         lastAnswer: () => null,
       }),
+      select: assign({
+        selection: ({ event }) => (event.type === 'SELECT' ? event.optionId : null),
+      }),
+      clearSelection: assign({ selection: () => null }),
+      typeDigit: assign({
+        selection: ({ context, event }) =>
+          event.type === 'TYPE_DIGIT' ? selectionOf(pressDigit(typedOf(context.selection), event.digit)) : context.selection,
+      }),
+      deleteDigit: assign({
+        selection: ({ context }) => selectionOf(deleteDigit(typedOf(context.selection))),
+      }),
       createAttempt: assign(({ context, event }) => {
-        if (event.type !== 'SUBMIT' || !context.currentExercise) return {};
+        if (!context.currentExercise) return {};
+        const answerId = event.type === 'SUBMIT' ? event.optionId : context.selection;
+        if (answerId === null) return {};
         const exercise = context.currentExercise;
         const attempt: Attempt = {
           id: deps.ids.newId(),
@@ -198,8 +241,8 @@ export function createActivityMachine(deps: EngineDeps, options: ActivityMachine
           level: exercise.level,
           template: exercise.template,
           comboKey: comboKeyOf(exercise),
-          answerOptionId: event.optionId,
-          result: event.optionId === exercise.solutionOptionId ? 'correct' : 'incorrect',
+          answerOptionId: answerId,
+          result: answerId === exercise.solutionOptionId ? 'correct' : 'incorrect',
           firstTryUnaided: true,
           order: context.attemptCount + 1,
           activeMsAtSubmit: Math.min(durationMs, Math.round(elapsed(context))),
@@ -207,6 +250,7 @@ export function createActivityMachine(deps: EngineDeps, options: ActivityMachine
         };
         return {
           pendingAttempt: attempt,
+          selection: null,
           attemptCount: context.attemptCount + 1,
           lastAnswer: { optionId: attempt.answerOptionId, result: attempt.result },
         };
@@ -221,6 +265,7 @@ export function createActivityMachine(deps: EngineDeps, options: ActivityMachine
             : context.unansweredExerciseIds,
         currentExercise: null,
         phase: null,
+        selection: null,
         activeMsBefore: Math.min(durationMs, context.activeMsBefore),
         completedAt: wall().toISOString(),
       })),
@@ -247,6 +292,7 @@ export function createActivityMachine(deps: EngineDeps, options: ActivityMachine
         currentExercise: restored?.currentExercise ?? null,
         phase: restored?.phase ?? null,
         pendingAttempt: restored?.pendingAttempt ?? null,
+        selection: restored?.phase === 'presenting' ? (restored.selection ?? null) : null,
         lastAnswer: null,
         unansweredExerciseIds: restored?.unansweredExerciseIds ?? [],
         timeUpPending: false,
@@ -297,6 +343,14 @@ export function createActivityMachine(deps: EngineDeps, options: ActivityMachine
           presenting: {
             entry: ['setPhasePresenting', 'persistInProgress'],
             on: {
+              SELECT: { guard: 'canSelect', actions: ['select', 'persistInProgress'] },
+              CLEAR_SELECTION: { actions: ['clearSelection', 'persistInProgress'] },
+              TYPE_DIGIT: { guard: 'isKeypadExercise', actions: ['typeDigit', 'persistInProgress'] },
+              DELETE_DIGIT: { guard: 'isKeypadExercise', actions: ['deleteDigit', 'persistInProgress'] },
+              CONFIRM: [
+                { guard: 'canConfirm', target: 'evaluating', actions: 'createAttempt' },
+                { guard: 'limitReachedOnSubmit', target: '#activity.completed' },
+              ],
               SUBMIT: [
                 { guard: 'canSubmit', target: 'evaluating', actions: 'createAttempt' },
                 { guard: 'limitReachedOnSubmit', target: '#activity.completed' },
