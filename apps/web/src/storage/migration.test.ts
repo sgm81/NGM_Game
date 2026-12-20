@@ -47,13 +47,15 @@ describe('IndexedDB upgrade from version 1 to the current one (D7)', () => {
   it('keeps the sessions and attempts and adds the progress store and the learner index', async () => {
     await createV1('migrate-1');
     const db = await openNuboDb('migrate-1');
-    expect(db.version).toBe(3);
+    expect(db.version).toBe(4);
     expect([...db.objectStoreNames].sort()).toEqual([
       'assessment-attempts',
       'assessment-sessions',
       'attempts',
       'progress',
+      'purchases',
       'sessions',
+      'wardrobe',
     ]);
     expect([...db.transaction('attempts').store.indexNames].sort()).toEqual(['by-learner', 'by-session']);
 

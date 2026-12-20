@@ -5,11 +5,14 @@ import { ActivityScreen, type ActivityScreenProps } from './activity/ActivityScr
 import { AssessmentScreen } from './activity/AssessmentScreen';
 import { Shell } from './activity/Shell';
 import { useRoute } from './family/route';
+import { WardrobeProvider } from './wardrobe/WardrobeProvider';
 import { createStorage, type StorageHandle } from './storage';
 import { strings } from './strings';
 
 // The adult panel is loaded only when its address is opened, so the child's first load stays small.
 const AdultArea = lazy(() => import('./family/AdultArea'));
+// So is the dressing room (RF15), a screen of the child's reached from the welcome and finish screens.
+const Camerino = lazy(() => import('./wardrobe/Camerino'));
 
 export type EntryMode = 'assessment' | 'practice';
 
@@ -34,7 +37,8 @@ export function Entry(props: EntryProps) {
   const { storage: injected, ...screenProps } = props;
   const [state, setState] = useState<{ storage: StorageHandle; mode: EntryMode } | null>(null);
   const route = useRoute();
-  const inFamily = route.kind === 'family';
+  // Another screen covers the child's one: whatever is running pauses and the screen below is inert.
+  const covered = route.kind !== 'child';
 
   useEffect(() => {
     let cancelled = false;
@@ -66,20 +70,20 @@ export function Entry(props: EntryProps) {
       <AssessmentScreen
         {...screenProps}
         storage={state.storage}
-        suspended={inFamily}
+        suspended={covered}
         onFinished={() => {
           void chooseEntry(state.storage).then((mode) => setState({ storage: state.storage, mode }));
         }}
       />
     ) : (
-      <ActivityScreen {...screenProps} storage={state.storage} suspended={inFamily} />
+      <ActivityScreen {...screenProps} storage={state.storage} suspended={covered} />
     );
 
-  // The child's screen stays mounted under the panel (so nothing in progress is lost) but cannot be
-  // reached while the panel is open: the family layer covers it and it is inert (RF01).
+  // The child's screen stays mounted under the panel or the dressing room (so nothing in progress is
+  // lost) but cannot be reached while one is open: the layer covers it and it is inert (RF01).
   return (
-    <>
-      <div className="contents" inert={inFamily} aria-hidden={inFamily || undefined}>
+    <WardrobeProvider storage={state.storage}>
+      <div className="contents" inert={covered} aria-hidden={covered || undefined}>
         {screen}
       </div>
       {route.kind === 'family' && (
@@ -87,6 +91,11 @@ export function Entry(props: EntryProps) {
           <AdultArea storage={state.storage} section={route.section} />
         </Suspense>
       )}
-    </>
+      {route.kind === 'wardrobe' && (
+        <Suspense fallback={null}>
+          <Camerino />
+        </Suspense>
+      )}
+    </WardrobeProvider>
   );
 }

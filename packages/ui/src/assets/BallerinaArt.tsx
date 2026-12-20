@@ -2,6 +2,7 @@ import { motion, useReducedMotion, type TargetAndTransition, type Transition } f
 import type { ReactNode } from 'react';
 import { fill, stroke } from '../cn';
 import { ArtDetail, ArtLine, ArtPart, Glint, circlePath, ellipsePath } from './art';
+import { HairAccessory, SLIPPER_BASE, SLIPPER_COLORS, TUTU_BASE, TUTU_COLORS, useOutfit } from './outfit';
 
 export type BallerinaState = 'idle' | 'greet' | 'pirouette' | 'encourage' | 'rest' | 'celebrate';
 
@@ -60,6 +61,7 @@ function Arms({ arm, waveRight }: { arm: Arm; waveRight?: boolean }) {
 }
 
 function Head({ face, tilt = 0 }: { face: Face; tilt?: number }) {
+  const outfit = useOutfit();
   return (
     <g data-part="head" transform={tilt ? `rotate(${tilt} 50 56)` : undefined}>
       {/* neck */}
@@ -82,6 +84,7 @@ function Head({ face, tilt = 0 }: { face: Face; tilt?: number }) {
       <path d="M34.4 38 Q36 25 50 25 Q64 25 65.6 38 Q58 31 50 32 Q42 31 34.4 38 Z" style={fill('gold-deep')} />
       <path d="M34.4 38 Q36 25 50 25 Q64 25 65.6 38" fill="none" style={stroke('ink')} strokeWidth={O} strokeLinecap="round" />
       <path d="M39 29 Q44 26 49 26.5" fill="none" style={stroke('gold')} strokeWidth="1.6" strokeLinecap="round" opacity="0.7" />
+      <HairAccessory id={outfit.hair} />
       {face === 'open' || face === 'soft' ? (
         <>
           <ellipse cx="43" cy="42" rx="2.7" ry="3.5" style={fill('ink')} />
@@ -111,13 +114,14 @@ function Head({ face, tilt = 0 }: { face: Face; tilt?: number }) {
 }
 
 function Legs() {
+  const slipper = SLIPPER_COLORS[useOutfit().slippers ?? ''] ?? SLIPPER_BASE;
   return (
     <g data-part="legs">
       <ArtLine d="M43 108 L42.5 140" color="parchment" width={5.2} outline={O} />
       <ArtLine d="M57 108 L57.5 140" color="parchment" width={5.2} outline={O} />
       {/* ballet slippers with a ribbon around the ankle */}
-      <ArtPart d="M36 139 Q43 136 47.6 139.6 Q50 144 46 147 H35.6 Q33.6 143.6 36 139 Z" color="dusk-3" shade={['M30 144.4 H52 V150 H30 Z']} shadeOpacity={0.2} light={[ellipsePath(40, 140.4, 3, 1.3)]} outline={O} />
-      <ArtPart d="M64 139 Q57 136 52.4 139.6 Q50 144 54 147 H64.4 Q66.4 143.6 64 139 Z" color="dusk-3" shade={['M48 144.4 H70 V150 H48 Z']} shadeOpacity={0.2} light={[ellipsePath(60, 140.4, 3, 1.3)]} outline={O} />
+      <ArtPart d="M36 139 Q43 136 47.6 139.6 Q50 144 46 147 H35.6 Q33.6 143.6 36 139 Z" color={slipper} shade={['M30 144.4 H52 V150 H30 Z']} shadeOpacity={0.2} light={[ellipsePath(40, 140.4, 3, 1.3)]} outline={O} />
+      <ArtPart d="M64 139 Q57 136 52.4 139.6 Q50 144 54 147 H64.4 Q66.4 143.6 64 139 Z" color={slipper} shade={['M48 144.4 H70 V150 H48 Z']} shadeOpacity={0.2} light={[ellipsePath(60, 140.4, 3, 1.3)]} outline={O} />
       <ArtDetail d="M39.6 137 L46 141 M46 137 L39.6 141 M60.4 137 L54 141 M54 137 L60.4 141" color="gold-deep" width={1} />
     </g>
   );
@@ -145,15 +149,16 @@ function Torso() {
 }
 
 function Tutu({ spread = 1 }: { spread?: number }) {
+  const tutu = TUTU_COLORS[useOutfit().tutu ?? ''] ?? TUTU_BASE;
   const sx = (x: number) => 50 + (x - 50) * spread;
   const back = `M${sx(40)} 86 C${sx(26)} 92 ${sx(8)} 102 ${sx(5)} 113 Q${sx(12)} 119 ${sx(20)} 115 Q${sx(29)} 121 ${sx(38)} 116 Q50 122 ${sx(62)} 116 Q${sx(71)} 121 ${sx(80)} 115 Q${sx(88)} 119 ${sx(95)} 113 C${sx(92)} 102 ${sx(74)} 92 ${sx(60)} 86 Z`;
   const front = `M${sx(41)} 88 C${sx(28)} 94 ${sx(12)} 102 ${sx(9)} 110 Q${sx(16)} 115 ${sx(23)} 111 Q${sx(31)} 117 ${sx(40)} 112 Q50 117 ${sx(60)} 112 Q${sx(69)} 117 ${sx(77)} 111 Q${sx(84)} 115 ${sx(91)} 110 C${sx(88)} 102 ${sx(72)} 94 ${sx(59)} 88 Z`;
   return (
     <g data-part="tutu">
-      <ArtPart d={back} color="mist" shade={[ellipsePath(50, 124, 60, 8), 'M60 80 H100 V124 H70 Z']} shadeColor="dusk-2" shadeOpacity={0.3} outline={O} />
+      <ArtPart d={back} color={tutu.back} shade={[ellipsePath(50, 124, 60, 8), 'M60 80 H100 V124 H70 Z']} shadeColor="dusk-2" shadeOpacity={0.3} outline={O} />
       <ArtPart
         d={front}
-        color="snow"
+        color={tutu.front}
         shade={[ellipsePath(50, 120, 60, 9), 'M62 84 H100 V120 H72 Z']}
         shadeColor="dusk-2"
         shadeOpacity={0.22}
@@ -163,7 +168,7 @@ function Tutu({ spread = 1 }: { spread?: number }) {
       />
       {/* layers of tulle and a pink edge */}
       <ArtDetail d={`M${sx(22)} 100 Q50 108 ${sx(78)} 100`} color="dusk-2" width={1.2} opacity={0.55} />
-      <ArtDetail d={`M${sx(15)} 106 Q50 115 ${sx(85)} 106`} color="dusk-3" width={2.2} opacity={0.95} />
+      <ArtDetail d={`M${sx(15)} 106 Q50 115 ${sx(85)} 106`} color={tutu.trim} width={2.2} opacity={0.95} />
       <Glint x={sx(24)} y={106} size={1.3} color="star" />
       <Glint x={sx(72)} y={98} size={1} color="star" />
       <Glint x={sx(50)} y={106} size={0.8} color="gold" />
@@ -186,17 +191,20 @@ function Standing({ arm, face, tilt, waveRight }: { arm: Arm; face: Face; tilt?:
 
 /** Sitting down to rest: skirt spread on the ground, legs forward, hands on her lap, eyes closed. */
 function Sitting() {
+  const outfit = useOutfit();
+  const slipper = SLIPPER_COLORS[outfit.slippers ?? ''] ?? SLIPPER_BASE;
+  const tutu = TUTU_COLORS[outfit.tutu ?? ''] ?? TUTU_BASE;
   const lift = 27;
   return (
     <g data-part="sitting">
       <ArtLine d="M60 134 L84 138" color="parchment" width={5.2} outline={O} />
-      <ArtPart d="M82 131 Q92 133 95 140 Q93 146 84 146.6 Q80 139 82 131 Z" color="dusk-3" shade={['M78 142 H100 V150 H78 Z']} shadeOpacity={0.2} light={[ellipsePath(87, 134.6, 3, 1.4)]} outline={O} />
+      <ArtPart d="M82 131 Q92 133 95 140 Q93 146 84 146.6 Q80 139 82 131 Z" color={slipper} shade={['M78 142 H100 V150 H78 Z']} shadeOpacity={0.2} light={[ellipsePath(87, 134.6, 3, 1.4)]} outline={O} />
       <g transform={`translate(0 ${lift})`}>
         <Torso />
       </g>
       <ArtPart
         d="M12 133 Q8 142 22 146 Q36 150 50 148 Q64 150 78 146 Q92 142 88 133 Q72 118 50 118 Q28 118 12 133 Z"
-        color="mist"
+        color={tutu.back}
         shade={[ellipsePath(50, 152, 56, 9), 'M66 112 H100 V152 H74 Z']}
         shadeColor="dusk-2"
         shadeOpacity={0.28}
@@ -204,7 +212,7 @@ function Sitting() {
       />
       <ArtPart
         d="M18 133 Q16 140 27 143 Q38 146 50 144.6 Q62 146 73 143 Q84 140 82 133 Q68 121 50 121 Q32 121 18 133 Z"
-        color="snow"
+        color={tutu.front}
         shade={[ellipsePath(50, 148, 56, 8), 'M64 112 H100 V150 H72 Z']}
         shadeColor="dusk-2"
         shadeOpacity={0.2}
@@ -212,7 +220,7 @@ function Sitting() {
         lightOpacity={0.4}
         outline={O}
       />
-      <ArtDetail d="M22 138 Q50 148 78 138" color="dusk-3" width={2.2} />
+      <ArtDetail d="M22 138 Q50 148 78 138" color={tutu.trim} width={2.2} />
       <Glint x={32} y={136} size={1.3} color="star" />
       <Glint x={68} y={134} size={1} color="star" />
       <ArtLine d={`M39 ${69 + lift} C31 ${80 + lift} 36 ${89 + lift} 46 ${92 + lift}`} color="parchment" width={4.6} outline={O} />

@@ -16,3 +16,4 @@ export { Sparkles, SPARKLE_COUNT, SPARKLES_TOTAL_MS } from './components/Sparkle
 export { UiProvider } from './components/UiProvider';
 export { CheckIcon, CloudQuestionIcon, SpeakerIcon, StarShape } from './assets/icons';
 export { ArtDetail, ArtLine, ArtPart, Glint, OUTLINE, circlePath, ellipsePath, type ArtPartProps } from './assets/art';
+export { ItemArt, OutfitProvider, OUTFIT_ART_IDS, useOutfit, type Outfit } from './assets/outfit';

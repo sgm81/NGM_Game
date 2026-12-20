@@ -23,6 +23,8 @@ import { useNarration } from '../audio/useNarration';
 import { strings } from '../strings';
 import { formatClock, stateName } from './format';
 import { FamilyLink } from '../family/FamilyLink';
+import { FinishStars } from '../wardrobe/FinishStars';
+import { WardrobeLink } from '../wardrobe/WardrobeLink';
 import { Shell } from './Shell';
 import { useActivity, type UseActivityOptions } from './useActivity';
 
@@ -139,6 +141,7 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
               {strings.start}
             </MagicButton>
             {soundToggle}
+            <WardrobeLink />
           </div>
           <FamilyLink />
         </Panel>
@@ -273,9 +276,13 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
           <p className="m-0 text-body">
             {strings.answered}: <strong data-testid="answered-count">{context.attemptCount}</strong>
           </p>
-          <MagicButton data-testid="start-another" onClick={startNew}>
-            {strings.startAnother}
-          </MagicButton>
+          <FinishStars sessionId={context.sessionId} />
+          <div className="flex flex-wrap items-center gap-4">
+            <MagicButton data-testid="start-another" onClick={startNew}>
+              {strings.startAnother}
+            </MagicButton>
+            <WardrobeLink />
+          </div>
         </Panel>
       )}
     </Shell>

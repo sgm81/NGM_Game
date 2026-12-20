@@ -1,5 +1,6 @@
 import { fill, stroke } from '../cn';
 import { ArtPart, ellipsePath } from './art';
+import { NUBO_BOW_BASE, NUBO_BOW_COLORS, NuboCrown, useOutfit } from './outfit';
 
 export type MascotState = 'greet' | 'wait' | 'celebrate' | 'encourage' | 'rest';
 
@@ -230,17 +231,24 @@ function Tutu({ state }: { state: MascotState }) {
 
 /** A ballet bow tied on the top of the cloud, like a dancer's hair ribbon. */
 function Bow() {
+  const outfit = useOutfit();
+  const color = NUBO_BOW_COLORS[outfit.bow ?? ''] ?? NUBO_BOW_BASE;
   const loop = 'M0 0 C-8 -17 -30 -15 -28 1 C-26 14 -9 12 0 0 Z';
   return (
     <g data-part="bow" transform="translate(140 52) rotate(14)">
-      <g strokeWidth="3" strokeLinejoin="round" style={{ ...fill('dusk-3'), ...stroke('ink-soft') }}>
+      <g strokeWidth="3" strokeLinejoin="round" style={{ ...fill(color), ...stroke('ink-soft') }}>
         <path d={loop} />
         <path d={loop} transform="scale(-1 1)" />
       </g>
       <path d="M-6 -2 Q-18 -6 -22 2 M6 -2 Q18 -6 22 2" fill="none" strokeWidth="2" opacity="0.5" strokeLinecap="round" style={stroke('snow')} />
-      <circle r="6" strokeWidth="3" style={{ ...fill('gold'), ...stroke('ink-soft') }} />
+      <circle r="6" strokeWidth="3" style={{ ...fill(color === 'gold' ? 'star' : 'gold'), ...stroke('ink-soft') }} />
     </g>
   );
+}
+
+/** What Nubo wears on top of the cloud, behind the arms so the celebration pose is never hidden. */
+function Crown() {
+  return <NuboCrown id={useOutfit().crown} />;
 }
 
 /** Body of Nubo, the little magic cloud. All colors come from design tokens. */
@@ -280,6 +288,7 @@ export function MascotArt({ state }: { state: MascotState }) {
         <ellipse cx="138" cy="124" rx="11" ry="7" opacity="0.85" style={fill('dusk-3')} />
         <Slippers state={state} />
         <Tutu state={state} />
+        <Crown />
         <Arms state={state} />
         <Bow />
         <Star x={100} y={62} scale={1.25} />
