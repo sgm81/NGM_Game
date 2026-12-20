@@ -1,6 +1,6 @@
 # Nubo
 
-Aplicación web (PWA) de aprendizaje adaptativo en la que un niño practica de forma autónoma en actividades de 10 minutos y la familia sigue su progreso. Los requisitos están en [Requisitos-Smartick.md](Requisitos-Smartick.md) y la arquitectura en [Stack-Nubo.md](Stack-Nubo.md). Las specs y los cambios planificados se gestionan con [OpenSpec](https://github.com/Fission-AI/OpenSpec) en `openspec/`.
+Aplicación web (PWA) de aprendizaje adaptativo en la que un niño practica de forma autónoma en actividades de 10 minutos y la familia sigue su progreso. Los requisitos están en [Requisitos.md](Requisitos.md) y la arquitectura en [Stack-Nubo.md](Stack-Nubo.md). Las specs y los cambios planificados se gestionan con [OpenSpec](https://github.com/Fission-AI/OpenSpec) en `openspec/`.
 
 ## Puesta en marcha
 
@@ -92,7 +92,7 @@ La primera vez (sin intentos ni actividad de práctica guardados) la bienvenida 
 
 Durante el diagnóstico la corrección es siempre «¡Gracias! ¡Vamos con otro!», tanto si acierta como si falla (sin marcar errores ni decir la solución). No se rige por los 10 minutos: se puede pausar, sobrevive a una recarga (se reanuda a mitad) y se cierra tras la novena respuesta. Sus sesiones y respuestas viven en dos almacenes propios de IndexedDB (`assessment-sessions` y `assessment-attempts`), aparte de la práctica. Quien ya tiene intentos o una actividad guardada lo salta. Repetir el diagnóstico desde un panel adulto queda para un cambio posterior.
 
-> **Pendiente de validar:** los umbrales de la adaptación (ventana de 5, 4 de 5 para consolidar, 2 de 5 para seguir) vienen de la regla inicial de Requisitos-Smartick.md, y la escalera del diagnóstico y su colocación son un primer criterio razonable: **ninguno está validado pedagógicamente**. Un especialista debe revisarlos antes de usarlos para evaluar el aprendizaje de un niño.
+> **Pendiente de validar:** los umbrales de la adaptación (ventana de 5, 4 de 5 para consolidar, 2 de 5 para seguir) vienen de la regla inicial de Requisitos.md, y la escalera del diagnóstico y su colocación son un primer criterio razonable: **ninguno está validado pedagógicamente**. Un especialista debe revisarlos antes de usarlos para evaluar el aprendizaje de un niño.
 
 ## Panel de la familia
 

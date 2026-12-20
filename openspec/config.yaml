@@ -10,7 +10,7 @@ context: |
 
   Proyecto: Nubo, una aplicación web (PWA) de aprendizaje adaptativo, partiendo
   de cero, en la que un niño practica de forma autónoma y la familia sigue su
-  progreso. Fuentes de verdad: Requisitos-Smartick.md (requisitos RF01-RF22 y
+  progreso. Fuentes de verdad: Requisitos.md (requisitos RF01-RF22 y
   pruebas de aceptación) y Stack-Nubo.md (arquitectura). Cita los IDs RF en
   specs y tareas. Smartick es solo una referencia de comportamiento: usa
   identidad, ilustraciones, voces y contenidos originales; nunca copies sus
@@ -69,7 +69,7 @@ rules:
   proposal:
     - Indica qué queda fuera de alcance y qué IDs RF cubre el cambio.
   specs:
-    - Convierte en escenarios la prueba de aceptación correspondiente de Requisitos-Smartick.md.
+    - Convierte en escenarios la prueba de aceptación correspondiente de Requisitos.md.
   tasks:
     - Incluye las pruebas automáticas necesarias (Vitest para generadores y reloj, Playwright para recorridos).
 

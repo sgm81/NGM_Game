@@ -1,7 +1,7 @@
 # Nubo · Stack tecnológico
 
 Propuesta de arquitectura · Versión 1.0 · 19 de diciembre de 2026  
-Documento complementario a [Requisitos-Smartick.md](https://chatgpt.com/library?file_id=libfile_f1b130a4b26c8191a435f262fe60ed17&account_id=personal)
+Documento complementario a [Requisitos.md](Requisitos.md)
 
 ## 1. Decisión de arquitectura
 
