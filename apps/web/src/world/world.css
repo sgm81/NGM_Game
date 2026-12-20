@@ -1,0 +1,85 @@
+/* The circus corner (RF17): one screen that never scrolls. The dancer stands in the ring of the
+   bottom band; Nubo and the props are side cells above the band, so nothing overlaps. */
+.world-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 40;
+  overflow: hidden;
+  --dancer-h: min(50vh, 60vw);
+  --dancer-w: calc(var(--dancer-h) * 100 / 150);
+  --side-lift: 24vh;
+}
+.world-screen {
+  position: relative;
+  box-sizing: border-box;
+  height: 100%;
+  max-width: 72rem;
+  margin: 0 auto;
+  padding: 0.75rem 1.25rem 0;
+  display: grid;
+  grid-template-rows: auto auto 1fr;
+  gap: 0.75rem;
+}
+.world-stage {
+  display: grid;
+  grid-template-columns: 1fr var(--dancer-w) 1fr;
+  align-items: end;
+  min-height: 0;
+}
+.world-side {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 0.75rem;
+  margin-bottom: var(--side-lift);
+}
+.world-time { flex: 1 1 10rem; min-width: 0; }
+.world-time > [data-testid='world-time'] { min-width: 9rem; }
+.world-btn {
+  position: relative;
+  display: inline-grid;
+  place-items: center;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: inherit;
+  cursor: pointer;
+  border-radius: 1.5rem;
+}
+.world-btn:active { transform: scale(0.96); }
+.world-dancer { height: var(--dancer-h); width: var(--dancer-w); margin-bottom: 2.4vh; }
+.world-dancer > svg { width: 100%; height: 100%; }
+.world-dancer .world-halo { inset: 0; }
+.world-nubo { width: min(30vh, 22vw); height: min(30vh, 22vw); }
+.world-nubo > svg { width: 100%; height: 100%; }
+.world-prop { width: min(16vh, 13vw); height: min(16vh, 13vw); }
+.world-prop > span { display: block; width: 100%; height: 100%; }
+.world-prop svg { width: 100%; height: 100%; }
+.world-still { cursor: default; }
+
+/* A soft glow that fades: the answer to a touch that still shows with reduced motion. */
+.world-halo {
+  position: absolute;
+  inset: -8%;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, var(--color-star) 0%, transparent 68%);
+  opacity: 0;
+  animation: world-halo 0.45s ease-out;
+}
+@keyframes world-halo { 0% { opacity: 0.9; } 100% { opacity: 0; } }
+
+.world-float { animation: world-float 2.2s ease-in-out; }
+.world-bounce { animation: world-bounce 0.5s ease-out; }
+.world-sway { animation: world-sway 0.7s ease-in-out; transform-origin: 50% 12%; }
+.world-rise { animation: world-rise 0.9s ease-out; }
+@keyframes world-float { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-4vh); } 70% { transform: translateY(-3vh); } }
+@keyframes world-bounce { 0%, 100% { transform: scale(1); } 30% { transform: scale(1.1, 0.92); } 60% { transform: scale(0.96, 1.05); } }
+@keyframes world-sway { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-9deg); } 75% { transform: rotate(9deg); } }
+@keyframes world-rise { 0%, 100% { transform: translateY(0); } 35% { transform: translateY(-1.6vh) rotate(-3deg); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .world-float, .world-bounce, .world-sway, .world-rise { animation: none; }
+  .world-btn:active { transform: none; }
+}

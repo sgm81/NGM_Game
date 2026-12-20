@@ -44,6 +44,7 @@ Cada vez que la CI pasa en `main`, el flujo `Deploy` publica la app en **https:/
 | `packages/adaptive-engine/` | Regla de adaptación de dificultad y progreso por objetivo: puros y deterministas. Sin React, DOM ni almacenamiento |
 | `packages/points-engine/` | Estrellas: reglas de ganancia, libro de movimientos y saldo, catálogo del Camerino y compra: puros y deterministas. Sin React, DOM ni almacenamiento |
 | `packages/challenges-engine/` | Retos y mensajes motivadores: validación, estado, progreso y vigencia con reloj inyectado: puros y deterministas. Sin React, DOM ni almacenamiento |
+| `packages/world-engine/` | Rincón del circo: regla de acceso configurable y límites de la visita con reloj inyectado: puros y deterministas. Sin React, DOM ni almacenamiento |
 | `packages/audio-engine/` | Voz y efectos: catálogo de fragmentos, frases de enunciados y correcciones, narrador (cola de lectura) y reproductores de navegador (Web Speech y Web Audio) inyectables. Sin React ni DOM |
 | `packages/exercise-engine/` | Máquina de estados de la sesión y reloj de tiempo activo. Sin dependencias de React ni de almacenamiento |
 | `packages/shared-types/` | Tipos compartidos por el motor y la aplicación |
@@ -113,6 +114,18 @@ La práctica da **estrellas**, que nunca se pierden por fallar: **1 por cada eje
 Desde la bienvenida y desde la pantalla de actividad completada (nunca durante un ejercicio, la pausa ni el diagnóstico) un botón «Camerino» (`#/camerino`, cargado de forma diferida) lleva a un catálogo de objetos originales con precio: colores de tutú, pasadores y corona de flores y colores de zapatillas para la bailarina, y colores de lazo, tiara y estrellita para Nubo. Un toque compra y equipa (otro quita); lo equipado se ve en todas las pantallas. **Una compra sin saldo suficiente no se registra** y solo muestra un mensaje amable («Aún te faltan 4 estrellas. ¡Con otra actividad lo consigues!»). Los objetos son solo virtuales: ni dinero, ni enlaces. En el panel de la familia, la sección «Estrellas» lista el libro de movimientos.
 
 > **Pendiente de validar:** la regla de ganancia (+1, +1, +5) y los precios son una decisión de producto provisional; un especialista en pedagogía debe revisarla (por ejemplo, que sumar por responder no anime a contestar sin pensar). Los valores están en `packages/points-engine/src/rules.ts` y `catalog.ts`.
+
+## Rincón del circo (RF17)
+
+Un espacio pequeño y tranquilo al que la niña entra **después de practicar** (`#/mundo`, cargado de forma diferida): la carpa, la bailarina grande sobre la pista —con lo que lleve puesto del Camerino—, Nubo y tres objetos de circo. Todo son **toques**, con voz y sin leer: tocar a la bailarina la hace bailar una pose (vuelta, brazos arriba, saludo, reverencia), Nubo flota y brilla, y el tambor, la campana y los globos suenan y se mueven con suavidad (con movimiento reducido, solo un halo que se desvanece). No hay puntos, estrellas nuevas, compras, anuncios, enlaces ni campos de texto.
+
+- **Acceso**: solo con una **actividad completada hoy** (día local). El enlace «Circo» está en la bienvenida y en la pantalla final (nunca en ejercicio, pausa ni diagnóstico); cerrado, muestra un candado y, al tocarlo, dice por qué. La dirección directa tampoco entra.
+- **Regla configurable en código**: `WorldAccessConfig` (`requireActivity`, `days`) de `packages/world-engine`, con valor por defecto «todos los días, tras la actividad». `Entry` acepta otra con la propiedad `worldAccess`; el futuro `add-family-settings` solo tendrá que guardarla y pasarla («días de acceso al mundo virtual», RF11). Todavía no hay pantalla de ajustes.
+- **Visita corta**: como mucho **5 minutos por visita y 10 al día**, con el tiempo como camino de estrellas, un aviso suave en los últimos 30 s y una **despedida hablada** con un único «Volver». No se puede alargar (ocultar la pestaña no para el reloj); «Volver» siempre está disponible y solo cobra el tiempo usado.
+- Datos: el único dato nuevo es el tiempo usado hoy, en `localStorage` del dispositivo (no se toca IndexedDB). No sale nada del dispositivo.
+- **Fuera de alcance**: el buzón de dudas moderado de RF17 (necesita servidor, permiso y un punto) llegará con la sincronización en la nube.
+
+> **Pendiente de validar (pedagogía):** los 5 min por visita, 10 min al día y 30 s de aviso son provisionales. Están en `packages/world-engine/src/access.ts` (`WORLD_SESSION_MS`, `WORLD_DAILY_MS`, `WORLD_WIND_DOWN_MS`).
 
 ## Retos y mensajes (RF13, RF14)
 

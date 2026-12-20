@@ -8,12 +8,17 @@ import { useRoute } from './family/route';
 import { ChallengesProvider } from './challenges/ChallengesProvider';
 import { WardrobeProvider } from './wardrobe/WardrobeProvider';
 import { createStorage, type StorageHandle } from './storage';
+import { WorldProvider } from './world/WorldProvider';
+import type { WorldUsageStore } from './world/usage-store';
+import type { WorldAccessConfig } from '@nubo/world-engine';
 import { strings } from './strings';
 
 // The adult panel is loaded only when its address is opened, so the child's first load stays small.
 const AdultArea = lazy(() => import('./family/AdultArea'));
 // So is the dressing room (RF15), a screen of the child's reached from the welcome and finish screens.
 const Camerino = lazy(() => import('./wardrobe/Camerino'));
+// And the circus corner (RF17), a reward space opened only after the day's activity.
+const World = lazy(() => import('./world/World'));
 
 export type EntryMode = 'assessment' | 'practice';
 
@@ -36,10 +41,14 @@ export type EntryProps = Omit<ActivityScreenProps, 'storage'> & {
   storage?: StorageHandle;
   /** The device's clock, injected in tests: the day a message or a challenge is judged on. */
   now?: () => Date;
+  /** How the circus corner opens (RF17). Defaults to every day once the day's activity is done; the family settings will supply it (RF11). */
+  worldAccess?: WorldAccessConfig;
+  /** Where the time used in the circus corner today is kept (injected in tests). */
+  worldUsage?: WorldUsageStore;
 };
 
 export function Entry(props: EntryProps) {
-  const { storage: injected, now, ...screenProps } = props;
+  const { storage: injected, now, worldAccess, worldUsage, ...screenProps } = props;
   const [state, setState] = useState<{ storage: StorageHandle; mode: EntryMode } | null>(null);
   const route = useRoute();
   // Another screen covers the child's one: whatever is running pauses and the screen below is inert.
@@ -89,19 +98,26 @@ export function Entry(props: EntryProps) {
   return (
     <WardrobeProvider storage={state.storage}>
       <ChallengesProvider storage={state.storage} now={now}>
-        <div className="contents" inert={covered} aria-hidden={covered || undefined}>
-          {screen}
-        </div>
-        {route.kind === 'family' && (
-          <Suspense fallback={null}>
-            <AdultArea storage={state.storage} section={route.section} now={now} />
-          </Suspense>
-        )}
-        {route.kind === 'wardrobe' && (
-          <Suspense fallback={null}>
-            <Camerino />
-          </Suspense>
-        )}
+        <WorldProvider storage={state.storage} now={now} config={worldAccess} usage={worldUsage}>
+          <div className="contents" inert={covered} aria-hidden={covered || undefined}>
+            {screen}
+          </div>
+          {route.kind === 'family' && (
+            <Suspense fallback={null}>
+              <AdultArea storage={state.storage} section={route.section} now={now} />
+            </Suspense>
+          )}
+          {route.kind === 'wardrobe' && (
+            <Suspense fallback={null}>
+              <Camerino />
+            </Suspense>
+          )}
+          {route.kind === 'world' && (
+            <Suspense fallback={null}>
+              <World audio={screenProps.audio} soundStorage={screenProps.soundStorage} />
+            </Suspense>
+          )}
+        </WorldProvider>
       </ChallengesProvider>
     </WardrobeProvider>
   );

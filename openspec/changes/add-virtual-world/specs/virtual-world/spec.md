@@ -66,11 +66,11 @@ Una visita SHALL durar como máximo 5 minutos y el mundo SHALL ofrecer como máx
 - **THEN** hoy el uso es cero
 
 ### Requirement: Final natural con despedida
-Al agotarse la visita el mundo SHALL dejar de aceptar toques, mostrar y decir una despedida amable y ofrecer un único botón «Volver» a la bienvenida. SHALL NOT reiniciar ni prolongar la visita. Salir antes con «Volver», disponible siempre, SHALL cobrar solo el tiempo usado y SHALL cortar cualquier lectura. (RF17)
+Al agotarse la visita el mundo SHALL dejar de aceptar toques, mostrar y decir una despedida amable y ofrecer un único botón «Volver» a la pantalla de la que se entró. SHALL NOT reiniciar ni prolongar la visita. Salir antes con «Volver», disponible siempre, SHALL cobrar solo el tiempo usado y SHALL cortar cualquier lectura. (RF17)
 
 #### Scenario: Final y vuelta
 - **WHEN** se agota la visita
-- **THEN** se oye la despedida, desaparecen los objetos interactivos, queda «Volver» y al pulsarlo se ve la bienvenida
+- **THEN** se oye la despedida, desaparecen los objetos interactivos, queda «Volver» y al pulsarlo se vuelve a la pantalla desde la que se entró (la bienvenida o la pantalla final)
 
 #### Scenario: Salir antes
 - **WHEN** se pulsa «Volver» a los 90 segundos

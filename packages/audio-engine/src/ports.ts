@@ -13,7 +13,7 @@ export interface Speaker {
   unlock(): void;
 }
 
-export type EffectName = 'correct' | 'incorrect' | 'done';
+export type EffectName = 'correct' | 'incorrect' | 'done' | 'drum' | 'bell' | 'pop';
 
 export interface Effects {
   play(name: EffectName): void;

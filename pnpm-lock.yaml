@@ -40,6 +40,9 @@ importers:
       '@nubo/ui':
         specifier: workspace:*
         version: link:../../packages/ui
+      '@nubo/world-engine':
+        specifier: workspace:*
+        version: link:../../packages/world-engine
       idb:
         specifier: ^8.0.4
         version: 8.0.4
@@ -297,6 +300,18 @@ importers:
       react-dom:
         specifier: ^19.1.0
         version: 19.3.1(react@19.3.1)
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/node@22.20.8)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.16)
+
+  packages/world-engine:
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.8
+        version: 22.20.8
       typescript:
         specifier: ^5.9.0
         version: 5.9.3
