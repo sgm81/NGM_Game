@@ -326,3 +326,32 @@ describe('progress', () => {
     expect(detail.lastDecision?.reason).toContain('3 aciertos');
   });
 });
+
+describe('review windows (objective below the skill target)', () => {
+  it('a consolidated review says where the skill continues, never "el nivel más alto"', () => {
+    const s = apply([
+      ...makeAttempts('counting', 1, window5(5)),
+      ...makeAttempts('counting', 1, window5(5), { startSecond: 10 }),
+    ]);
+    expect(s.skills.counting.target).toBe('counting-2');
+    const last = s.objectives['counting-1'].lastDecision!;
+    expect(last.outcome).toBe('consolidate');
+    expect(last.next).toBe('counting-2');
+    expect(last.reason).toContain('consolidado como repaso');
+    expect(last.reason).toContain('La habilidad sigue en contar (nivel 2)');
+    expect(last.reason).not.toContain('el nivel más alto');
+  });
+
+  it('a weak review keeps the target and asks for a visual explanation, without starting a recovery', () => {
+    const s = apply([
+      ...makeAttempts('counting', 1, window5(5)),
+      ...makeAttempts('counting', 1, window5(1), { startSecond: 10 }),
+    ]);
+    const last = s.objectives['counting-1'].lastDecision!;
+    expect(last.next).toBe('counting-2');
+    expect(last.reason).toContain('repaso con pocos aciertos');
+    expect(last.reason).toContain('Hace falta una explicación visual');
+    expect(s.skills.counting.remediation).toBeNull();
+    expect(nextObjective(s, 'counting')).toBe('counting-2');
+  });
+});
