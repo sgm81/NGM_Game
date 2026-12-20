@@ -5,6 +5,8 @@ import { defineConfig } from 'vitest/config';
 import { manifest } from './pwa-manifest';
 
 export default defineConfig({
+  // Sub-path where the app is served. '/' locally and in CI; the Pages deploy sets e.g. '/NGM_Game/'.
+  base: process.env.NUBO_BASE ?? '/',
   plugins: [
     react(),
     tailwindcss(),
