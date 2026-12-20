@@ -44,7 +44,7 @@ export function createHarness(options: HarnessOptions = {}) {
       wallClock: () => wallNow,
       onPersistError: options.onPersistError,
     },
-    { feedbackMs: options.feedbackMs },
+    { feedbackMs: options.feedbackMs, durationMs: options.durationMs, maxExercises: options.maxExercises },
   );
   const actor = createActor(machine, {
     clock,

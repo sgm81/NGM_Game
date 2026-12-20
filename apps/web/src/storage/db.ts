@@ -2,7 +2,7 @@ import type { ActivitySession, Attempt, LearnerProgress } from '@nubo/shared-typ
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 
 export const DB_NAME = 'nubo';
-export const DB_VERSION = 2;
+export const DB_VERSION = 3;
 
 export interface NuboDB extends DBSchema {
   sessions: {
@@ -19,6 +19,18 @@ export interface NuboDB extends DBSchema {
   progress: {
     key: string;
     value: LearnerProgress;
+  };
+  /** Sessions of the initial assessment, apart from practice sessions (version 3). */
+  'assessment-sessions': {
+    key: string;
+    value: ActivitySession;
+    indexes: { 'by-updated': string };
+  };
+  /** Answers of the initial assessment. They are not practice attempts (version 3). */
+  'assessment-attempts': {
+    key: string;
+    value: Attempt;
+    indexes: { 'by-session': string };
   };
 }
 
@@ -39,6 +51,13 @@ export function openNuboDb(name: string = DB_NAME): Promise<NuboDatabase> {
         // learnerId, so the index skips them and the adaptation ignores them.
         transaction.objectStore('attempts').createIndex('by-learner', 'learnerId');
         db.createObjectStore('progress', { keyPath: 'learnerId' });
+      }
+      if (oldVersion < 3) {
+        // Only adds stores: nothing stored before is read, moved or changed.
+        const sessions = db.createObjectStore('assessment-sessions', { keyPath: 'id' });
+        sessions.createIndex('by-updated', 'updatedAt');
+        const attempts = db.createObjectStore('assessment-attempts', { keyPath: 'id' });
+        attempts.createIndex('by-session', 'sessionId');
       }
     },
   });

@@ -87,7 +87,7 @@ test('reloading does not change the scene', async ({ page }) => {
 
 test('an old saved session without parameters is discarded and the welcome appears', async ({ page }) => {
   await page.goto('/');
-  await page.getByTestId('start').waitFor();
+  await page.getByTestId('assessment-start').waitFor();
   await page.evaluate(async () => {
     const open = indexedDB.open('nubo');
     const db: IDBDatabase = await new Promise((resolve, reject) => {

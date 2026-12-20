@@ -5,6 +5,7 @@ import {
   TABLET,
   answerCorrectly,
   answerWrongly,
+  gotoPractice,
   installFakeVoice,
   pickExercise,
   resumeWithExercise,
@@ -84,8 +85,7 @@ for (const [name, size] of SIZES) {
     await page.setViewportSize(size);
     await installFakeVoice(page);
     await page.clock.install({ time: new Date('2026-01-01T10:00:00Z') });
-    await page.goto('/');
-    await page.getByTestId('start').waitFor();
+    await gotoPractice(page);
     await expectBallerinaClear(page, size, 'bienvenida');
     await page.getByTestId('start').click();
     await expect(page.getByTestId('prompt')).toBeVisible();

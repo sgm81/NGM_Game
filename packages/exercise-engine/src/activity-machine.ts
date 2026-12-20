@@ -65,6 +65,13 @@ export interface ActivityInput {
 export interface ActivityMachineOptions {
   /** How long the correction stays on screen before the next exercise. */
   feedbackMs?: number;
+  /** Active time after which the session closes. Defaults to the 10 minutes of an activity. */
+  durationMs?: number;
+  /**
+   * Closes the session after the correction of this many answers (used by the initial assessment).
+   * Defaults to no limit: an activity ends only with time.
+   */
+  maxExercises?: number;
 }
 
 export type ClosedEvent = { type: 'closed'; session: ActivitySession };
@@ -83,12 +90,13 @@ export function contextToSession(
   context: ActivityContext,
   status: SessionStatus,
   deps: Pick<EngineDeps, 'clock' | 'wallClock'>,
+  durationMs: number = ACTIVITY_DURATION_MS,
 ): ActivitySession {
   const wall = deps.wallClock ?? (() => new Date());
   return {
     id: context.sessionId,
     status,
-    activeMs: Math.min(ACTIVITY_DURATION_MS, Math.round(elapsedActiveMs(context, deps.clock.now()))),
+    activeMs: Math.min(durationMs, Math.round(elapsedActiveMs(context, deps.clock.now()))),
     currentExercise: context.currentExercise,
     phase: context.phase,
     exercisesPresented: context.exercisesPresented,
@@ -103,6 +111,8 @@ export function contextToSession(
 
 export function createActivityMachine(deps: EngineDeps, options: ActivityMachineOptions = {}) {
   const feedbackMs = options.feedbackMs ?? 1500;
+  const durationMs = options.durationMs ?? ACTIVITY_DURATION_MS;
+  const maxExercises = options.maxExercises ?? Number.POSITIVE_INFINITY;
   const wall = deps.wallClock ?? (() => new Date());
 
   const elapsed = (context: ActivityContext) => elapsedActiveMs(context, deps.clock.now());
@@ -141,7 +151,7 @@ export function createActivityMachine(deps: EngineDeps, options: ActivityMachine
     },
     delays: {
       /** Active time left until the limit, evaluated when a state is entered. */
-      remaining: ({ context }) => Math.max(0, ACTIVITY_DURATION_MS - elapsed(context)),
+      remaining: ({ context }) => Math.max(0, durationMs - elapsed(context)),
       feedback: feedbackMs,
     },
     guards: {
@@ -151,11 +161,12 @@ export function createActivityMachine(deps: EngineDeps, options: ActivityMachine
         event.type === 'SUBMIT' &&
         context.currentExercise !== null &&
         context.currentExercise.options.some((o) => o.id === event.optionId) &&
-        elapsed(context) < ACTIVITY_DURATION_MS,
+        elapsed(context) < durationMs,
       limitReachedOnSubmit: ({ context, event }) =>
-        event.type === 'SUBMIT' && elapsed(context) >= ACTIVITY_DURATION_MS,
+        event.type === 'SUBMIT' && elapsed(context) >= durationMs,
       limitReached: ({ context }) =>
-        context.timeUpPending || elapsed(context) >= ACTIVITY_DURATION_MS,
+        context.timeUpPending || elapsed(context) >= durationMs,
+      quotaReached: ({ context }) => context.attemptCount >= maxExercises,
       resumeToPresenting: ({ context }) => context.phase === 'presenting',
       resumeToEvaluating: ({ context }) => context.phase === 'evaluating',
       resumeToFeedback: ({ context }) => context.phase === 'feedback',
@@ -191,7 +202,7 @@ export function createActivityMachine(deps: EngineDeps, options: ActivityMachine
           result: event.optionId === exercise.solutionOptionId ? 'correct' : 'incorrect',
           firstTryUnaided: true,
           order: context.attemptCount + 1,
-          activeMsAtSubmit: Math.min(ACTIVITY_DURATION_MS, Math.round(elapsed(context))),
+          activeMsAtSubmit: Math.min(durationMs, Math.round(elapsed(context))),
           submittedAt: wall().toISOString(),
         };
         return {
@@ -210,15 +221,15 @@ export function createActivityMachine(deps: EngineDeps, options: ActivityMachine
             : context.unansweredExerciseIds,
         currentExercise: null,
         phase: null,
-        activeMsBefore: Math.min(ACTIVITY_DURATION_MS, context.activeMsBefore),
+        activeMsBefore: Math.min(durationMs, context.activeMsBefore),
         completedAt: wall().toISOString(),
       })),
-      persistInProgress: ({ context }) => save(contextToSession(context, 'in_progress', deps)),
-      persistPaused: ({ context }) => save(contextToSession(context, 'paused', deps)),
-      persistCompleted: ({ context }) => save(contextToSession(context, 'completed', deps)),
+      persistInProgress: ({ context }) => save(contextToSession(context, 'in_progress', deps, durationMs)),
+      persistPaused: ({ context }) => save(contextToSession(context, 'paused', deps, durationMs)),
+      persistCompleted: ({ context }) => save(contextToSession(context, 'completed', deps, durationMs)),
       emitClosed: emit(({ context }) => ({
         type: 'closed' as const,
-        session: contextToSession(context, 'completed', deps),
+        session: contextToSession(context, 'completed', deps, durationMs),
       })),
     },
   }).createMachine({
@@ -320,9 +331,18 @@ export function createActivityMachine(deps: EngineDeps, options: ActivityMachine
           },
           feedback: {
             entry: ['setPhaseFeedback', 'persistInProgress'],
-            on: { NEXT: '#activity.loading', PAUSE: '#activity.paused' },
+            on: {
+              NEXT: [
+                { guard: 'quotaReached', target: '#activity.completed' },
+                { target: '#activity.loading' },
+              ],
+              PAUSE: '#activity.paused',
+            },
             after: {
-              feedback: '#activity.loading',
+              feedback: [
+                { guard: 'quotaReached', target: '#activity.completed' },
+                { target: '#activity.loading' },
+              ],
               remaining: '#activity.completed',
             },
           },

@@ -50,10 +50,16 @@ describe('IndexedDbRepository', () => {
     ({ repository } = await freshRepository());
   });
 
-  it('creates the sessions, attempts and progress stores on first open', async () => {
+  it('creates the practice and assessment stores on first open', async () => {
     const { db } = await freshRepository();
-    expect([...db.objectStoreNames].sort()).toEqual(['attempts', 'progress', 'sessions']);
-    expect(db.version).toBe(2);
+    expect([...db.objectStoreNames].sort()).toEqual([
+      'assessment-attempts',
+      'assessment-sessions',
+      'attempts',
+      'progress',
+      'sessions',
+    ]);
+    expect(db.version).toBe(3);
   });
 
   it('keeps one record when the same attempt id is recorded again', async () => {
