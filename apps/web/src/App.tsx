@@ -1,11 +1,11 @@
 import { UiProvider } from '@nubo/ui';
 import './index.css';
-import { ActivityScreen } from './activity/ActivityScreen';
+import { Entry } from './Entry';
 
 export function App() {
   return (
     <UiProvider>
-      <ActivityScreen />
+      <Entry />
     </UiProvider>
   );
 }

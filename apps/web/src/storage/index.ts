@@ -1,3 +1,4 @@
+import { IndexedDbAssessmentRepository, InMemoryAssessmentRepository } from './assessment-repository';
 import { openNuboDb } from './db';
 import { IndexedDbRepository } from './indexeddb-repository';
 import { InMemoryRepository } from './memory-fallback';
@@ -6,9 +7,17 @@ import { ResilientRepository, type ResilientOptions } from './resilient-reposito
 export { ResilientRepository, type SyncState } from './resilient-repository';
 export { IndexedDbRepository } from './indexeddb-repository';
 export { InMemoryRepository } from './memory-fallback';
+export {
+  IndexedDbAssessmentRepository,
+  InMemoryAssessmentRepository,
+  type AssessmentRepository,
+} from './assessment-repository';
 
 export interface StorageHandle {
+  /** Practice: activities, attempts and progress. */
   repository: ResilientRepository;
+  /** Initial assessment: its own sessions and answers. Absent in tests that only exercise practice. */
+  assessment?: ResilientRepository;
   /** False when IndexedDB is unavailable and data will not survive a reload. */
   persistent: boolean;
 }
@@ -18,8 +27,17 @@ export async function createStorage(options: ResilientOptions = {}): Promise<Sto
   try {
     if (typeof indexedDB === 'undefined') throw new Error('IndexedDB unavailable');
     const db = await openNuboDb();
-    return { repository: new ResilientRepository(new IndexedDbRepository(db), options), persistent: true };
+    return {
+      repository: new ResilientRepository(new IndexedDbRepository(db), options),
+      assessment: new ResilientRepository(new IndexedDbAssessmentRepository(db), options),
+      persistent: true,
+    };
   } catch {
-    return { repository: new ResilientRepository(new InMemoryRepository(), options), persistent: false };
+    const memory = new InMemoryRepository();
+    return {
+      repository: new ResilientRepository(memory, options),
+      assessment: new ResilientRepository(new InMemoryAssessmentRepository(memory), options),
+      persistent: false,
+    };
   }
 }

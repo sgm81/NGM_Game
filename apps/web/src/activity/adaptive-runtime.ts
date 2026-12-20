@@ -21,14 +21,29 @@ export function toProgress(state: AdaptiveState, updatedAt: string, learnerId = 
  * Reads the learner's attempts, derives the state and, when the stored progress is
  * missing or was computed with another rule version, stores the recalculated one (D7).
  */
-export async function loadAdaptiveHistory(store: LearnerStore, now: () => Date = () => new Date()) {
+export async function loadAdaptiveHistory(
+  store: LearnerStore,
+  now: () => Date = () => new Date(),
+  assessmentStore?: SessionRepository & LearnerStore,
+) {
   const attempts = (await store.loadAttempts(LOCAL_LEARNER_ID)).filter((a) => a.skill);
-  const state = deriveState(attempts);
+  const assessment = await loadCompletedAssessment(assessmentStore);
+  const state = deriveState(attempts, { assessment });
   const saved = await store.loadProgress(LOCAL_LEARNER_ID);
   if (!saved || saved.ruleVersion !== RULE_V1.version) {
     await store.saveProgress(toProgress(state, now().toISOString()));
   }
-  return { attempts, state };
+  return { attempts, assessment, state };
+}
+
+/** Answers of the initial assessment, only once it is completed: an unfinished one places nothing (D3). */
+export async function loadCompletedAssessment(
+  store?: SessionRepository & LearnerStore,
+): Promise<Attempt[]> {
+  if (!store) return [];
+  const session = await store.loadActive();
+  if (session?.status !== 'completed') return [];
+  return (await store.loadAttempts(LOCAL_LEARNER_ID)).filter((a) => a.skill);
 }
 
 export interface AdaptiveRuntime {
@@ -45,11 +60,12 @@ export interface AdaptiveRuntime {
  */
 export function createAdaptiveRuntime(
   store: SessionRepository & LearnerStore,
-  history: { attempts: Attempt[]; state: AdaptiveState },
+  history: { attempts: Attempt[]; assessment?: Attempt[]; state: AdaptiveState },
   now: () => Date = () => new Date(),
 ): AdaptiveRuntime {
   let state = history.state;
   const attempts = [...history.attempts];
+  const assessment = history.assessment ?? [];
   const known = new Set(attempts.map((a) => a.id));
 
   const saveProgress = (derived: AdaptiveState) =>
@@ -60,7 +76,7 @@ export function createAdaptiveRuntime(
       await store.saveSession(session);
       // At the end of an activity the saved progress equals a full recalculation.
       if (session.status === 'completed') {
-        state = deriveState(attempts);
+        state = deriveState(attempts, { assessment });
         await saveProgress(state);
       }
     },

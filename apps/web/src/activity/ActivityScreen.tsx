@@ -22,27 +22,8 @@ import { loadSoundPreference, saveSoundPreference } from '../audio/sound-prefere
 import { useNarration } from '../audio/useNarration';
 import { strings } from '../strings';
 import { formatClock, stateName } from './format';
+import { Shell } from './Shell';
 import { useActivity, type UseActivityOptions } from './useActivity';
-
-function Shell(props: { state: string; mascot: MascotState; ballerina: BallerinaState; header?: ReactNode; children: ReactNode }) {
-  return (
-    <>
-      <SkyBackground ballerina={props.ballerina} />
-      <main className="nubo-screen" data-testid="screen" data-state={props.state}>
-        <header className="nubo-header">
-          <Panel className="flex items-center gap-5 px-6 py-3">
-            <h1 className="m-0 text-prompt font-semibold">{strings.appName}</h1>
-            {props.header}
-          </Panel>
-        </header>
-        <div className="nubo-mascot-zone" data-testid="mascot-zone">
-          <Mascot state={props.mascot} data-testid="mascot" />
-        </div>
-        <div className="nubo-content">{props.children}</div>
-      </main>
-    </>
-  );
-}
 
 export interface ActivityScreenProps extends UseActivityOptions {
   /** Injected in tests. Defaults to the device voice and Web Audio effects. */

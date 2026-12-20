@@ -33,3 +33,18 @@ export function feedbackPhrase(exercise: Exercise, result: AttemptResult): Phras
   if (!number) throw new Error(`Unexpected solution option ${solution}`);
   return [segment('fb-casi-era-el'), segment(`num-${Number(number)}`, '.'), again];
 }
+
+/** Initial assessment (RF04). After every answer, right or wrong: «¡Gracias! ¡Vamos con otro!». No solution is said. */
+export function acknowledgePhrase(): Phrase {
+  return [segment('fb-gracias'), segment('fb-vamos-con-otro')];
+}
+
+/** Welcome of the initial assessment. */
+export function assessmentIntroPhrase(): Phrase {
+  return [segment('dx-vamos-a-conocernos'), segment('dx-te-ensenare'), segment('dx-me-dices')];
+}
+
+/** End of the initial assessment. */
+export function assessmentDonePhrase(): Phrase {
+  return [segment('dx-ya-nos-conocemos'), segment('dx-a-jugar')];
+}

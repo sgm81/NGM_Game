@@ -17,8 +17,8 @@ export interface Segment {
 /** A sentence is a sequence of segments. */
 export type Phrase = readonly Segment[];
 
-/** Prefixes: q- questions and connectors, obj- objects (plural), num- numbers in words, fb- corrections. */
-export const KEY_PATTERN = /^(q|obj|num|fb)(-[a-z0-9]+)+$/;
+/** Prefixes: q- questions and connectors, obj- objects (plural), num- numbers in words, fb- corrections, dx- initial assessment. */
+export const KEY_PATTERN = /^(q|obj|num|fb|dx)(-[a-z0-9]+)+$/;
 
 export const NUMBER_WORDS = [
   'cero',
@@ -48,6 +48,12 @@ const STATIC_ENTRIES = {
   'fb-grupo-izquierda': 'grupo de la izquierda',
   'fb-grupo-derecha': 'grupo de la derecha',
   'fb-vamos-con-otro': '¡Vamos con otro!',
+  'fb-gracias': '¡Gracias!',
+  'dx-vamos-a-conocernos': '¡Vamos a conocernos!',
+  'dx-te-ensenare': 'Te voy a enseñar unos dibujos.',
+  'dx-me-dices': 'Tú me dices cuántos hay.',
+  'dx-ya-nos-conocemos': '¡Ya nos conocemos!',
+  'dx-a-jugar': 'Ahora vamos a jugar.',
 } as const;
 
 const objectEntries = Object.values(THEME_OBJECTS)

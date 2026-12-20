@@ -1,4 +1,4 @@
-import type { Narrator } from '@nubo/audio-engine';
+import { assessmentDonePhrase, type Narrator } from '@nubo/audio-engine';
 import { useEffect, useRef } from 'react';
 import type { ActivitySnapshot } from '../activity/useActivity';
 
@@ -14,8 +14,17 @@ function kindOf(snapshot: ActivitySnapshot): Kind {
   return 'other';
 }
 
-/** Turns the activity's state changes into narrator events (design D6). Presentation only. */
-export function useNarration(snapshot: ActivitySnapshot | null, narrator: Narrator, enabled: boolean) {
+/**
+ * Turns the activity's state changes into narrator events (design D6). Presentation only.
+ * In the initial assessment (`gentle`) a correction is a neutral thanks that does not reveal the result.
+ */
+export function useNarration(
+  snapshot: ActivitySnapshot | null,
+  narrator: Narrator,
+  enabled: boolean,
+  options: { gentle?: boolean } = {},
+) {
+  const gentle = options.gentle ?? false;
   const previous = useRef<{ kind: Kind; exerciseId: string | null }>({ kind: 'none', exerciseId: null });
 
   useEffect(() => {
@@ -34,13 +43,17 @@ export function useNarration(snapshot: ActivitySnapshot | null, narrator: Narrat
       if (before.kind !== 'presenting' || before.exerciseId !== exercise.id) narrator.presented(exercise);
     } else if (kind === 'feedback' && exercise && snapshot.context.lastAnswer) {
       if (before.kind === 'presenting' || before.kind === 'evaluating') {
-        narrator.answered(exercise, snapshot.context.lastAnswer.result);
+        if (gentle) narrator.acknowledged();
+        else narrator.answered(exercise, snapshot.context.lastAnswer.result);
       }
     } else if (kind === 'stopped') {
       if (before.kind !== 'stopped') narrator.stopped();
     } else if (kind === 'done') {
       // A finished activity restored after a reload (before.kind 'none') stays silent.
-      if (before.kind !== 'none') narrator.completed();
+      if (before.kind !== 'none') {
+        narrator.completed();
+        if (gentle) narrator.say(assessmentDonePhrase());
+      }
     }
-  }, [snapshot, narrator]);
+  }, [snapshot, narrator, gentle]);
 }
