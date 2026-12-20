@@ -43,7 +43,7 @@ Tras cada respuesta, el sistema SHALL reproducir un efecto sonoro de acierto o d
 #### Scenario: Error con la solución en voz alta
 - **GIVEN** un ejercicio de sumar cuya solución es 10
 - **WHEN** el niño elige 8
-- **THEN** suena el efecto de error y se oye «¡Casi! Era el diez», y el siguiente enunciado se oye después, completo
+- **THEN** suena el efecto de error y se oye «¡Casi! Era el diez. ¡Vamos con otro!», y el siguiente enunciado se oye después, completo
 
 #### Scenario: Acierto
 - **WHEN** el niño acierta
