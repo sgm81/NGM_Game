@@ -44,7 +44,7 @@ Los estados, los tamaños (`Mascot` y su `viewBox`) y la colocación no cambian;
 
 ### D4. Dibujos corregidos
 
-- **Zapatilla de ballet**: par de zapatillas planas de raso rosa vistas de lado: puntera redonda, suela clara, goma sobre el empeine, lacito redondo delante y cintas cruzadas en X sobre la abertura (proporción compacta, nunca alargada). Se comprueba en captura que se distingue de un tutú y de un pez.
+- **Zapatilla de ballet**: una zapatilla plana de raso rosa vista de lado (una por objeto, para que contar sea inequívoco): puntera redonda, suela clara, goma sobre el empeine, lacito redondo delante y cintas cruzadas en X sobre la abertura (proporción compacta, nunca alargada). Se comprueba en captura que se distingue de un tutú y de un pez.
 - **Bailarina contable**: brazos levantados y abiertos en una «V» amplia con las manos bien separadas, sin arcos ni óvalos cerrados; cabeza más grande, tutú de color por variante. Sigue distinguiéndose de la acompañante (que es más detallada y de otros colores).
 
 ### D5. Pruebas y capturas

@@ -254,9 +254,8 @@ const ART: Record<ObjectKind, (props: ArtProps) => React.JSX.Element> = {
     );
   },
   'ballet-shoe': () => (
-    <g transform="translate(0 0.9)">
-      <Slipper x={4.2} y={-3.4} />
-      <Slipper x={-3.4} y={2.4} />
+    <g transform="scale(1.38) translate(0 -1.1)">
+      <Slipper x={0} y={0} />
     </g>
   ),
   tutu: ({ variant }) => {
