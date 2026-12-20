@@ -1,4 +1,4 @@
-/** Thresholds of the adaptation rule (Requisitos-Smartick.md, section 3). Pending specialist review. */
+/** Thresholds of the adaptation rule (Requisitos.md, section 3). Pending specialist review. */
 export const RULE_V1 = {
   version: 1,
   /** Answers per window. */
