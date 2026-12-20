@@ -56,12 +56,14 @@ describe('IndexedDbRepository', () => {
       'assessment-attempts',
       'assessment-sessions',
       'attempts',
+      'challenges',
+      'messages',
       'progress',
       'purchases',
       'sessions',
       'wardrobe',
     ]);
-    expect(db.version).toBe(4);
+    expect(db.version).toBe(5);
   });
 
   it('keeps one record when the same attempt id is recorded again', async () => {

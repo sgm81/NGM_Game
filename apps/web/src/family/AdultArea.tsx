@@ -1,5 +1,5 @@
 import { MagicButton, Notice, Panel } from '@nubo/ui';
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 import type { StorageHandle } from '../storage';
 import { AdultGate } from './AdultGate';
 import { CalendarView } from './CalendarView';
@@ -11,6 +11,10 @@ import { supportReport } from './support-report';
 import { familyHref, leaveFamily, type Section } from './route';
 import { family } from './strings';
 import { starsPanel } from '../wardrobe/strings';
+import { adult } from '../challenges/strings';
+import { EMPTY_DATA, loadChallengesData, type ChallengesData } from '../challenges/service';
+import { ChallengesView } from './ChallengesView';
+import { MessagesView } from './MessagesView';
 
 export interface AdultAreaProps {
   storage: StorageHandle;
@@ -49,23 +53,31 @@ export default function AdultArea({ storage, section, now, random }: AdultAreaPr
 
 function Unlocked({ storage, section, now }: { storage: StorageHandle; section: Section; now?: () => Date }) {
   const [data, setData] = useState<PanelData | null>(null);
+  const [challenges, setChallenges] = useState<ChallengesData>(EMPTY_DATA);
   const [failed, setFailed] = useState(false);
+  const alive = useRef(true);
+
+  const reloadChallenges = useCallback(async () => {
+    const loaded = await loadChallengesData(storage);
+    if (alive.current) setChallenges(loaded);
+  }, [storage]);
 
   useEffect(() => {
-    let cancelled = false;
+    alive.current = true;
     loadPanelData(storage).then(
-      (loaded) => !cancelled && setData(loaded),
-      () => !cancelled && setFailed(true),
+      (loaded) => alive.current && setData(loaded),
+      () => alive.current && setFailed(true),
     );
+    reloadChallenges().catch(() => alive.current && setFailed(true));
     return () => {
-      cancelled = true;
+      alive.current = false;
     };
-  }, [storage]);
+  }, [storage, reloadChallenges]);
 
   return (
     <>
-      <nav aria-label={family.nav} className="flex gap-2">
-        {(['progreso', 'calendario', 'estrellas'] as const).map((s) => (
+      <nav aria-label={family.nav} className="flex flex-wrap gap-2">
+        {(['progreso', 'calendario', 'estrellas', 'retos', 'mensajes'] as const).map((s) => (
           <a
             key={s}
             href={familyHref(s)}
@@ -76,7 +88,15 @@ function Unlocked({ storage, section, now }: { storage: StorageHandle; section: 
               (section === s ? 'bg-ink text-snow' : 'bg-snow text-ink')
             }
           >
-            {s === 'progreso' ? family.progress : s === 'calendario' ? family.calendar : starsPanel.title}
+            {s === 'progreso'
+              ? family.progress
+              : s === 'calendario'
+                ? family.calendar
+                : s === 'estrellas'
+                  ? starsPanel.title
+                  : s === 'retos'
+                    ? adult.challengesTitle
+                    : adult.messagesTitle}
           </a>
         ))}
       </nav>
@@ -95,6 +115,16 @@ function Unlocked({ storage, section, now }: { storage: StorageHandle; section: 
           <>
             <h2 className="m-0 text-prompt font-semibold">{family.calendar}</h2>
             <CalendarView data={data} now={now} />
+          </>
+        ) : section === 'retos' ? (
+          <>
+            <h2 className="m-0 text-prompt font-semibold">{adult.challengesTitle}</h2>
+            <ChallengesView storage={storage} data={challenges} now={now} reload={reloadChallenges} />
+          </>
+        ) : section === 'mensajes' ? (
+          <>
+            <h2 className="m-0 text-prompt font-semibold">{adult.messagesTitle}</h2>
+            <MessagesView storage={storage} data={challenges} now={now} reload={reloadChallenges} />
           </>
         ) : (
           <>
