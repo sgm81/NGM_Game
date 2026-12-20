@@ -1,5 +1,5 @@
 import { expect, test, type Page } from '@playwright/test';
-import { answerCorrectly, readStore } from './helpers';
+import { answerCorrectly, gotoPractice, readStore } from './helpers';
 
 /** Waits until the service worker has precached the app and controls the page. */
 async function waitForServiceWorker(page: Page) {
@@ -42,7 +42,7 @@ test.describe('installable app (offline-app)', () => {
   });
 
   test('after one visit, the app reloads offline and an activity can be answered', async ({ page, context }) => {
-    await page.goto('/');
+    await gotoPractice(page); // the profile has finished the initial assessment
     await waitForServiceWorker(page);
 
     await context.setOffline(true);
@@ -62,7 +62,7 @@ test.describe('installable app (offline-app)', () => {
   });
 
   test('any route falls back to the app shell offline', async ({ page, context }) => {
-    await page.goto('/');
+    await gotoPractice(page);
     await waitForServiceWorker(page);
     await context.setOffline(true);
     await page.goto('/cualquier/ruta');
