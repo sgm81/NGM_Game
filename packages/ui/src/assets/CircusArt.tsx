@@ -27,7 +27,7 @@ function Canvas() {
           <path
             key={i}
             d={`M${APEX[0]} ${APEX[1]} L${point(a0)} L${point(a0 + WEDGE_DEG)} Z`}
-            style={fill(i % 2 ? 'circus-cream' : 'circus-red')}
+            style={fill(i % 2 ? 'circus-cream' : 'circus-berry')}
           />
         );
       })}
@@ -132,7 +132,7 @@ function stripes(x0: number, x1: number, y0: number, y1: number, width: number, 
 }
 
 /** Position of the companion ballerina: her feet stand on the sand at the center of the ring. */
-export const BALLERINA_SPOT = { x: 516, y: -4, width: 168, height: 252 } as const;
+export const BALLERINA_SPOT = { x: 516, y: 0, width: 168, height: 250 } as const;
 
 const RIM = ellipsePath(600, 244, 270, 27);
 const SAND = ellipsePath(600, 242, 246, 21);
@@ -166,7 +166,7 @@ export function HorizonArt() {
         <clipPath id="nubo-barrier-clip">
           <rect x="-4000" y="186" width="9200" height="34" rx="10" />
         </clipPath>
-        <g clipPath="url(#nubo-barrier-clip)">{stripes(-4000, 5200, 186, 220, 60, 'circus-red', 'circus-cream')}</g>
+        <g clipPath="url(#nubo-barrier-clip)">{stripes(-4000, 5200, 186, 220, 60, 'circus-berry', 'circus-cream')}</g>
         <rect x="-4000" y="186" width="9200" height="34" fill="none" strokeWidth="2.4" style={stroke('ink')} />
         <rect x="-4000" y="186" width="9200" height="9" opacity="0.5" style={fill('snow')} />
         <rect x="-4000" y="212" width="9200" height="8" opacity="0.28" style={fill('ink')} />
@@ -175,12 +175,12 @@ export function HorizonArt() {
       <Podium x={964} />
       {/* the ring: striped rim, sand, soft shadow of the dancer */}
       <g data-decoration="ring">
-        <ellipse cx="600" cy="256" rx="276" ry="27" opacity="0.5" style={fill('ink')} />
+        <ellipse cx="600" cy="254" rx="276" ry="25" opacity="0.5" style={fill('ink')} />
         <clipPath id="nubo-ring-clip">
           <path d={RIM} />
         </clipPath>
         <path d={RIM} style={fill('circus-cream')} />
-        <g clipPath="url(#nubo-ring-clip)">{stripes(300, 900, 210, 280, 30, 'circus-red', 'circus-cream')}</g>
+        <g clipPath="url(#nubo-ring-clip)">{stripes(300, 900, 210, 280, 30, 'circus-berry', 'circus-cream')}</g>
         <path d={RIM} fill="none" strokeWidth="2.4" style={stroke('ink')} />
         <path d={SAND} style={fill('parchment')} />
         <clipPath id="nubo-sand-clip">

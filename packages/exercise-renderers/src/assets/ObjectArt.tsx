@@ -254,7 +254,7 @@ const ART: Record<ObjectKind, (props: ArtProps) => React.JSX.Element> = {
     );
   },
   'ballet-shoe': () => (
-    <g transform="translate(0.6 -1.6) rotate(-6)">
+    <g transform="translate(0.5 -1.3) rotate(-6) scale(0.93)">
       {/* satin ribbon tails falling behind the heel, ending in swallow tails */}
       <ArtLine d="M-6.4 -0.8 C-9.4 0.4 -9.6 4 -8.4 6.6 C-7.8 8 -8.2 9 -9.2 10" color="mist" width={1.25} />
       <ArtLine d="M-5.4 0 C-7.2 2 -6.8 5 -5.8 7.2 C-5.2 8.6 -5.6 9.4 -6.4 10.2" color="mist" width={1.25} />

@@ -1,6 +1,6 @@
 ## 1. Tokens y fondo de circo
 
-- [ ] 1.1 Añadir los tokens `circus-red` y `circus-cream` (`tokens.ts` y `tokens.css`) con sus pares de contraste; verificar con las pruebas de tokens, contraste y colores a mano
+- [ ] 1.1 Añadir los tokens `circus-berry` y `circus-cream` (`tokens.ts` y `tokens.css`) con sus pares de contraste; verificar con las pruebas de tokens, contraste y colores a mano
 - [ ] 1.2 Crear `CircusArt` (carpa, banderines, luces) en sustitución de `SkyArt` y la pista con sus decoraciones en la franja; registrar; verificar con una prueba de componente que `SkyBackground` muestra carpa y pista y ninguna isla, y que `BALLERINA_SPOT` queda dentro de la franja
 - [ ] 1.3 Colocar la bailarina sobre la pista; verificar «La bailarina no tapa nada» con las pruebas de solapamiento existentes
 

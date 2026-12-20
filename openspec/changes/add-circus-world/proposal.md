@@ -33,7 +33,7 @@ Cubre: RF07 (calidad visual, contraste, legibilidad) y RF05 (las animaciones no 
 
 ## Impact
 
-- `packages/ui`: `SkyArt.tsx` pasa a `CircusArt.tsx` (carpa, banderines, luces, pista); `SkyBackground` dibuja la carpa y la pista con la bailarina; `MascotArt` añade tutú, lazo y detalles de ballet; posibles tokens nuevos de color (rojo y crema de lona) con sus pares de contraste.
+- `packages/ui`: `SkyArt.tsx` pasa a `CircusArt.tsx` (carpa, banderines, luces, pista); `SkyBackground` dibuja la carpa y la pista con la bailarina; `MascotArt` añade tutú, lazo y detalles de ballet; posibles tokens nuevos de color (frambuesa y crema de lona) con sus pares de contraste.
 - `packages/exercise-renderers`: `ObjectArt` (zapatilla y bailarina contable).
 - `apps/web`: solo ajustes visuales mínimos si hacen falta; capturas de revisión visual ampliadas.
 - `assets/REGISTRO.md` y `Readme.md`.
