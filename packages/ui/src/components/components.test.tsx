@@ -1,9 +1,10 @@
-import { render, screen } from '@testing-library/react';
-import { describe, expect, it } from 'vitest';
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
 import { MagicButton } from './MagicButton';
 import { Notice } from './Notice';
 import { OptionCard } from './OptionCard';
 import { Panel } from './Panel';
+import { SpeakerButton } from './SpeakerButton';
 
 describe('MagicButton', () => {
   it('forwards data-testid, className and clicks, with variants', () => {
@@ -69,5 +70,25 @@ describe('OptionCard', () => {
 
     rerender(<OptionCard data-testid="o">5</OptionCard>);
     expect(screen.getByTestId('o').querySelector('[data-icon]')).toBeNull();
+  });
+});
+
+describe('SpeakerButton', () => {
+  it('speaks on a press while active', () => {
+    const onClick = vi.fn();
+    render(<SpeakerButton label="Escuchar otra vez" onClick={onClick} />);
+    fireEvent.click(screen.getByRole('button', { name: 'Escuchar otra vez' }));
+    expect(onClick).toHaveBeenCalledTimes(1);
+  });
+
+  it('inactive: still there, dimmed, aria-disabled, and a press does nothing', () => {
+    const onClick = vi.fn();
+    render(<SpeakerButton label="Escuchar otra vez" inactive onClick={onClick} />);
+    const button = screen.getByRole('button', { name: 'Escuchar otra vez' });
+    expect(button.getAttribute('aria-disabled')).toBe('true');
+    expect(button.className).toContain('opacity-45');
+    expect(button.className).toContain('size-16'); // same 64 px as the active one: nothing moves
+    fireEvent.click(button);
+    expect(onClick).not.toHaveBeenCalled();
   });
 });

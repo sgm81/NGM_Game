@@ -1,11 +1,11 @@
 // @vitest-environment jsdom
-import { THEME_IDS, THEME_OBJECTS, generateExercise } from '@nubo/exercise-generators';
+import { COMPARISON_OBJECT_RADIUS, OBJECT_RADIUS, THEME_IDS, THEME_OBJECTS, generateExercise } from '@nubo/exercise-generators';
 import type { Exercise, Skill, ThemeId } from '@nubo/shared-types';
 import { fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import { ExerciseScene } from './ExerciseScene';
 import { OBJECT_KINDS } from './assets/ObjectArt';
-import type { SceneProps } from './scene';
+import { RADIUS, type SceneProps } from './scene';
 
 const idle: SceneProps['optionView'] = () => ({ state: 'idle' });
 
@@ -28,6 +28,56 @@ describe('every object of the themes has art', () => {
   it('OBJECT_KINDS covers all the generators objects', () => {
     const kinds = THEME_IDS.flatMap((t) => THEME_OBJECTS[t].map((o) => o.id)).sort();
     expect([...OBJECT_KINDS].sort()).toEqual(kinds);
+  });
+});
+
+describe('object size', () => {
+  it('the renderer draws objects with the radius the generators lay them out with', () => {
+    expect(RADIUS.counting).toBe(OBJECT_RADIUS);
+    expect(RADIUS.addition).toBe(OBJECT_RADIUS);
+    expect(RADIUS.comparison).toBe(COMPARISON_OBJECT_RADIUS);
+  });
+
+  it('each object is scaled so its art (10 units to the edge) fills the radius of its circle', () => {
+    for (const skill of ['counting', 'comparison', 'addition'] as const) {
+      const e = generateExercise(skill, 2, 'scale', 3);
+      const { container, unmount } = draw(e);
+      const scale = Number(/scale\(([\d.]+)\)/.exec(container.querySelector('[data-object]')!.getAttribute('transform')!)![1]);
+      expect(scale * 10).toBeCloseTo(RADIUS[skill] * 100, 3);
+      unmount();
+    }
+  });
+});
+
+describe('the theatre of the stars', () => {
+  it('Contar bailarinas: the stage with exactly 4 dancers and the prompt «¿Cuántas bailarinas hay?»', () => {
+    let found: Exercise | undefined;
+    for (let i = 0; i < 2000 && !found; i++) {
+      const e = generateExercise('counting', 1, 'dancers', i);
+      if (e.theme === 'ballet-stage' && e.objectKind === 'dancer' && e.params.template === 'counting' && e.params.count === 4) found = e;
+    }
+    expect(found).toBeDefined();
+    const { container } = draw(found!);
+    expect(found!.prompt).toBe('¿Cuántas bailarinas hay?');
+    expect(container.querySelector('[data-scene="ballet-stage"]')).not.toBeNull();
+    expect(container.querySelectorAll('[data-object="dancer"]')).toHaveLength(4);
+  });
+
+  it('draws every ballet object in every template, and the little dancers vary their tutu color', () => {
+    for (const object of THEME_OBJECTS['ballet-stage']) {
+      for (const skill of ['counting', 'comparison', 'addition'] as const) {
+        const e = { ...generateExercise(skill, 2, 'ballet', 1), theme: 'ballet-stage' as const, objectKind: object.id };
+        const { container, unmount } = draw(e);
+        expect(container.querySelectorAll(`[data-object="${object.id}"]`).length).toBeGreaterThan(0);
+        unmount();
+      }
+    }
+    const e = { ...find('counting', (x) => x.params.template === 'counting' && x.params.count >= 6), theme: 'ballet-stage' as const, objectKind: 'dancer' };
+    const { container } = draw(e);
+    const tutus = new Set(
+      Array.from(container.querySelectorAll('[data-object="dancer"]')).map((g) => g.innerHTML),
+    );
+    expect(tutus.size).toBeGreaterThanOrEqual(3);
   });
 });
 

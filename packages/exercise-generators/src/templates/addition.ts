@@ -2,7 +2,7 @@ import { LEFT_AREA, RIGHT_AREA, placeObjects } from '../layout';
 import { maxValue } from '../validate';
 import { howMany, numberOptions, pickTheme, theArticle, type Template } from './common';
 
-export const ADDITION_VERSION = 1;
+export const ADDITION_VERSION = 2;
 
 export const additionTemplate: Template = {
   skill: 'addition',

@@ -6,7 +6,7 @@ export type SessionStatus = 'in_progress' | 'paused' | 'completed';
 
 export type Skill = 'counting' | 'comparison' | 'addition';
 export type ExerciseLevel = 1 | 2;
-export type ThemeId = 'enchanted-forest' | 'floating-islands' | 'magic-sea';
+export type ThemeId = 'enchanted-forest' | 'floating-islands' | 'magic-sea' | 'ballet-stage';
 
 /** Point of a scene in normalized coordinates (0..1 on both axes). */
 export interface ScenePoint {
