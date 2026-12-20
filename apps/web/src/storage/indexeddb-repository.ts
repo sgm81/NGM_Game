@@ -1,10 +1,10 @@
 import type { SessionRepository } from '@nubo/exercise-engine';
 import type { ActivitySession, Attempt, LearnerProgress } from '@nubo/shared-types';
 import type { NuboDatabase } from './db';
-import type { LearnerStore } from './learner-store';
+import type { LearnerStore, SessionHistory } from './learner-store';
 
 /** SessionRepository backed by IndexedDB. */
-export class IndexedDbRepository implements SessionRepository, LearnerStore {
+export class IndexedDbRepository implements SessionRepository, LearnerStore, SessionHistory {
   constructor(private readonly db: NuboDatabase) {}
 
   async saveSession(session: ActivitySession): Promise<void> {
@@ -35,6 +35,10 @@ export class IndexedDbRepository implements SessionRepository, LearnerStore {
       .store.index('by-updated')
       .openCursor(null, 'prev');
     return cursor?.value ?? null;
+  }
+
+  async loadSessions(): Promise<ActivitySession[]> {
+    return this.db.getAll('sessions');
   }
 
   async loadAttempts(learnerId: string): Promise<Attempt[]> {

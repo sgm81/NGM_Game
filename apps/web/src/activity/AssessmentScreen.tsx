@@ -18,6 +18,7 @@ import { loadSoundPreference, saveSoundPreference } from '../audio/sound-prefere
 import { useNarration } from '../audio/useNarration';
 import { strings } from '../strings';
 import { stateName } from './format';
+import { FamilyLink } from '../family/FamilyLink';
 import { Shell } from './Shell';
 import { useActivity, type UseActivityOptions } from './useActivity';
 
@@ -142,6 +143,7 @@ export function AssessmentScreen(props: AssessmentScreenProps) {
             )}
             {soundToggle}
           </div>
+          <FamilyLink />
         </Panel>
       )}
 
@@ -222,6 +224,7 @@ export function AssessmentScreen(props: AssessmentScreenProps) {
             </MagicButton>
             {soundToggle}
           </div>
+          <FamilyLink />
         </Panel>
       )}
 

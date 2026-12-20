@@ -28,6 +28,11 @@ export interface UseActivityOptions {
    * short session with its own storage, closed by the number of exercises, not by the 10 minutes.
    */
   variant?: 'practice' | 'assessment';
+  /**
+   * The family panel covers the screen. Whatever is running is paused, so its active time stops
+   * even if the panel was reached by typing its address.
+   */
+  suspended?: boolean;
 }
 
 /** What the activity machine needs from the variant being run. */
@@ -150,11 +155,16 @@ export function useActivity(options: UseActivityOptions = {}): ActivityView {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [storage, runtime, restored, generation]);
 
+  const ready = snapshot !== null;
+  useEffect(() => {
+    if (options.suspended && ready) actorRef.current?.send({ type: 'PAUSE' });
+  }, [options.suspended, ready]);
+
   const send = useCallback((event: ActivityEvent) => actorRef.current?.send(event), []);
   const startNew = useCallback(() => setGeneration((g) => g + 1), []);
 
   return {
-    ready: snapshot !== null,
+    ready,
     snapshot,
     remainingMs,
     unsaved,
