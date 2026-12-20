@@ -15,6 +15,10 @@ Si tu máquina no permite `corepack enable`, ejecuta cualquiera de los comandos 
 
 Después de cada `git pull`, ejecuta `pnpm install` antes de `pnpm dev`: si han llegado paquetes nuevos del monorepo, la aplicación no arranca sin ellos (si no hay cambios tarda menos de un segundo).
 
+## Versión publicada
+
+Cada vez que la CI pasa en `main`, el flujo `Deploy` publica la app en **https://sgm81.github.io/NGM_Game/** (GitHub Pages, HTTPS). Solo se publica la app compilada: los datos del niño se quedan en el dispositivo. Para instalarla en la tablet, abre esa dirección en Safari (iPad) o Chrome (Android), usa «Añadir a pantalla de inicio» y ábrela una vez con conexión; después funciona sin internet. Una versión nueva se aplica al cerrar y volver a abrir la app.
+
 ## Comandos habituales
 
 | Comando | Qué hace |
