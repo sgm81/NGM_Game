@@ -6,6 +6,7 @@ import type { ActivitySession, Attempt } from '@nubo/shared-types';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it } from 'vitest';
 import { Entry, chooseEntry } from './Entry';
+import { answerOnScreen } from './activity/test-answer';
 import { InMemoryAssessmentRepository, InMemoryRepository, ResilientRepository } from './storage';
 
 beforeAll(() => {
@@ -135,7 +136,7 @@ describe('choice of entry (RF04)', () => {
       ).currentExercise!;
       const first = screen.getByTestId('prompt').getAttribute('data-exercise-id');
       expect(first).toBe(exercise.id);
-      fireEvent.click(screen.getByTestId(`option-${exercise.solutionOptionId}`));
+      answerOnScreen(exercise, exercise.solutionOptionId);
       await screen.findByTestId('feedback');
       if (i < 8) await waitFor(() => expect(screen.getByTestId('prompt').getAttribute('data-exercise-id')).not.toBe(first));
     }

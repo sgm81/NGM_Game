@@ -41,7 +41,7 @@ Ninguna.
 ## Impact
 
 - `packages/shared-types`: `Exercise.answerMode`, `ActivitySession.selection`.
-- `packages/exercise-engine`: eventos `SELECT`, `CLEAR_SELECTION`, `CONFIRM` (`SUBMIT` queda como atajo de elegir y confirmar); `keypad.ts` con la lógica pura.
+- `packages/exercise-engine`: eventos `SELECT`, `CLEAR_SELECTION`, `TYPE_DIGIT`, `DELETE_DIGIT`, `CONFIRM` (`SUBMIT` queda como atajo de elegir y confirmar); `keypad.ts` con la lógica pura.
 - `packages/exercise-generators`: `answerMode` y versiones 3.
 - `packages/exercise-renderers`: selección, `NumberKeypad` y escena sin opciones en modo teclado.
 - `packages/audio-engine`: números hasta 99 y «Toca ¡Listo!» en el catálogo; `narrator.selected`.

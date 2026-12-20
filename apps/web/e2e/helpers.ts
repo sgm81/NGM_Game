@@ -8,6 +8,7 @@ export interface StoredAttempt {
   id: string;
   sessionId: string;
   exerciseId: string;
+  answerOptionId: string;
   result: 'correct' | 'incorrect';
   activeMsAtSubmit: number;
 }
@@ -136,39 +137,15 @@ export async function startActivity(page: Page) {
   await expect(page.getByTestId('prompt')).toBeVisible();
 }
 
-/**
- * Id of the correct option of the exercise on screen, read from the saved session
- * (`currentExercise.solutionOptionId`). The only place that knows the stored format.
- */
-export async function solutionOptionId(page: Page): Promise<string> {
+/** The exercise on screen, read from whichever saved session holds it (the only place that knows the stored format). */
+export async function shownExerciseFull(page: Page): Promise<Exercise> {
   const shown = await page.getByTestId('prompt').getAttribute('data-exercise-id');
-  let found = '';
+  let found: Exercise | null = null;
   await expect
     .poll(async () => {
       // Practice or assessment: whichever saved session holds the exercise on screen.
       const store = await readStore(page);
-      const sessions = [...store.sessions, ...store.assessmentSessions] as unknown as Array<{
-        currentExercise: { id: string; solutionOptionId: string } | null;
-      }>;
-      const holder = sessions.find((s) => s.currentExercise?.id === shown);
-      if (!holder?.currentExercise) return null;
-      found = holder.currentExercise.solutionOptionId;
-      return found;
-    })
-    .not.toBeNull();
-  return found;
-}
-
-/** Skill and level of the exercise on screen, read from whichever saved session holds it. */
-export async function shownExercise(page: Page): Promise<{ id: string; skill: Skill; level: number }> {
-  const shown = await page.getByTestId('prompt').getAttribute('data-exercise-id');
-  let found: { id: string; skill: Skill; level: number } | null = null;
-  await expect
-    .poll(async () => {
-      const store = await readStore(page);
-      const sessions = [...store.sessions, ...store.assessmentSessions] as unknown as Array<{
-        currentExercise: { id: string; skill: Skill; level: number } | null;
-      }>;
+      const sessions = [...store.sessions, ...store.assessmentSessions] as unknown as Array<{ currentExercise: Exercise | null }>;
       found = sessions.find((x) => x.currentExercise?.id === shown)?.currentExercise ?? null;
       return found !== null;
     })
@@ -176,20 +153,56 @@ export async function shownExercise(page: Page): Promise<{ id: string; skill: Sk
   return found!;
 }
 
-/** Taps the correct option for the exercise on screen. */
-export async function answerCorrectly(page: Page) {
-  await page.getByTestId(`option-${await solutionOptionId(page)}`).click();
+/** Id of the correct option of the exercise on screen (`currentExercise.solutionOptionId`). */
+export async function solutionOptionId(page: Page): Promise<string> {
+  return (await shownExerciseFull(page)).solutionOptionId;
+}
+
+/** Skill and level of the exercise on screen, read from whichever saved session holds it. */
+export async function shownExercise(page: Page): Promise<{ id: string; skill: Skill; level: number }> {
+  const e = await shownExerciseFull(page);
+  return { id: e.id, skill: e.skill, level: e.level };
+}
+
+/**
+ * Picks an answer like a child: taps the option, or types the number on the on-screen keypad. It does
+ * NOT send it: `confirmAnswer` presses «¡Listo!». `tap` uses touch events.
+ */
+export async function chooseAnswer(page: Page, answerId: string, tap = false) {
+  const exercise = await shownExerciseFull(page);
+  const press = (testId: string) => (tap ? page.getByTestId(testId).tap() : page.getByTestId(testId).click());
+  if (exercise.answerMode === 'keypad') {
+    for (const digit of answerId.slice(1)) await press(`key-${digit}`);
+  } else {
+    await press(`option-${answerId}`);
+  }
+}
+
+export const confirmAnswer = (page: Page, tap = false) =>
+  tap ? page.getByTestId('confirm').tap() : page.getByTestId('confirm').click();
+
+/** An answer id that is NOT the solution of the exercise on screen. */
+export async function wrongAnswerId(page: Page): Promise<string> {
+  const e = await shownExerciseFull(page);
+  if (e.answerMode === 'keypad') {
+    const n = Number(e.solutionOptionId.slice(1));
+    return `n${n === 1 ? 2 : 1}`;
+  }
+  return e.options.find((o) => o.id !== e.solutionOptionId)!.id;
+}
+
+/** Chooses the correct answer for the exercise on screen and sends it with «¡Listo!». */
+export async function answerCorrectly(page: Page, tap = false) {
+  await chooseAnswer(page, await solutionOptionId(page), tap);
+  await confirmAnswer(page, tap);
 }
 
 export const state = (page: Page) => page.getByTestId('screen');
 
-/** Taps an option that is not the correct one. */
-export async function answerWrongly(page: Page) {
-  const solution = await solutionOptionId(page);
-  const wrong = (await page.locator('[data-testid^="option-"]').evaluateAll((els) =>
-    els.map((el) => el.getAttribute('data-testid')!),
-  )).find((id) => id !== `option-${solution}`)!;
-  await page.getByTestId(wrong).click();
+/** Chooses a wrong answer and sends it. */
+export async function answerWrongly(page: Page, tap = false) {
+  await chooseAnswer(page, await wrongAnswerId(page), tap);
+  await confirmAnswer(page, tap);
 }
 
 export const TABLET = { width: 820, height: 1180 };

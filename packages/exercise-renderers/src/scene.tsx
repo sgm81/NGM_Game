@@ -1,5 +1,6 @@
 import type { Exercise, ScenePoint } from '@nubo/shared-types';
 import { OptionCard, Sparkles, type OptionCardState } from '@nubo/ui';
+import { NumberKeypad, type KeypadKey, type KeypadLabels } from './NumberKeypad';
 import { ObjectArt } from './assets/ObjectArt';
 import { SCENE_H, SCENE_W, ThemeBackdrop } from './assets/ThemeArt';
 
@@ -20,7 +21,18 @@ export interface SceneProps {
   exercise: Exercise;
   disabled: boolean;
   optionView: (optionId: string) => OptionView;
-  onSubmit: (optionId: string) => void;
+  /** The child picked an option (nothing is sent until they confirm). */
+  onSelect: (optionId: string) => void;
+  /** Text typed so far on the keypad, for exercises answered with it. */
+  typed?: string;
+  /** A key of the on-screen keypad. */
+  onKey?: (key: KeypadKey) => void;
+  labels: SceneLabels;
+}
+
+export interface SceneLabels {
+  selected: string;
+  keypad: KeypadLabels;
 }
 
 /** The objects of one group, each marked with `data-object` for tests. */
@@ -86,8 +98,11 @@ export function SceneSvg({
   );
 }
 
-/** Four digits to tap, as large cards. */
-export function NumberOptions({ exercise, disabled, optionView, onSubmit }: SceneProps) {
+/** Four digits to tap, as large cards; or the keypad when the exercise is typed. */
+export function NumberOptions({ exercise, disabled, optionView, onSelect, typed, onKey, labels }: SceneProps) {
+  if (exercise.answerMode === 'keypad') {
+    return <NumberKeypad value={typed ?? ''} disabled={disabled} labels={labels.keypad} onKey={onKey ?? (() => {})} />;
+  }
   return (
     <ul className="nubo-options" data-testid="options">
       {exercise.options.map((option) => {
@@ -99,8 +114,9 @@ export function NumberOptions({ exercise, disabled, optionView, onSubmit }: Scen
               data-testid={`option-${option.id}`}
               state={view.state}
               statusLabel={view.statusLabel}
+              selectedLabel={labels.selected}
               disabled={disabled}
-              onClick={() => onSubmit(option.id)}
+              onClick={() => onSelect(option.id)}
             >
               {option.label}
             </OptionCard>

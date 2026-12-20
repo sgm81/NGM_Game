@@ -1,8 +1,8 @@
 import { LEFT_AREA, RIGHT_AREA, placeObjects } from '../layout';
 import { maxValue } from '../validate';
-import { howMany, numberOptions, pickTheme, theArticle, type Template } from './common';
+import { howMany, numberOptions, pickAnswerMode, pickTheme, theArticle, type Template } from './common';
 
-export const ADDITION_VERSION = 2;
+export const ADDITION_VERSION = 3;
 
 export const additionTemplate: Template = {
   skill: 'addition',
@@ -16,6 +16,8 @@ export const additionTemplate: Template = {
     const aObjects = placeObjects(rng, a, LEFT_AREA);
     const bObjects = placeObjects(rng, b, RIGHT_AREA);
     if (!aObjects || !bObjects) return null;
+    const options = numberOptions(rng, total, max);
+    const answerMode = pickAnswerMode(rng, level);
     return {
       id,
       template: 'addition',
@@ -28,7 +30,8 @@ export const additionTemplate: Template = {
       objectKind: object.id,
       params: { template: 'addition', a, b, aObjects, bObjects },
       exposure: { mode: 'visible' },
-      options: numberOptions(rng, total, max),
+      answerMode,
+      options,
       solutionOptionId: `n${total}`,
     };
   },

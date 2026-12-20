@@ -31,6 +31,34 @@ export function useNarration(
     narrator.setEnabled(enabled);
   }, [narrator, enabled]);
 
+  // What the child chooses is read aloud as they choose it. A selection that was already there
+  // (a reload, a resume) is adopted silently.
+  const choice = useRef<{ exerciseId: string | null; selection: string | null; hinted: string | null }>({
+    exerciseId: null,
+    selection: null,
+    hinted: null,
+  });
+  useEffect(() => {
+    if (!snapshot) return;
+    const exercise = snapshot.context.currentExercise;
+    const selection = snapshot.context.selection;
+    const seen = choice.current;
+    if (kindOf(snapshot) !== 'presenting' || !exercise) {
+      choice.current = { ...seen, exerciseId: null, selection: null };
+      return;
+    }
+    if (seen.exerciseId !== exercise.id) {
+      choice.current = { exerciseId: exercise.id, selection, hinted: selection ? exercise.id : seen.hinted };
+      return;
+    }
+    if (selection === seen.selection) return;
+    choice.current = { ...seen, selection };
+    if (!selection) return;
+    const first = seen.hinted !== exercise.id;
+    if (first) choice.current.hinted = exercise.id;
+    narrator.selected(selection, first);
+  }, [snapshot, narrator]);
+
   useEffect(() => {
     if (!snapshot) return;
     const kind = kindOf(snapshot);

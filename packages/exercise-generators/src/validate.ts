@@ -25,6 +25,14 @@ export function validateExercise(exercise: Exercise): string[] {
   const max = maxValue(exercise.level);
   const p = exercise.params;
 
+  // Answer mode: the keypad only exists for counting and addition at level 2.
+  if (exercise.answerMode === 'keypad') {
+    if (p.template === 'comparison' || exercise.level !== 2) errors.push('keypad answer not allowed here');
+    else if (expectedAnswerId(exercise).length - 1 > 2) errors.push('solution does not fit the keypad');
+  } else if (exercise.answerMode !== 'options') {
+    errors.push('missing answer mode');
+  }
+
   // Options: distinct, in range, a single correct one.
   const ids = exercise.options.map((o) => o.id);
   if (new Set(ids).size !== ids.length) errors.push('options are not distinct');

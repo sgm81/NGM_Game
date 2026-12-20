@@ -109,11 +109,15 @@ Cada ejercicio sale de `createGeneratedExerciseSource()` (`packages/exercise-gen
 
 | Plantilla | Nivel 1 | Nivel 2 | Cómo responde el niño |
 |---|---|---|---|
-| Contar | 1–5 objetos | 1–10 objetos | Toca la cifra (4 opciones) |
-| Comparar | 1–5, diferencia de al menos 2 | 1–10, diferencia de al menos 1 | Toca el grupo con más objetos |
-| Sumar | dos grupos, total hasta 5 | dos grupos, total hasta 10 | Toca la cifra del total (4 opciones) |
+| Contar | 1–5 objetos | 1–10 objetos | Elige la cifra (4 opciones); en el nivel 2, a veces la escribe con el teclado en pantalla |
+| Comparar | 1–5, diferencia de al menos 2 | 1–10, diferencia de al menos 1 | Elige el grupo con más objetos |
+| Sumar | dos grupos, total hasta 5 | dos grupos, total hasta 10 | Elige la cifra del total (4 opciones); en el nivel 2, a veces la escribe |
 
-Los temas son «bosque encantado», «islas flotantes», «mar mágico» y «teatro de las estrellas» (un escenario de ballet con bailarinas, zapatillas de ballet y tutús), cada uno con tres objetos propios (ver `packages/exercise-generators/src/themes.ts` y `packages/exercise-renderers/src/assets/`). El tema se elige con la semilla y no cambia la parte matemática.
+**Elegir y confirmar (RF20).** Tocar una opción solo la **elige** (borde grueso, estrella y la palabra «Elegida» para lectores de pantalla, no solo color); se puede cambiar tantas veces como se quiera y no se registra nada hasta pulsar «¡Listo!», que está deshabilitado mientras no hay nada elegido. Una doble pulsación registra un único intento. La máquina de actividad tiene los eventos `SELECT`, `CLEAR_SELECTION`, `TYPE_DIGIT`, `DELETE_DIGIT` y `CONFIRM` (`SUBMIT` queda como atajo de elegir y confirmar para pruebas y simuladores). La selección forma parte de la sesión guardada (`selection`): tras una recarga o una pausa se recupera la elección o el número escrito, y nunca se crea un intento por ello.
+
+**Teclado numérico en pantalla (RF07).** Los ejercicios de contar y sumar de nivel 2 alternan, según la semilla, entre opciones y teclado (`answerMode` del ejercicio; sin el campo se trata como `options`). El teclado (`NumberKeypad`) tiene un visor grande, las cifras 0–9 y «Borrar», con un máximo de 2 cifras, y todo se contesta tocando, sin teclado físico. La lógica pura (`pressDigit`, `deleteDigit`, …) está en `packages/exercise-engine/src/keypad.ts`. Al elegir algo se oye el número («siete. Toca ¡Listo!» la primera vez en cada ejercicio).
+
+Los temas son «bosque encantado", «islas flotantes», «mar mágico» y «teatro de las estrellas» (un escenario de ballet con bailarinas, zapatillas de ballet y tutús), cada uno con tres objetos propios (ver `packages/exercise-generators/src/themes.ts` y `packages/exercise-renderers/src/assets/`). El tema se elige con la semilla y no cambia la parte matemática.
 
 **Cómo añadir una plantilla nueva.**
 1. En `packages/shared-types`, añade la habilidad a `Skill` y su variante a `ExerciseParams`.

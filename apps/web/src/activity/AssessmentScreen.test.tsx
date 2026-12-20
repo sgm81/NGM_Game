@@ -4,6 +4,7 @@ import { UiProvider } from '@nubo/ui';
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest';
 import { InMemoryAssessmentRepository, InMemoryRepository, ResilientRepository } from '../storage';
+import { answerOnScreen } from './test-answer';
 import { strings } from '../strings';
 import { AssessmentScreen } from './AssessmentScreen';
 
@@ -65,7 +66,7 @@ async function answer(assessment: InMemoryAssessmentRepository, right: boolean) 
   });
   const exercise = session.currentExercise!;
   const option = exercise.options.find((o) => (o.id === exercise.solutionOptionId) === right)!;
-  fireEvent.click(screen.getByTestId(`option-${option.id}`));
+  answerOnScreen(exercise, option.id);
   await screen.findByTestId('feedback');
 }
 

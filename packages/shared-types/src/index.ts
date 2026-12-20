@@ -40,6 +40,9 @@ export interface ExerciseOption {
   kind: 'number' | 'group';
 }
 
+/** How the child answers: tapping one of the options, or typing the number on an on-screen keypad. */
+export type AnswerMode = 'options' | 'keypad';
+
 /** How the stimulus was shown (RF21). Always visible in this version. */
 export interface ExerciseExposure {
   mode: 'visible';
@@ -63,7 +66,9 @@ export interface Exercise {
   objectKind: string;
   params: ExerciseParams;
   exposure: ExerciseExposure;
-  /** Options in the order they are displayed. */
+  /** How it is answered. Missing in exercises saved before the keypad existed: treated as `options`. */
+  answerMode?: AnswerMode;
+  /** Options in the order they are displayed. With `keypad` they are kept (solution, voice) but not drawn. */
   options: ExerciseOption[];
   /** Id of the single correct option, computed before the exercise is shown. */
   solutionOptionId: string;
@@ -116,6 +121,8 @@ export interface ActivitySession {
    * reload it is recorded again; recording is idempotent by id.
    */
   pendingAttempt: Attempt | null;
+  /** Option id (or `n<number>` typed on the keypad) chosen and not yet confirmed. Missing means none. */
+  selection?: string | null;
   /** Exercises left unanswered when the activity closed (not evaluated). */
   unansweredExerciseIds: string[];
   startedAt: string;

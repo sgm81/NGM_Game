@@ -4,6 +4,7 @@ import {
   SECOND,
   TABLET,
   answerCorrectly,
+  chooseAnswer,
   answerWrongly,
   installFakeVoice,
   installPausedClockFresh,
@@ -187,7 +188,8 @@ test.describe('initial assessment (RF04)', () => {
         return sessions[0]!.currentExercise!.solutionOptionId;
       },
     );
-    await page.getByTestId(`option-${solution}`).dblclick();
+    await chooseAnswer(page, solution);
+    await page.getByTestId('confirm').dblclick();
     await expect(page.getByTestId('feedback')).toBeVisible();
     await expect.poll(async () => (await readStore(page)).assessmentAttempts.length).toBe(1);
     await page.clock.runFor(SECOND);

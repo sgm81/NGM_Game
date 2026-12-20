@@ -26,6 +26,13 @@ export const strings = {
   listenAgain: 'Escuchar otra vez',
   soundOn: 'Sonido: sí',
   soundOff: 'Sonido: no',
+  /** Answering: choose, then confirm (RF20), and the on-screen keypad (RF07). */
+  confirm: '¡Listo!',
+  optionSelected: 'Elegida',
+  keypadDisplay: 'Número escrito',
+  keypadEmpty: 'ninguno',
+  keypadDelete: 'Borrar',
+  keypadDigit: (digit: number) => `Número ${digit}`,
   optionCorrect: 'Respuesta correcta',
   optionSolution: 'Esta era la respuesta',
   optionWrong: 'Lo intentamos otra vez',

@@ -15,7 +15,7 @@ Con el sonido activado y una voz en castellano disponible, al elegir una opción
 #### Scenario: Escribir un número
 - **GIVEN** un ejercicio con teclado
 - **WHEN** el niño toca 1 y luego 2
-- **THEN** se oye «uno» y después «doce»
+- **THEN** se oye «uno. Toca ¡Listo!» y después «doce»
 
 #### Scenario: Sin sonido
 - **GIVEN** el sonido desactivado

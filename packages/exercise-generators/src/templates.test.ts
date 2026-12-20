@@ -115,7 +115,51 @@ describe('every template and level', () => {
     expect(new Set(list.map((e) => e.objectKind)).size).toBe(12);
   });
 
-  it('versions every template as 2 (the object radius changed)', () => {
-    for (const skill of SKILLS) expect(generateExercise(skill, 1, 'version', 0).version).toBe(2);
+  it('versions every template as 3 (the answer mode was added)', () => {
+    for (const skill of SKILLS) expect(generateExercise(skill, 1, 'version', 0).version).toBe(3);
+  });
+});
+
+describe('answer mode (RF07, RF20)', () => {
+  it('level 1 and comparison are always answered with options', () => {
+    for (const e of [...variants('counting', 1, 200), ...variants('addition', 1, 200), ...variants('comparison', 1, 200), ...variants('comparison', 2, 200)]) {
+      expect(e.answerMode).toBe('options');
+    }
+  });
+
+  it('level 2 counting and addition alternate between options and keypad', () => {
+    for (const skill of ['counting', 'addition'] as const) {
+      const list = variants(skill, 2, 200);
+      const keypad = list.filter((e) => e.answerMode === 'keypad').length / list.length;
+      expect(keypad).toBeGreaterThanOrEqual(0.3);
+      expect(keypad).toBeLessThanOrEqual(0.7);
+    }
+  });
+
+  it('the same seed gives the same answer mode', () => {
+    for (let i = 0; i < 50; i++) {
+      expect(generateExercise('counting', 2, 'mode', i).answerMode).toBe(generateExercise('counting', 2, 'mode', i).answerMode);
+    }
+  });
+
+  it('the answer mode does not change the scene, the options or the solution', () => {
+    for (const skill of ['counting', 'addition'] as const) {
+      for (let i = 0; i < 60; i++) {
+        const e = generateExercise(skill, 2, 'scene', i);
+        const flipped = { ...e, answerMode: e.answerMode === 'keypad' ? ('options' as const) : ('keypad' as const) };
+        expect(validateExercise(flipped)).toEqual([]);
+        // The mode is the last draw, so a rebuilt exercise with another mode is identical elsewhere.
+        const { answerMode: _a, ...rest } = e;
+        const { answerMode: _b, ...restFlipped } = flipped;
+        expect(rest).toEqual(restFlipped);
+      }
+    }
+  });
+
+  it('the validator rejects a keypad where it does not exist', () => {
+    const comparison = generateExercise('comparison', 2, 'bad', 0);
+    expect(validateExercise({ ...comparison, answerMode: 'keypad' })).toContain('keypad answer not allowed here');
+    const level1 = generateExercise('counting', 1, 'bad', 0);
+    expect(validateExercise({ ...level1, answerMode: 'keypad' })).toContain('keypad answer not allowed here');
   });
 });

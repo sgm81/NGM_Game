@@ -2,7 +2,7 @@ import { COMPARISON_OBJECT_RADIUS, LEFT_AREA, RIGHT_AREA, placeObjects } from '.
 import { maxValue } from '../validate';
 import { pickTheme, type Template } from './common';
 
-export const COMPARISON_VERSION = 2;
+export const COMPARISON_VERSION = 3;
 
 export const comparisonTemplate: Template = {
   skill: 'comparison',
@@ -32,6 +32,7 @@ export const comparisonTemplate: Template = {
       objectKind: object.id,
       params: { template: 'comparison', left, right, leftObjects, rightObjects, ask: 'more' },
       exposure: { mode: 'visible' },
+      answerMode: 'options',
       options: [
         { id: 'left', label: 'Izquierda', kind: 'group' },
         { id: 'right', label: 'Derecha', kind: 'group' },

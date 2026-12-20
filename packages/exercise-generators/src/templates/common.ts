@@ -1,4 +1,4 @@
-import type { Exercise, ExerciseLevel, ExerciseOption, Skill, ThemeId } from '@nubo/shared-types';
+import type { AnswerMode, Exercise, ExerciseLevel, ExerciseOption, Skill, ThemeId } from '@nubo/shared-types';
 import type { Rng } from '../prng';
 import { THEME_IDS, THEME_OBJECTS, type ObjectKindInfo } from '../themes';
 
@@ -43,3 +43,11 @@ export function numberOptions(rng: Rng, solution: number, max: number): Exercise
 /** Plural noun with the right interrogative/article for the object's gender. */
 export const howMany = (o: ObjectKindInfo): string => (o.gender === 'f' ? 'Cuántas' : 'Cuántos');
 export const theArticle = (o: ObjectKindInfo): string => (o.gender === 'f' ? 'las' : 'los');
+
+/**
+ * Level 2 alternates between tapping options and typing on the keypad. It is the LAST draw of a
+ * template, so the scene, the options and the solution of a seed do not depend on it.
+ */
+export function pickAnswerMode(rng: Rng, level: ExerciseLevel): AnswerMode {
+  return level === 2 && rng.next() < 0.5 ? 'keypad' : 'options';
+}

@@ -1,8 +1,8 @@
 import { FULL_AREA, placeObjects } from '../layout';
 import { maxValue } from '../validate';
-import { howMany, numberOptions, pickTheme, type Template } from './common';
+import { howMany, numberOptions, pickAnswerMode, pickTheme, type Template } from './common';
 
-export const COUNTING_VERSION = 2;
+export const COUNTING_VERSION = 3;
 
 export const countingTemplate: Template = {
   skill: 'counting',
@@ -13,6 +13,8 @@ export const countingTemplate: Template = {
     const count = rng.int(1, max);
     const objects = placeObjects(rng, count, FULL_AREA);
     if (!objects) return null;
+    const options = numberOptions(rng, count, max);
+    const answerMode = pickAnswerMode(rng, level);
     return {
       id,
       template: 'counting',
@@ -25,7 +27,8 @@ export const countingTemplate: Template = {
       objectKind: object.id,
       params: { template: 'counting', count, objects },
       exposure: { mode: 'visible' },
-      options: numberOptions(rng, count, max),
+      answerMode,
+      options,
       solutionOptionId: `n${count}`,
     };
   },
