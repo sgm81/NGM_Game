@@ -21,6 +21,8 @@ export interface GeneratedSourceOptions {
   selectObjective?: (turnSkill: Skill) => { skill: Skill; level: ExerciseLevel };
   /** Combination keys of the latest exercises of the session. Replaces the stateless regeneration (D5). */
   recentComboKeys?: (sessionId: string) => readonly string[];
+  /** Practice: lets some exercises show their stimulus only briefly (RF21). Off for the initial assessment. */
+  brief?: boolean;
 }
 
 /**
@@ -59,6 +61,7 @@ export function createGeneratedExerciseSource(
       const skill = SKILL_ROTATION[i % SKILL_ROTATION.length]!;
       list.push(
         generateExercise(skill, startLevel[skill], sessionId, i, {
+          brief: options.brief,
           reject: (candidate) => recent.has(combinationKey(candidate)),
         }),
       );
@@ -75,6 +78,7 @@ export function createGeneratedExerciseSource(
     };
     const recent = new Set((options.recentComboKeys?.(sessionId) ?? []).slice(-NON_REPETITION_WINDOW));
     return generateExercise(chosen.skill, chosen.level, sessionId, index, {
+      brief: options.brief,
       reject: (candidate) => recent.has(combinationKey(candidate)),
     });
   }

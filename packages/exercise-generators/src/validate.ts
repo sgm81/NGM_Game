@@ -33,6 +33,17 @@ export function validateExercise(exercise: Exercise): string[] {
     errors.push('missing answer mode');
   }
 
+  // Exposure: only counting up to 5 objects can be brief; its length is bounded.
+  const exposure = exercise.exposure;
+  if (exposure.mode === 'visible') {
+    if (exposure.durationMs !== undefined) errors.push('a visible stimulus has no duration');
+  } else {
+    if (exposure.durationMs === undefined || exposure.durationMs < 1000 || exposure.durationMs > 10_000) {
+      errors.push('exposure duration out of range 1000..10000');
+    }
+    if (p.template !== 'counting' || p.count > 5) errors.push('brief exposure only for counting up to 5');
+  }
+
   // Options: distinct, in range, a single correct one.
   const ids = exercise.options.map((o) => o.id);
   if (new Set(ids).size !== ids.length) errors.push('options are not distinct');

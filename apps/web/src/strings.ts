@@ -29,6 +29,9 @@ export const strings = {
   /** Answering: choose, then confirm (RF20), and the on-screen keypad (RF07). */
   confirm: '¡Listo!',
   optionSelected: 'Elegida',
+  /** A stimulus shown only briefly (RF21): the veil, and the button that shows it again as help (RF22). */
+  stimulusCovered: 'Los objetos están tapados',
+  replay: 'Volver a ver',
   keypadDisplay: 'Número escrito',
   keypadEmpty: 'ninguno',
   keypadDelete: 'Borrar',

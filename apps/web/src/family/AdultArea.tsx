@@ -7,6 +7,7 @@ import { StarsView } from './StarsView';
 import { loadPanelData, type PanelData } from './panel-data';
 import { ProgressView } from './ProgressView';
 import { progressView } from './progress-view';
+import { supportReport } from './support-report';
 import { familyHref, leaveFamily, type Section } from './route';
 import { family } from './strings';
 import { starsPanel } from '../wardrobe/strings';
@@ -88,7 +89,7 @@ function Unlocked({ storage, section, now }: { storage: StorageHandle; section: 
         ) : section === 'progreso' ? (
           <>
             <h2 className="m-0 text-prompt font-semibold">{family.progress}</h2>
-            <ProgressView view={progressView(data.state)} hasPractice={data.attempts.length > 0} />
+            <ProgressView view={progressView(data.state)} hasPractice={data.attempts.length > 0} support={supportReport(data.attempts)} />
           </>
         ) : section === 'calendario' ? (
           <>

@@ -90,6 +90,18 @@ describe('adaptive runtime (D6)', () => {
   });
 });
 
+describe('Práctica con «mira y cuenta» (RF21)', () => {
+  it('Contar de nivel 2 ofrece ejercicios breves en la práctica', async () => {
+    const store = new InMemoryRepository();
+    const attempts = Array.from({ length: 5 }, (_, i) => attempt('counting', 1, true, i + 1));
+    const runtime = createAdaptiveRuntime(store, { attempts, state: deriveState(attempts) });
+    const seen = [];
+    for (let i = 0; i < 90; i += 3) seen.push(await runtime.exerciseSource.next({ sessionId: 'brief', index: i }));
+    expect(seen.every((e) => e.level === 2 && e.skill === 'counting')).toBe(true);
+    expect(seen.some((e) => e.exposure.mode === 'brief')).toBe(true);
+  });
+});
+
 describe('Cambio de versión de la regla (D7)', () => {
   it('recalculates and stores progress saved with another rule version', async () => {
     const store = new InMemoryRepository();

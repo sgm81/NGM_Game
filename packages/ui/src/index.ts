@@ -14,6 +14,6 @@ export { SkyBackground } from './components/SkyBackground';
 export { StarPath, type StarPathProps } from './components/StarPath';
 export { Sparkles, SPARKLE_COUNT, SPARKLES_TOTAL_MS } from './components/Sparkles';
 export { UiProvider } from './components/UiProvider';
-export { CheckIcon, CloudQuestionIcon, SpeakerIcon, StarShape } from './assets/icons';
+export { CheckIcon, CloudQuestionIcon, EyeIcon, SpeakerIcon, StarShape } from './assets/icons';
 export { ArtDetail, ArtLine, ArtPart, Glint, OUTLINE, circlePath, ellipsePath, type ArtPartProps } from './assets/art';
 export { ItemArt, OutfitProvider, OUTFIT_ART_IDS, useOutfit, type Outfit } from './assets/outfit';

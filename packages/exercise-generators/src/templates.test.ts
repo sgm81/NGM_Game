@@ -115,8 +115,10 @@ describe('every template and level', () => {
     expect(new Set(list.map((e) => e.objectKind)).size).toBe(12);
   });
 
-  it('versions every template as 3 (the answer mode was added)', () => {
-    for (const skill of SKILLS) expect(generateExercise(skill, 1, 'version', 0).version).toBe(3);
+  it('versions counting as 4 (brief exposure) and the other templates as 3', () => {
+    for (const skill of SKILLS) {
+      expect(generateExercise(skill, 1, 'version', 0).version).toBe(skill === 'counting' ? 4 : 3);
+    }
   });
 });
 

@@ -94,6 +94,8 @@ export function createAdaptiveRuntime(
   };
 
   const exerciseSource = createGeneratedExerciseSource({
+    // Practice may ask for memory (brief exposure, RF21); the initial assessment never does.
+    brief: true,
     selectObjective: (turn: Skill) => parseObjective(nextObjective(state, turn)),
     recentComboKeys: (sessionId) =>
       attempts

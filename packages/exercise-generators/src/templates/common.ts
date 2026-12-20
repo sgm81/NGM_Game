@@ -6,6 +6,8 @@ export interface TemplateInput {
   id: string;
   seed: number;
   level: ExerciseLevel;
+  /** Practice only: lets a template draw a brief-exposure variant (RF21). The initial assessment never does. */
+  brief?: boolean;
 }
 
 /** A template builds one variant from a seed. It returns null when its layout fails. */
@@ -43,6 +45,11 @@ export function numberOptions(rng: Rng, solution: number, max: number): Exercise
 /** Plural noun with the right interrogative/article for the object's gender. */
 export const howMany = (o: ObjectKindInfo): string => (o.gender === 'f' ? 'Cuántas' : 'Cuántos');
 export const theArticle = (o: ObjectKindInfo): string => (o.gender === 'f' ? 'las' : 'los');
+
+/** Share of the eligible exercises that are «mira y cuenta». PENDING PEDAGOGICAL REVIEW, like the exposure time. */
+export const BRIEF_SHARE = 0.4;
+/** Most objects of a brief exposure: small quantities that a 5-year-old can take in at a glance (subitizing). */
+export const BRIEF_MAX_COUNT = 5;
 
 /**
  * Level 2 alternates between tapping options and typing on the keypad. It is the LAST draw of a

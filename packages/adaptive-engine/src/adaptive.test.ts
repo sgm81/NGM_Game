@@ -69,6 +69,22 @@ describe('windows of five', () => {
     expect(s.decisions[0]!.correct).toBe(4);
   });
 
+  it('a correct answer after «volver a ver» (help, RF22) does not add to the round of five', () => {
+    const helped = makeAttempts('counting', 2, window5(5)).map((a, i) =>
+      i === 0
+        ? {
+            ...a,
+            firstTryUnaided: false,
+            exposure: { mode: 'brief' as const, plannedMs: 4000, shownMs: 8000, shown: ['objects' as const], hidden: [], replays: 1, visualSupport: true },
+          }
+        : a,
+    );
+    const s = apply(helped);
+    expect(s.objectives['counting-2'].answered).toBe(5);
+    expect(s.decisions[0]!.correct).toBe(4);
+    expect(s.objectives['counting-2'].correctFirstTry).toBe(4);
+  });
+
   it('attempts of other levels go to their own window', () => {
     const s = apply([
       ...makeAttempts('counting', 1, [true, true]),

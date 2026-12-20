@@ -11,6 +11,7 @@ const idle: SceneProps['optionView'] = () => ({ state: 'idle' });
 
 const labels: SceneProps['labels'] = {
   selected: 'Elegida',
+  covered: 'Los objetos están tapados',
   keypad: { display: 'Número escrito', empty: 'ninguno', delete: 'Borrar', digit: (n) => `Número ${n}` },
 };
 
@@ -249,5 +250,40 @@ describe('the same exercise draws the same scene', () => {
     const html = a.container.innerHTML;
     a.unmount();
     expect(draw(e).container.innerHTML).toBe(html);
+  });
+});
+
+describe('estímulo tapado (RF21)', () => {
+  const brief = (): Exercise => {
+    for (let i = 0; i < 500; i++) {
+      const e = generateExercise('counting', 2, 'cover', i, { brief: true });
+      if (e.exposure.mode === 'brief') return e;
+    }
+    throw new Error('no brief exercise');
+  };
+
+  it('visible dibuja los N objetos y no avisa de nada', () => {
+    const e = brief();
+    const { container } = draw(e);
+    if (e.params.template !== 'counting') throw new Error();
+    expect(container.querySelectorAll('[data-object]')).toHaveLength(e.params.count);
+    expect(screen.queryByTestId('stimulus-covered')).toBeNull();
+    expect(screen.getByTestId('exercise-scene').getAttribute('data-stimulus')).toBe('shown');
+  });
+
+  it('tapado no dibuja objetos, dibuja la nube y lo dice con texto', () => {
+    const { container } = draw(brief(), () => {}, { stimulusVisible: false });
+    expect(container.querySelectorAll('[data-object]')).toHaveLength(0);
+    expect(container.querySelector('[data-cover="clouds"]')).not.toBeNull();
+    expect(screen.getByTestId('stimulus-covered').textContent).toBe('Los objetos están tapados');
+    expect(screen.getByTestId('exercise-scene').getAttribute('data-stimulus')).toBe('covered');
+  });
+
+  it('tapado deja las opciones disponibles', () => {
+    const e = { ...brief(), answerMode: 'options' as const };
+    const onSelect = vi.fn();
+    draw(e, onSelect, { stimulusVisible: false });
+    fireEvent.click(screen.getByTestId(`option-${e.options[0]!.id}`));
+    expect(onSelect).toHaveBeenCalledWith(e.options[0]!.id);
   });
 });
