@@ -5,6 +5,7 @@ import { ActivityScreen, type ActivityScreenProps } from './activity/ActivityScr
 import { AssessmentScreen } from './activity/AssessmentScreen';
 import { Shell } from './activity/Shell';
 import { useRoute } from './family/route';
+import { DiplomasProvider } from './diplomas/DiplomasProvider';
 import { WardrobeProvider } from './wardrobe/WardrobeProvider';
 import { createStorage, type StorageHandle } from './storage';
 import { strings } from './strings';
@@ -13,6 +14,8 @@ import { strings } from './strings';
 const AdultArea = lazy(() => import('./family/AdultArea'));
 // So is the dressing room (RF15), a screen of the child's reached from the welcome and finish screens.
 const Camerino = lazy(() => import('./wardrobe/Camerino'));
+// And «Mis diplomas» (RF16), the child's gallery, reached from the same two screens.
+const DiplomasGallery = lazy(() => import('./diplomas/DiplomasGallery'));
 
 export type EntryMode = 'assessment' | 'practice';
 
@@ -83,12 +86,13 @@ export function Entry(props: EntryProps) {
   // lost) but cannot be reached while one is open: the layer covers it and it is inert (RF01).
   return (
     <WardrobeProvider storage={state.storage}>
+      <DiplomasProvider storage={state.storage}>
       <div className="contents" inert={covered} aria-hidden={covered || undefined}>
         {screen}
       </div>
       {route.kind === 'family' && (
         <Suspense fallback={null}>
-          <AdultArea storage={state.storage} section={route.section} />
+          <AdultArea storage={state.storage} section={route.section} subject={route.subject} />
         </Suspense>
       )}
       {route.kind === 'wardrobe' && (
@@ -96,6 +100,12 @@ export function Entry(props: EntryProps) {
           <Camerino />
         </Suspense>
       )}
+      {route.kind === 'diplomas' && (
+        <Suspense fallback={null}>
+          <DiplomasGallery />
+        </Suspense>
+      )}
+      </DiplomasProvider>
     </WardrobeProvider>
   );
 }

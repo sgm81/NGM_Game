@@ -129,3 +129,10 @@ describe('«Mira y cuenta» (RF21)', () => {
     expect(phraseText(promptPhrase(male))).toMatch(/^Mira los .+\. ¿Cuántos había\?$/);
   });
 });
+
+describe('diploma phrase (RF16)', () => {
+  it('says the new diploma sentence from catalog segments', async () => {
+    const { diplomaPhrase } = await import('./phrases');
+    expect(diplomaPhrase().map((s) => s.text).join(' ')).toBe('¡Tienes un diploma nuevo!');
+  });
+});

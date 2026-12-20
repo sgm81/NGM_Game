@@ -70,3 +70,8 @@ export function selectedPhrase(selection: string, first: boolean): Phrase | null
   if (number === undefined) return null;
   return [segment(`num-${Number(number)}`, first ? '.' : undefined), ...hint];
 }
+
+/** A diploma was earned at the end of the activity (RF16). */
+export function diplomaPhrase(): Phrase {
+  return [segment('dp-diploma-nuevo')];
+}

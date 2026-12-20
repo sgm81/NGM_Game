@@ -1,8 +1,12 @@
+import { SUBJECTS, type Subject } from '@nubo/milestones-engine';
 import { MagicButton, Notice, Panel } from '@nubo/ui';
 import { useEffect, useState } from 'react';
 import type { StorageHandle } from '../storage';
 import { AdultGate } from './AdultGate';
 import { CalendarView } from './CalendarView';
+import { DiplomasView } from './DiplomasView';
+import { ResourcesView } from './ResourcesView';
+import { diplomasPanel } from '../diplomas/strings';
 import { StarsView } from './StarsView';
 import { loadPanelData, type PanelData } from './panel-data';
 import { ProgressView } from './ProgressView';
@@ -15,6 +19,10 @@ import { starsPanel } from '../wardrobe/strings';
 export interface AdultAreaProps {
   storage: StorageHandle;
   section: Section;
+  /** Subject chosen in the address (diplomas and resources). Defaults to the first. */
+  subject?: string;
+  /** The registry of subjects; tests inject more than one. */
+  subjects?: readonly Subject[];
   now?: () => Date;
   /** Injected in tests to fix the question. */
   random?: () => number;
@@ -24,7 +32,7 @@ export interface AdultAreaProps {
  * The family panel (RF09, RF10). It is a full-screen layer over the child's screen, with the sober adult
  * look. Whether the gate was passed lives only here: leaving the panel or reloading asks again.
  */
-export default function AdultArea({ storage, section, now, random }: AdultAreaProps) {
+export default function AdultArea({ storage, section, subject, subjects = SUBJECTS, now, random }: AdultAreaProps) {
   const [unlocked, setUnlocked] = useState(false);
   return (
     <div className="fixed inset-0 z-50 overflow-auto bg-mist text-ink" data-testid="family-area">
@@ -40,14 +48,15 @@ export default function AdultArea({ storage, section, now, random }: AdultAreaPr
         {!unlocked ? (
           <AdultGate onPassed={() => setUnlocked(true)} onBack={leaveFamily} random={random} />
         ) : (
-          <Unlocked storage={storage} section={section} now={now} />
+          <Unlocked storage={storage} section={section} subject={subject} subjects={subjects} now={now} />
         )}
       </main>
     </div>
   );
 }
 
-function Unlocked({ storage, section, now }: { storage: StorageHandle; section: Section; now?: () => Date }) {
+function Unlocked({ storage, section, subject, subjects, now }: { storage: StorageHandle; section: Section; subject?: string; subjects: readonly Subject[]; now?: () => Date }) {
+  const current = subjects.find((s) => s.id === subject) ?? subjects[0];
   const [data, setData] = useState<PanelData | null>(null);
   const [failed, setFailed] = useState(false);
 
@@ -64,8 +73,8 @@ function Unlocked({ storage, section, now }: { storage: StorageHandle; section: 
 
   return (
     <>
-      <nav aria-label={family.nav} className="flex gap-2">
-        {(['progreso', 'calendario', 'estrellas'] as const).map((s) => (
+      <nav aria-label={family.nav} className="flex flex-wrap gap-2">
+        {(['progreso', 'calendario', 'estrellas', 'diplomas', 'recursos'] as const).map((s) => (
           <a
             key={s}
             href={familyHref(s)}
@@ -76,7 +85,7 @@ function Unlocked({ storage, section, now }: { storage: StorageHandle; section: 
               (section === s ? 'bg-ink text-snow' : 'bg-snow text-ink')
             }
           >
-            {s === 'progreso' ? family.progress : s === 'calendario' ? family.calendar : starsPanel.title}
+            {s === 'progreso' ? family.progress : s === 'calendario' ? family.calendar : s === 'estrellas' ? starsPanel.title : s === 'diplomas' ? diplomasPanel.titleDiplomas : diplomasPanel.titleResources}
           </a>
         ))}
       </nav>
@@ -96,10 +105,22 @@ function Unlocked({ storage, section, now }: { storage: StorageHandle; section: 
             <h2 className="m-0 text-prompt font-semibold">{family.calendar}</h2>
             <CalendarView data={data} now={now} />
           </>
-        ) : (
+        ) : section === 'estrellas' ? (
           <>
             <h2 className="m-0 text-prompt font-semibold">{starsPanel.title}</h2>
             <StarsView data={data} />
+          </>
+        ) : !current ? (
+          <p className="m-0 text-body">{diplomasPanel.noSubjects}</p>
+        ) : section === 'diplomas' ? (
+          <>
+            <h2 className="m-0 text-prompt font-semibold">{diplomasPanel.titleDiplomas}</h2>
+            <DiplomasView data={data} subjects={subjects} subject={current} now={now} />
+          </>
+        ) : (
+          <>
+            <h2 className="m-0 text-prompt font-semibold">{diplomasPanel.titleResources}</h2>
+            <ResourcesView subjects={subjects} subject={current} />
           </>
         )}
       </Panel>

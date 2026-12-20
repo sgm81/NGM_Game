@@ -13,6 +13,8 @@ export interface PanelData {
   attempts: Attempt[];
   /** Costume purchases, the spending side of the stars ledger (RF15). */
   purchases: Purchase[];
+  /** Answers of the completed initial assessment, as the adaptation receives them (diplomas use the same replay). */
+  assessment?: Attempt[];
 }
 
 /**
@@ -25,5 +27,5 @@ export async function loadPanelData(storage: StorageHandle): Promise<PanelData> 
   const history = storage.repository as Partial<SessionHistory>;
   const sessions = history.loadSessions ? await history.loadSessions() : [];
   const purchases = await wardrobeOf(storage).loadPurchases();
-  return { state: deriveState(attempts, { assessment }), sessions, attempts, purchases };
+  return { state: deriveState(attempts, { assessment }), sessions, attempts, purchases, assessment };
 }
