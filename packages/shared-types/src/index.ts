@@ -43,9 +43,52 @@ export interface ExerciseOption {
 /** How the child answers: tapping one of the options, or typing the number on an on-screen keypad. */
 export type AnswerMode = 'options' | 'keypad';
 
-/** How the stimulus was shown (RF21). Always visible in this version. */
+/**
+ * How the stimulus is shown (RF21): `visible` during the whole exercise, `brief` visible for a limited
+ * time and then covered, `hidden` covered until the child asks to see it.
+ */
+export type ExposureMode = 'visible' | 'brief' | 'hidden';
+
+/** A part of the stimulus that can be shown or hidden. Only the objects of a scene exist so far. */
+export type StimulusPart = 'objects';
+
 export interface ExerciseExposure {
-  mode: 'visible';
+  mode: ExposureMode;
+  /** `brief` and `hidden`: how long each showing lasts, in active milliseconds. Absent for `visible`. */
+  durationMs?: number;
+}
+
+/**
+ * Live state of the stimulus of the exercise on screen, saved with the session so a reload resumes the
+ * exposure where it was. All times are ACTIVE time of the activity (they stop with the pause).
+ */
+export interface StimulusState {
+  showing: boolean;
+  /** Active time when the current showing began; null while covered. */
+  sinceMs: number | null;
+  /** Time shown in the showings already closed. */
+  shownMs: number;
+  /** Number of times the stimulus has been shown. */
+  showings: number;
+  /** Times it was shown again after having been shown: help. */
+  replays: number;
+}
+
+/** What an attempt records about the stimulus (RF21). Missing in older attempts: visible, with visual support. */
+export interface AttemptExposure {
+  mode: ExposureMode;
+  /** Planned duration of each showing, or null when visible all the time. */
+  plannedMs: number | null;
+  /** Total time the stimulus was on screen before answering. */
+  shownMs: number;
+  /** Parts shown at some point. */
+  shown: StimulusPart[];
+  /** Parts still covered when the child answered. */
+  hidden: StimulusPart[];
+  /** Times the child asked to see it again (help). */
+  replays: number;
+  /** The stimulus was on screen at the moment of answering. */
+  visualSupport: boolean;
 }
 
 /**
@@ -94,8 +137,10 @@ export interface Attempt {
   comboKey: string;
   answerOptionId: string;
   result: AttemptResult;
-  /** First try and no help. Always true in this version (no aids, no second try). */
+  /** First try and no help: false when the child asked to see the stimulus again. */
   firstTryUnaided: boolean;
+  /** How the stimulus was shown. Missing in attempts saved before RF21: treated as visible. */
+  exposure?: AttemptExposure;
   /** 1-based position of the attempt within the activity. */
   order: number;
   /** Active time elapsed when the child submitted, in milliseconds. */
@@ -123,6 +168,8 @@ export interface ActivitySession {
   pendingAttempt: Attempt | null;
   /** Option id (or `n<number>` typed on the keypad) chosen and not yet confirmed. Missing means none. */
   selection?: string | null;
+  /** State of the stimulus of the exercise on screen. Missing means just shown. */
+  stimulus?: StimulusState | null;
   /** Exercises left unanswered when the activity closed (not evaluated). */
   unansweredExerciseIds: string[];
   startedAt: string;

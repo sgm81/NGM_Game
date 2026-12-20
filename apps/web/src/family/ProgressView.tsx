@@ -1,6 +1,7 @@
 import { cn } from '@nubo/ui';
 import type { Decision, ObjectiveStatus } from '@nubo/shared-types';
 import { STATUS_LABELS, type ProgressView as View } from './progress-view';
+import type { SupportReport } from './support-report';
 import { family } from './strings';
 
 const STATUS_STYLE: Record<ObjectiveStatus, string> = {
@@ -29,6 +30,51 @@ export function StatusBadge({ status }: { status: ObjectiveStatus }) {
 const dateFormat = new Intl.DateTimeFormat('es-ES', { dateStyle: 'medium' });
 const formatDate = (iso: string) => dateFormat.format(new Date(iso));
 
+function SupportTable({ report }: { report: SupportReport }) {
+  const rows = [
+    { key: 'with', label: family.withSupport, row: report.withSupport },
+    { key: 'without', label: family.withoutSupport, row: report.withoutSupport },
+  ] as const;
+  return (
+    <section aria-labelledby="support-title" className="grid gap-2" data-testid="support-report">
+      <h3 id="support-title" className="m-0 text-prompt font-semibold">
+        {family.supportTitle}
+      </h3>
+      <p className="m-0 text-body text-ink-soft">{family.supportIntro}</p>
+      <table className="w-full table-fixed border-collapse text-base">
+        <caption className="sr-only">{family.supportCaption}</caption>
+        <colgroup>
+          <col className="w-[40%]" />
+          <col className="w-[18%]" />
+          <col className="w-[22%]" />
+          <col className="w-[20%]" />
+        </colgroup>
+        <thead>
+          <tr className="border-b-2 border-ink-soft text-left">
+            <th scope="col" className="py-2 pr-3">{family.colGroup}</th>
+            <th scope="col" className="py-2 pr-3">{family.colAnswers}</th>
+            <th scope="col" className="py-2 pr-3">{family.colHits}</th>
+            <th scope="col" className="py-2">{family.colHelps}</th>
+          </tr>
+        </thead>
+        <tbody>
+          {rows.map(({ key, label, row }) => (
+            <tr key={key} data-testid={`support-${key}`} className="border-b border-ink-soft/40 align-top">
+              <th scope="row" className="py-2 pr-3 text-left font-semibold">{label}</th>
+              <td className="py-2 pr-3" data-testid="support-answered">{row.answered}</td>
+              <td className="py-2 pr-3" data-testid="support-hits">{row.hits}</td>
+              <td className="py-2" data-testid="support-helps">{row.helps}</td>
+            </tr>
+          ))}
+        </tbody>
+      </table>
+      {report.withoutSupport.answered === 0 && (
+        <p className="m-0 text-body" data-testid="support-empty">{family.noMemoryYet}</p>
+      )}
+    </section>
+  );
+}
+
 function Placement({ decisions }: { decisions: Decision[] }) {
   return (
     <section aria-labelledby="placement-title" className="grid gap-2" data-testid="placement">
@@ -53,7 +99,7 @@ function Placement({ decisions }: { decisions: Decision[] }) {
   );
 }
 
-export function ProgressView({ view, hasPractice }: { view: View; hasPractice: boolean }) {
+export function ProgressView({ view, hasPractice, support }: { view: View; hasPractice: boolean; support: SupportReport }) {
   return (
     <div className="grid gap-6" data-testid="progress-view">
       <section aria-labelledby="summary-title" className="grid gap-3">
@@ -122,6 +168,7 @@ export function ProgressView({ view, hasPractice }: { view: View; hasPractice: b
         </section>
       ))}
 
+      <SupportTable report={support} />
       <Placement decisions={view.placements} />
       <p className="m-0 text-base text-ink-soft">{family.specialistNote}</p>
     </div>

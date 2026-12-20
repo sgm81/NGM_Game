@@ -7,6 +7,7 @@ import { strings } from '../strings';
 /** Text of the scene that does not come from the exercise: the keypad names and the «elegida» mark. */
 export const sceneLabels: SceneLabels = {
   selected: strings.optionSelected,
+  covered: strings.stimulusCovered,
   keypad: {
     display: strings.keypadDisplay,
     empty: strings.keypadEmpty,

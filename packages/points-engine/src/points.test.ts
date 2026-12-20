@@ -54,6 +54,15 @@ describe('earning', () => {
     expect(ledger.entries.map((e) => e.delta)).toEqual([20, 5]);
   });
 
+  it('«Volver a ver» es ayuda (RF22): da la estrella de responder, no la de a la primera y sin ayuda', () => {
+    // One correct answer with help (aided) and one correct without: 1 + 2 stars, not completed.
+    const attempts = answers('s1', ['aided', 'hit']).map((a, i) =>
+      i === 0 ? { ...a, exposure: { mode: 'brief' as const, plannedMs: 4000, shownMs: 8000, shown: ['objects' as const], hidden: [], replays: 1, visualSupport: true } } : a,
+    );
+    expect(attempts[0]!.result).toBe('correct');
+    expect(balanceOf({ attempts, sessions: [session('s1', null)], purchases: [] })).toBe(1 + 2);
+  });
+
   it('Fallar no resta: ten misses and not completed = 10, never negative', () => {
     const attempts = answers('s1', Array<'miss'>(10).fill('miss'));
     const ledger = buildLedger({ attempts, sessions: [session('s1', null)], purchases: [] });

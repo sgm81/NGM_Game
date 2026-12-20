@@ -2,6 +2,7 @@ import type { Exercise, ScenePoint } from '@nubo/shared-types';
 import { OptionCard, Sparkles, type OptionCardState } from '@nubo/ui';
 import { NumberKeypad, type KeypadKey, type KeypadLabels } from './NumberKeypad';
 import { ObjectArt } from './assets/ObjectArt';
+import { CoverArt } from './assets/CoverArt';
 import { SCENE_H, SCENE_W, ThemeBackdrop } from './assets/ThemeArt';
 
 /**
@@ -23,6 +24,11 @@ export interface SceneProps {
   optionView: (optionId: string) => OptionView;
   /** The child picked an option (nothing is sent until they confirm). */
   onSelect: (optionId: string) => void;
+  /**
+   * The stimulus is on screen (RF21). `false` covers the objects with a veil; the options and the keypad
+   * stay. Defaults to `true`: only the exercises with a brief or hidden stimulus ever cover it.
+   */
+  stimulusVisible?: boolean;
   /** Text typed so far on the keypad, for exercises answered with it. */
   typed?: string;
   /** A key of the on-screen keypad. */
@@ -32,6 +38,8 @@ export interface SceneProps {
 
 export interface SceneLabels {
   selected: string;
+  /** Spoken to a screen reader while the stimulus is covered. */
+  covered: string;
   keypad: KeypadLabels;
 }
 
@@ -58,11 +66,14 @@ export function SceneSvg({
   groups,
   window = 'full',
   divider = false,
+  covered = false,
 }: {
   exercise: Exercise;
   groups: ReadonlyArray<readonly ScenePoint[]>;
   window?: 'full' | 'left' | 'right';
   divider?: boolean;
+  /** Draw the veil instead of the objects. */
+  covered?: boolean;
 }) {
   const x0 = window === 'right' ? SCENE_W / 2 : 0;
   const width = window === 'full' ? SCENE_W : SCENE_W / 2;
@@ -91,9 +102,13 @@ export function SceneSvg({
           />
         </>
       )}
-      {groups.map((points, i) => (
-        <ObjectsLayer key={i} points={points} kind={exercise.objectKind} radius={RADIUS[exercise.params.template]} />
-      ))}
+      {covered ? (
+        <CoverArt />
+      ) : (
+        groups.map((points, i) => (
+          <ObjectsLayer key={i} points={points} kind={exercise.objectKind} radius={RADIUS[exercise.params.template]} />
+        ))
+      )}
     </svg>
   );
 }

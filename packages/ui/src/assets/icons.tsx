@@ -45,6 +45,23 @@ export function CloudQuestionIcon(props: IconProps) {
   );
 }
 
+/** An eye: «look again». Shape and text, never color alone. */
+export function EyeIcon(props: IconProps) {
+  return (
+    <svg viewBox="0 0 40 40" aria-hidden="true" data-icon="eye" {...props}>
+      <path
+        d="M3 20 Q20 4 37 20 Q20 36 3 20 Z"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+        style={{ ...fill('snow'), ...stroke('ink') }}
+      />
+      <circle cx="20" cy="20" r="7" style={fill('magic')} />
+      <circle cx="20" cy="20" r="3" style={fill('ink')} />
+      <circle cx="22.4" cy="17.4" r="1.6" style={fill('snow')} />
+    </svg>
+  );
+}
+
 export function StarShape({ className, ...rest }: IconProps) {
   return (
     <svg viewBox="0 0 24 24" aria-hidden="true" className={className} {...rest}>

@@ -101,3 +101,31 @@ describe('La misma frase para el mismo ejercicio', () => {
     }
   });
 });
+
+describe('«Mira y cuenta» (RF21)', () => {
+  const memory: Exercise[] = [];
+  for (let i = 0; memory.length < 120 && i < 3000; i++) {
+    const e = generateExercise('counting', 2, 'mira', i, { brief: true });
+    if (e.exposure.mode === 'brief') memory.push(e);
+  }
+
+  it('lo que se oye coincide con lo escrito en 100 variantes de todos los temas', () => {
+    expect(memory.length).toBeGreaterThanOrEqual(100);
+    expect(new Set(memory.map((e) => e.theme)).size).toBe(4);
+    for (const e of memory) {
+      expect(normalize(phraseText(promptPhrase(e))), e.prompt).toBe(normalize(e.prompt));
+      for (const s of promptPhrase(e)) expect(CATALOG[s.key], s.key).toBe(s.text);
+    }
+  });
+
+  it('con perlas: «Mira las perlas. ¿Cuántas había?»', () => {
+    const base = memory[0]!;
+    const pearls = { ...base, theme: 'magic-sea' as const, objectKind: 'pearl' };
+    expect(phraseText(promptPhrase(pearls))).toBe('Mira las perlas. ¿Cuántas había?');
+  });
+
+  it('con un objeto masculino concuerda: «Mira los … ¿Cuántos había?»', () => {
+    const male = memory.find((e) => e.prompt.startsWith('Mira los'))!;
+    expect(phraseText(promptPhrase(male))).toMatch(/^Mira los .+\. ¿Cuántos había\?$/);
+  });
+});

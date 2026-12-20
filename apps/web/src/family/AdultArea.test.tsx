@@ -111,6 +111,38 @@ describe('gate', () => {
   });
 });
 
+describe('con y sin apoyo visual (RF21)', () => {
+  const memory = (attempts: ReturnType<typeof makeAnswers>, replays = 0) =>
+    attempts.map((a) => ({
+      ...a,
+      firstTryUnaided: replays === 0,
+      exposure: { mode: 'brief' as const, plannedMs: 4000, shownMs: 4000, shown: ['objects' as const], hidden: ['objects' as const], replays, visualSupport: false },
+    }));
+
+  it('Distingue las respuestas con y sin apoyo visual y cuenta las ayudas', async () => {
+    const attempts = [
+      ...makeAnswers('counting', 2, [true, true, true, true, false, false]),
+      ...memory(makeAnswers('counting', 2, [true, false], { startOrder: 7 })),
+      ...memory(makeAnswers('counting', 2, [true, true], { startOrder: 9 }), 1),
+    ];
+    await openPanel(await handle({ attempts }));
+    const table = screen.getByTestId('support-report');
+    const cells = (row: string) =>
+      ['support-answered', 'support-hits', 'support-helps'].map((id) => within(within(table).getByTestId(row)).getByTestId(id).textContent);
+    expect(cells('support-with')).toEqual(['6', '4', '0']);
+    expect(cells('support-without')).toEqual(['4', '1', '2']);
+    expect(within(table).queryByTestId('support-empty')).toBeNull();
+    expect(within(table).getByRole('table').textContent).toContain('Sin apoyo visual');
+  });
+
+  it('Sin respuestas de memoria dice que todavía no se ha practicado así', async () => {
+    await openPanel(await handle({ attempts: makeAnswers('counting', 1, [true, true]) }));
+    const table = screen.getByTestId('support-report');
+    expect(within(within(table).getByTestId('support-without')).getByTestId('support-answered').textContent).toBe('0');
+    expect(within(table).getByTestId('support-empty').textContent).toContain('de memoria');
+  });
+});
+
 describe('progress', () => {
   it('Resumen con denominador y estados', async () => {
     const attempts = [
@@ -144,8 +176,12 @@ describe('progress', () => {
 
   it('uses real tables with a caption and column headers per skill, and is read only', async () => {
     await openPanel(await handle());
-    const tables = screen.getAllByRole('table');
+    // Three skill tables and the one with and without visual support (RF21).
+    const tables = within(screen.getByTestId('progress-view'))
+      .getAllByRole('table')
+      .filter((t) => !screen.getByTestId('support-report').contains(t));
     expect(tables).toHaveLength(3);
+    expect(within(screen.getByTestId('support-report')).getAllByRole('table')).toHaveLength(1);
     for (const t of tables) {
       expect(within(t).getByRole('rowheader', { name: /nivel 1/ })).toBeTruthy();
       expect(within(t).getAllByRole('columnheader').length).toBe(5);

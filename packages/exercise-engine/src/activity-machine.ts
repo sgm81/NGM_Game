@@ -5,9 +5,11 @@ import type {
   Exercise,
   ExercisePhase,
   SessionStatus,
+  StimulusState,
 } from '@nubo/shared-types';
 import { assign, emit, fromCallback, fromPromise, setup } from 'xstate';
 import { comboKeyOf, LOCAL_LEARNER_ID } from './combo-key';
+import { attemptExposureOf, exposureLeftMs, exposureOf, hideStimulus, initialStimulus, showAgain } from './exposure';
 import { deleteDigit, isKeypadAnswer, pressDigit, selectionOf, typedOf } from './keypad';
 import { ACTIVITY_DURATION_MS, CHECKPOINT_INTERVAL_MS, type EngineDeps } from './ports';
 
@@ -16,6 +18,8 @@ import { ACTIVITY_DURATION_MS, CHECKPOINT_INTERVAL_MS, type EngineDeps } from '.
  *
  *   boot ─► idle ─START─► loading ─► running{presenting ─CONFIRM─► evaluating ─► feedback} ─► loading …
  *   (presenting also takes SELECT / CLEAR_SELECTION: a changeable choice that records nothing)
+ *   presenting ─► route ─► shown (visible exercise) | brief (stimulus on screen, timed) ─time─► covered
+ *                                                     covered ─SHOW_AGAIN─► brief   (a repetition: help)
  *                                      │  ▲
  *                                      ▼  │ RESUME / PAGE_VISIBLE
  *                                 paused | hidden
@@ -42,6 +46,8 @@ export interface ActivityContext {
   pendingAttempt: Attempt | null;
   /** Answer chosen for the exercise on screen and not confirmed yet. Saved with the session. */
   selection: string | null;
+  /** State of the stimulus of the exercise on screen (RF21). Saved with the session; null outside `presenting`. */
+  stimulus: StimulusState | null;
   /** Answer to the exercise being corrected; shown during feedback, not persisted. */
   lastAnswer: { optionId: string; result: AttemptResult } | null;
   unansweredExerciseIds: string[];
@@ -59,6 +65,8 @@ export type ActivityEvent =
   /** Choose an answer (changeable). Records nothing. */
   | { type: 'SELECT'; optionId: string }
   | { type: 'CLEAR_SELECTION' }
+  /** «Volver a ver»: show a covered stimulus again. A repetition is help (RF22). */
+  | { type: 'SHOW_AGAIN' }
   /** A key of the on-screen keypad (exercises answered by typing). Builds the selection digit by digit. */
   | { type: 'TYPE_DIGIT'; digit: number }
   | { type: 'DELETE_DIGIT' }
@@ -123,6 +131,7 @@ export function contextToSession(
     attemptCount: context.attemptCount,
     pendingAttempt: context.pendingAttempt,
     selection: context.phase === 'presenting' ? context.selection : null,
+    stimulus: context.phase === 'presenting' ? context.stimulus : null,
     unansweredExerciseIds: context.unansweredExerciseIds,
     startedAt: context.startedAt,
     updatedAt: wall().toISOString(),
@@ -174,6 +183,11 @@ export function createActivityMachine(deps: EngineDeps, options: ActivityMachine
       /** Active time left until the limit, evaluated when a state is entered. */
       remaining: ({ context }) => Math.max(0, durationMs - elapsed(context)),
       feedback: feedbackMs,
+      /** Active time left of the current showing of a brief stimulus, evaluated when `brief` is entered. */
+      stimulusLeft: ({ context }) =>
+        context.currentExercise && context.stimulus
+          ? (exposureLeftMs(context.stimulus, context.currentExercise, elapsed(context)) ?? 0)
+          : 0,
     },
     guards: {
       isRestoredCompleted: ({ context }) => context.restored && context.completedAt !== null,
@@ -182,6 +196,11 @@ export function createActivityMachine(deps: EngineDeps, options: ActivityMachine
         event.type === 'SELECT' &&
         isValidAnswer(context.currentExercise, event.optionId) &&
         elapsed(context) < durationMs,
+      /** The exercise limits its exposure and the stimulus is on screen (a timer runs). */
+      stimulusTimed: ({ context }) =>
+        exposureOf(context.currentExercise).mode !== 'visible' && context.stimulus?.showing === true,
+      stimulusCovered: ({ context }) =>
+        exposureOf(context.currentExercise).mode !== 'visible' && context.stimulus?.showing === false,
       isKeypadExercise: ({ context }) => context.currentExercise?.answerMode === 'keypad',
       canSubmit: ({ context, event }) =>
         event.type === 'SUBMIT' &&
@@ -214,7 +233,17 @@ export function createActivityMachine(deps: EngineDeps, options: ActivityMachine
         currentExercise: (_, params: { exercise: Exercise }) => params.exercise,
         exercisesPresented: ({ context }) => context.exercisesPresented + 1,
         selection: () => null,
+        stimulus: ({ context }, params: { exercise: Exercise }) => initialStimulus(params.exercise, elapsed(context)),
         lastAnswer: () => null,
+      }),
+      hideStimulus: assign({
+        stimulus: ({ context }) =>
+          context.currentExercise && context.stimulus
+            ? hideStimulus(context.stimulus, context.currentExercise, elapsed(context))
+            : context.stimulus,
+      }),
+      showAgain: assign({
+        stimulus: ({ context }) => (context.stimulus ? showAgain(context.stimulus, elapsed(context)) : context.stimulus),
       }),
       select: assign({
         selection: ({ event }) => (event.type === 'SELECT' ? event.optionId : null),
@@ -232,6 +261,7 @@ export function createActivityMachine(deps: EngineDeps, options: ActivityMachine
         const answerId = event.type === 'SUBMIT' ? event.optionId : context.selection;
         if (answerId === null) return {};
         const exercise = context.currentExercise;
+        const exposure = attemptExposureOf(context.stimulus, exercise, elapsed(context));
         const attempt: Attempt = {
           id: deps.ids.newId(),
           learnerId: LOCAL_LEARNER_ID,
@@ -243,7 +273,9 @@ export function createActivityMachine(deps: EngineDeps, options: ActivityMachine
           comboKey: comboKeyOf(exercise),
           answerOptionId: answerId,
           result: answerId === exercise.solutionOptionId ? 'correct' : 'incorrect',
-          firstTryUnaided: true,
+          // Asking to see the stimulus again is help (RF22): not first try and unaided.
+          firstTryUnaided: exposure.replays === 0,
+          exposure,
           order: context.attemptCount + 1,
           activeMsAtSubmit: Math.min(durationMs, Math.round(elapsed(context))),
           submittedAt: wall().toISOString(),
@@ -251,6 +283,7 @@ export function createActivityMachine(deps: EngineDeps, options: ActivityMachine
         return {
           pendingAttempt: attempt,
           selection: null,
+          stimulus: null,
           attemptCount: context.attemptCount + 1,
           lastAnswer: { optionId: attempt.answerOptionId, result: attempt.result },
         };
@@ -266,6 +299,7 @@ export function createActivityMachine(deps: EngineDeps, options: ActivityMachine
         currentExercise: null,
         phase: null,
         selection: null,
+        stimulus: null,
         activeMsBefore: Math.min(durationMs, context.activeMsBefore),
         completedAt: wall().toISOString(),
       })),
@@ -293,6 +327,11 @@ export function createActivityMachine(deps: EngineDeps, options: ActivityMachine
         phase: restored?.phase ?? null,
         pendingAttempt: restored?.pendingAttempt ?? null,
         selection: restored?.phase === 'presenting' ? (restored.selection ?? null) : null,
+        // A saved session without stimulus state (older) is read as a stimulus just shown.
+        stimulus:
+          restored?.phase === 'presenting' && restored.currentExercise
+            ? (restored.stimulus ?? initialStimulus(restored.currentExercise, restored.activeMs))
+            : null,
         lastAnswer: null,
         unansweredExerciseIds: restored?.unansweredExerciseIds ?? [],
         timeUpPending: false,
@@ -342,6 +381,25 @@ export function createActivityMachine(deps: EngineDeps, options: ActivityMachine
         states: {
           presenting: {
             entry: ['setPhasePresenting', 'persistInProgress'],
+            initial: 'route',
+            // Entering (a new exercise, a resume, the page visible again) recomputes what is left of the
+            // exposure from the active time, so it carries on where it was.
+            states: {
+              route: {
+                always: [
+                  { guard: 'stimulusTimed', target: 'brief' },
+                  { guard: 'stimulusCovered', target: 'covered' },
+                  { target: 'shown' },
+                ],
+              },
+              shown: {},
+              brief: {
+                after: { stimulusLeft: { target: 'covered', actions: ['hideStimulus', 'persistInProgress'] } },
+              },
+              covered: {
+                on: { SHOW_AGAIN: { target: 'brief', actions: ['showAgain', 'persistInProgress'] } },
+              },
+            },
             on: {
               SELECT: { guard: 'canSelect', actions: ['select', 'persistInProgress'] },
               CLEAR_SELECTION: { actions: ['clearSelection', 'persistInProgress'] },

@@ -80,6 +80,12 @@ describe('assessment runtime (RF04)', () => {
     expect(seen.slice(3, 9).map((e) => e.level)).toEqual([2, 2, 2, 2, 2, 2]);
   });
 
+  it('El diagnóstico nunca es breve: todos sus ejercicios, también los de nivel 2, son visibles (RF21)', async () => {
+    const { seen } = await playAll(() => true);
+    expect(seen.some((e) => e.level === 2 && e.skill === 'counting')).toBe(true);
+    expect(seen.every((e) => e.exposure.mode === 'visible')).toBe(true);
+  });
+
   it('a skill with a miss stays at level 1 for the rest of the staircase', async () => {
     const { seen } = await playAll((e) => !(e.skill === 'comparison' && e.level === 1));
     const comparison = seen.filter((e) => e.skill === 'comparison');

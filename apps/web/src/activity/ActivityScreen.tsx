@@ -2,6 +2,7 @@ import { ACTIVITY_DURATION_MS } from '@nubo/exercise-engine';
 import {
   CloudQuestionIcon,
   CheckIcon,
+  EyeIcon,
   MagicButton,
   Mascot,
   Notice,
@@ -75,6 +76,8 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
   const inRunning = snapshot.matches('running');
   const feedback = snapshot.matches({ running: 'feedback' });
   const canAnswer = snapshot.matches({ running: 'presenting' });
+  // A brief stimulus is covered once its time runs out; «Volver a ver» shows it again (help, RF22).
+  const covered = snapshot.matches({ running: { presenting: 'covered' } });
   const showTime = inRunning || snapshot.matches('paused') || snapshot.matches('hidden');
 
   const result = context.lastAnswer?.result;
@@ -183,6 +186,7 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
           <ExerciseScene
             exercise={exercise}
             disabled={!canAnswer}
+            stimulusVisible={!covered}
             labels={sceneLabels}
             {...answerControls(context, send)}
             optionView={(optionId) => {
@@ -228,6 +232,12 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
                   </>
                 )}
               </Panel>
+            )}
+            {covered && (
+              <MagicButton variant="secondary" data-testid="replay-stimulus" onClick={() => send({ type: 'SHOW_AGAIN' })}>
+                <EyeIcon className="size-9" />
+                {strings.replay}
+              </MagicButton>
             )}
             {canAnswer && (
               <ConfirmButton disabled={context.selection === null} onConfirm={() => send({ type: 'CONFIRM' })} />

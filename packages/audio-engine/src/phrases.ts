@@ -9,6 +9,14 @@ export function promptPhrase(exercise: Exercise): Phrase {
   const how = segment(info.gender === 'f' ? 'q-cuantas-f' : 'q-cuantos-m');
   switch (exercise.params.template) {
     case 'counting':
+      // «Mira y cuenta» (RF21): look first, ask afterwards, in the past.
+      if (exercise.exposure.mode !== 'visible') {
+        return [
+          segment(info.gender === 'f' ? 'q-mira-las' : 'q-mira-los'),
+          segment(objectKey, '.'),
+          segment(info.gender === 'f' ? 'q-cuantas-habia-f' : 'q-cuantos-habia-m'),
+        ];
+      }
       return [how, segment(objectKey), segment('q-hay')];
     case 'comparison':
       return [segment('q-donde-hay-mas'), segment(objectKey, '?'), segment('q-toca-el-grupo')];

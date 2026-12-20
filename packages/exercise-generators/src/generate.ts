@@ -71,13 +71,13 @@ export function generateExercise(
   level: ExerciseLevel,
   sessionId: string,
   index: number,
-  options: { reject?: (exercise: Exercise) => boolean } = {},
+  options: { reject?: (exercise: Exercise) => boolean; brief?: boolean } = {},
 ): Exercise {
   return generateValidated({
     sessionId,
     index,
     reject: options.reject,
     build: (_attempt, seed) =>
-      buildFromSeed(skill, level, { id: `${sessionId}-ex-${index}`, seed }),
+      buildFromSeed(skill, level, { id: `${sessionId}-ex-${index}`, seed, brief: options.brief }),
   });
 }
