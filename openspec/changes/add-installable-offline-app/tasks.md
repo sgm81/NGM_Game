@@ -19,7 +19,7 @@
 
 ## 4. Mantenimiento del CI
 
-- [ ] 4.1 Subir las acciones de `.github/workflows/ci.yml` a checkout v7, setup-node v7, upload-artifact v7 y pnpm/action-setup v6 (D7); verificar que el trabajo `verify` pasa en la PR sin avisos de Node 20
+- [x] 4.1 Subir las acciones de `.github/workflows/ci.yml` a checkout v7, setup-node v7, upload-artifact v7 y pnpm/action-setup v6 (D7); verificar que el trabajo `verify` pasa en la PR sin avisos de Node 20
 
 ## 5. Cierre
 
