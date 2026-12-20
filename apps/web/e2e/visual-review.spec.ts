@@ -6,6 +6,7 @@ import {
   TABLET,
   answerCorrectly,
   answerWrongly,
+  installFakeVoice,
   pickExercise,
   resumeWithExercise,
   startActivity,
@@ -23,6 +24,7 @@ const SIZES = [
 for (const [sizeName, size] of SIZES) {
   test(`visual review screenshots (${sizeName})`, async ({ page }) => {
     await page.setViewportSize(size);
+    await installFakeVoice(page); // the speaker button only shows with a Spanish voice
     const shot = (name: string) =>
       page.screenshot({ path: `test-results/visual/${sizeName}-${name}.png`, animations: 'disabled' });
 
@@ -47,6 +49,7 @@ for (const [sizeName, size] of SIZES) {
 
   test(`visual review: welcome screen (${sizeName})`, async ({ page }) => {
     await page.setViewportSize(size);
+    await installFakeVoice(page); // the speaker button only shows with a Spanish voice
     await page.goto('/');
     await page.getByTestId('start').waitFor();
     await page.evaluate(() => document.fonts.ready);
@@ -71,6 +74,7 @@ for (const [sizeName, size] of SIZES) {
     for (const [themeIndex, theme] of THEMES.entries()) {
       test(`visual review: ${skill} in ${theme} (${sizeName})`, async ({ page }) => {
         await page.setViewportSize(size);
+    await installFakeVoice(page); // the speaker button only shows with a Spanish voice
         await resumeWithExercise(page, pickExercise(skill, theme, (themeIndex + skillIndex) % 3, FULLEST[skill]));
         await page.evaluate(() => document.fonts.ready);
         await page.screenshot({

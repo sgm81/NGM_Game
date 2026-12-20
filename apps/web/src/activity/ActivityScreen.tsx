@@ -7,13 +7,18 @@ import {
   Notice,
   Panel,
   SkyBackground,
+  SoundToggle,
+  SpeakerButton,
   Sparkles,
   StarPath,
   type MascotState,
   type OptionCardState,
 } from '@nubo/ui';
 import { ExerciseScene } from '@nubo/exercise-renderers';
-import type { ReactNode } from 'react';
+import { useState, useSyncExternalStore, type ReactNode } from 'react';
+import { createBrowserAudio, type AudioRuntime } from '../audio/browser-audio';
+import { loadSoundPreference, saveSoundPreference } from '../audio/sound-preference';
+import { useNarration } from '../audio/useNarration';
 import { strings } from '../strings';
 import { formatClock, stateName } from './format';
 import { useActivity, type UseActivityOptions } from './useActivity';
@@ -38,8 +43,32 @@ function Shell(props: { state: string; mascot: MascotState; header?: ReactNode; 
   );
 }
 
-export function ActivityScreen(props: UseActivityOptions = {}) {
-  const { ready, snapshot, remainingMs, unsaved, persistent, send, startNew } = useActivity(props);
+export interface ActivityScreenProps extends UseActivityOptions {
+  /** Injected in tests. Defaults to the device voice and Web Audio effects. */
+  audio?: AudioRuntime;
+  /** Where the sound preference lives. Defaults to localStorage. */
+  soundStorage?: Pick<Storage, 'getItem' | 'setItem'>;
+}
+
+export function ActivityScreen(props: ActivityScreenProps = {}) {
+  const { audio: injectedAudio, soundStorage, ...activityOptions } = props;
+  const { ready, snapshot, remainingMs, unsaved, persistent, send, startNew } = useActivity(activityOptions);
+  const [audio] = useState<AudioRuntime>(() => injectedAudio ?? createBrowserAudio());
+  const [soundOn, setSoundOn] = useState(() => loadSoundPreference(soundStorage));
+  const voiceAvailable = useSyncExternalStore(
+    audio.speaker.subscribe,
+    () => audio.speaker.available,
+    () => false,
+  );
+  useNarration(snapshot, audio.narrator, soundOn);
+  const changeSound = (enabled: boolean) => {
+    setSoundOn(enabled);
+    saveSoundPreference(enabled, soundStorage);
+    if (enabled) audio.narrator.unlock();
+  };
+  const soundToggle = (
+    <SoundToggle enabled={soundOn} labels={{ on: strings.soundOn, off: strings.soundOff }} onChange={changeSound} data-testid="sound-toggle" />
+  );
 
   if (!ready || !snapshot) {
     return (
@@ -107,9 +136,18 @@ export function ActivityScreen(props: UseActivityOptions = {}) {
         <Panel className="grid justify-items-start gap-4">
           <h2 className="m-0 text-prompt font-semibold">{strings.welcomeTitle}</h2>
           <p className="m-0 text-body text-ink-soft">{strings.welcomeText}</p>
-          <MagicButton data-testid="start" onClick={() => send({ type: 'START' })}>
-            {strings.start}
-          </MagicButton>
+          <div className="flex flex-wrap items-center gap-4">
+            <MagicButton
+              data-testid="start"
+              onClick={() => {
+                audio.narrator.unlock();
+                send({ type: 'START' });
+              }}
+            >
+              {strings.start}
+            </MagicButton>
+            {soundToggle}
+          </div>
         </Panel>
       )}
 
@@ -132,8 +170,19 @@ export function ActivityScreen(props: UseActivityOptions = {}) {
 
       {inRunning && exercise && (
         <section aria-live="polite" className="grid gap-5">
-          <Panel>
-            <h2 data-testid="prompt" data-exercise-id={exercise.id} data-template={exercise.params.template} className="m-0 text-prompt font-semibold">
+          <Panel className="flex items-center gap-5 py-3">
+            {soundOn && voiceAvailable && (
+              <div className="size-16 shrink-0">
+                {canAnswer && (
+                  <SpeakerButton
+                    label={strings.listenAgain}
+                    data-testid="speaker"
+                    onClick={() => audio.narrator.replay(exercise)}
+                  />
+                )}
+              </div>
+            )}
+            <h2 data-testid="prompt" data-exercise-id={exercise.id} data-template={exercise.params.template} className="m-0 text-prompt leading-tight font-semibold">
               {exercise.prompt}
             </h2>
           </Panel>
@@ -200,9 +249,18 @@ export function ActivityScreen(props: UseActivityOptions = {}) {
         <Panel className="grid justify-items-start gap-4">
           <h2 className="m-0 text-prompt font-semibold">{strings.paused}</h2>
           {context.restored && <p className="m-0 text-body text-ink-soft">{strings.welcomeBack}</p>}
-          <MagicButton data-testid="resume" onClick={() => send({ type: 'RESUME' })}>
-            {strings.resume}
-          </MagicButton>
+          <div className="flex flex-wrap items-center gap-4">
+            <MagicButton
+              data-testid="resume"
+              onClick={() => {
+                audio.narrator.unlock();
+                send({ type: 'RESUME' });
+              }}
+            >
+              {strings.resume}
+            </MagicButton>
+            {soundToggle}
+          </div>
         </Panel>
       )}
 

@@ -1,0 +1,91 @@
+import type { AttemptResult, Exercise } from '@nubo/shared-types';
+import type { Phrase } from './catalog';
+import type { Effects, Speaker } from './ports';
+import { feedbackPhrase, promptPhrase } from './phrases';
+
+export interface Narrator {
+  /** An exercise is on screen (also when resuming). Reads its prompt after anything already being read. */
+  presented(exercise: Exercise): void;
+  /** The child asked to hear the prompt again. */
+  replay(exercise: Exercise): void;
+  /** The child answered: effect plus correction. */
+  answered(exercise: Exercise, result: AttemptResult): void;
+  /** Paused or hidden: silence now and forget what was pending. */
+  stopped(): void;
+  /** The activity finished: silence, then the completion effect once. */
+  completed(): void;
+  setEnabled(enabled: boolean): void;
+  /** Call inside a tap or click. */
+  unlock(): void;
+}
+
+interface Item {
+  kind: 'prompt' | 'feedback';
+  phrase: Phrase;
+}
+
+/** Decides what sounds and when (design D6). Voice and effects are injected ports. */
+export function createNarrator(deps: { speaker: Speaker; effects: Effects; enabled?: boolean }): Narrator {
+  const { speaker, effects } = deps;
+  let enabled = deps.enabled ?? true;
+  let queue: Item[] = [];
+  let current: Item | null = null;
+
+  const pump = () => {
+    if (current || queue.length === 0) return;
+    const item = queue.shift()!;
+    current = item;
+    void speaker.speak(item.phrase).then(() => {
+      // A cancelled reading ends by itself; only its own end may release the slot.
+      if (current === item) current = null;
+      pump();
+    });
+  };
+
+  const enqueue = (item: Item) => {
+    queue.push(item);
+    pump();
+  };
+
+  const silence = () => {
+    queue = [];
+    effects.stop();
+    if (current) speaker.cancel();
+  };
+
+  return {
+    presented(exercise) {
+      if (!enabled) return;
+      enqueue({ kind: 'prompt', phrase: promptPhrase(exercise) });
+    },
+    replay(exercise) {
+      if (!enabled) return;
+      queue = queue.filter((i) => i.kind !== 'prompt');
+      if (current?.kind === 'prompt') speaker.cancel();
+      enqueue({ kind: 'prompt', phrase: promptPhrase(exercise) });
+    },
+    answered(exercise, result) {
+      if (!enabled) return;
+      queue = queue.filter((i) => i.kind !== 'prompt');
+      if (current?.kind === 'prompt') speaker.cancel();
+      effects.play(result === 'correct' ? 'correct' : 'incorrect');
+      enqueue({ kind: 'feedback', phrase: feedbackPhrase(exercise, result) });
+    },
+    stopped() {
+      silence();
+    },
+    completed() {
+      silence();
+      if (enabled) effects.play('done');
+    },
+    setEnabled(value) {
+      if (value === enabled) return;
+      enabled = value;
+      if (!enabled) silence();
+    },
+    unlock() {
+      speaker.unlock();
+      effects.unlock();
+    },
+  };
+}

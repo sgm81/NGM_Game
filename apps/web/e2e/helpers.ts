@@ -161,3 +161,61 @@ export async function resumeWithExercise(page: Page, exercise: Exercise) {
   await page.getByTestId('resume').click();
   await expect(page.getByTestId('prompt')).toBeVisible();
 }
+
+/**
+ * Replaces the browser's speech synthesis with a fake Spanish voice. Every phrase read is logged in
+ * `window.__spoken` and ends 200 ms later of the PAGE's clock (so a paused clock keeps it "speaking").
+ * Call before `page.goto`.
+ */
+export async function installFakeVoice(page: Page, voices: Array<{ lang: string; name: string }> = [{ lang: 'es-ES', name: 'Voz de prueba' }]) {
+  await page.addInitScript((fakeVoices) => {
+    const w = window as unknown as Record<string, unknown> & { __spoken: string[]; __cancelled: number };
+    w.__spoken = [];
+    w.__cancelled = 0;
+    let current: { u: { onend?: () => void; onerror?: () => void }; timer: ReturnType<typeof setTimeout> } | null = null;
+    const define = (name: string, value: unknown) =>
+      Object.defineProperty(window, name, { value, configurable: true, writable: true });
+    define('SpeechSynthesisUtterance', class {
+      lang = '';
+      voice: unknown = null;
+      rate = 1;
+      pitch = 1;
+      volume = 1;
+      onend: (() => void) | null = null;
+      onerror: (() => void) | null = null;
+      constructor(public text: string) {}
+    });
+    define('speechSynthesis', {
+      getVoices: () => fakeVoices,
+      addEventListener: () => {},
+      removeEventListener: () => {},
+      speak(u: { text: string; onend?: () => void }) {
+        if (u.text === '') return;
+        w.__spoken.push(u.text);
+        const timer = setTimeout(() => {
+          current = null;
+          u.onend?.();
+        }, 200);
+        current = { u, timer };
+      },
+      cancel() {
+        if (!current) return;
+        clearTimeout(current.timer);
+        const { u } = current;
+        current = null;
+        w.__cancelled++;
+        u.onerror?.();
+      },
+    });
+  }, voices);
+}
+
+/** A browser with the speech API but no Spanish voice installed. */
+export const installNoSpanishVoice = (page: Page) => installFakeVoice(page, [{ lang: 'en-US', name: 'English' }]);
+
+export const spoken = (page: Page) => page.evaluate(() => (window as unknown as { __spoken: string[] }).__spoken);
+
+/** Moves the paused clock forward in small steps so the fake voice finishes and the next phrase starts. */
+export async function settleVoice(page: Page, ms = 600) {
+  for (let t = 0; t < ms; t += 100) await page.clock.runFor(100);
+}

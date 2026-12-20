@@ -36,6 +36,7 @@ Si tu máquina no permite `corepack enable`, ejecuta cualquiera de los comandos 
 | `packages/exercise-generators/` | Generadores de ejercicios (contar, comparar, sumar): puros, deterministas por semilla y validados. Sin React, DOM ni almacenamiento |
 | `packages/exercise-renderers/` | Escenas SVG de cada plantilla y los objetos y fondos de los tres temas. Dibuja un ejercicio solo a partir de sus parámetros |
 | `packages/adaptive-engine/` | Regla de adaptación de dificultad y progreso por objetivo: puros y deterministas. Sin React, DOM ni almacenamiento |
+| `packages/audio-engine/` | Voz y efectos: catálogo de fragmentos, frases de enunciados y correcciones, narrador (cola de lectura) y reproductores de navegador (Web Speech y Web Audio) inyectables. Sin React ni DOM |
 | `packages/exercise-engine/` | Máquina de estados de la sesión y reloj de tiempo activo. Sin dependencias de React ni de almacenamiento |
 | `packages/shared-types/` | Tipos compartidos por el motor y la aplicación |
 | `openspec/` | Specs (`specs/`) y cambios planificados (`changes/`) |
@@ -101,3 +102,13 @@ Los temas son «bosque encantado», «islas flotantes» y «mar mágico», cada 
 5. Los objetos o fondos nuevos van en `packages/exercise-renderers/src/assets/` con su fila en `assets/REGISTRO.md`.
 
 **Revisión visual.** `pnpm e2e` guarda además en `apps/web/test-results/visual/` una captura de cada plantilla y tema (`<tamaño>-escena-<plantilla>-<tema>.png`, con la variante de diez objetos, la más llena) y una con respuesta equivocada por plantilla (`…-error.png`), en tableta vertical y escritorio. La CI las publica en el artefacto `visual-review`.
+
+## Voz y sonido
+
+Cada enunciado se lee en voz alta al presentarse y el altavoz (junto al enunciado) lo repite cuantas veces se pulse. La corrección («¡Magia!», «¡Casi! Era el diez.») también se lee y el siguiente enunciado espera a que termine. Los efectos (acierto, error suave, actividad completada) se sintetizan con la Web Audio API, sin archivos de audio (registrados en `assets/REGISTRO.md`). El sonido se detiene al pausar, al ocultar la pestaña y al terminar.
+
+- **Voz actual:** la síntesis de voz del dispositivo (Web Speech API) en castellano (`es-ES`, si no cualquier `es`). Si el dispositivo no tiene voz en castellano la actividad funciona en silencio y no aparece el altavoz.
+- **Interruptor:** «Sonido: sí/no» en la bienvenida y en la pausa; se guarda en `localStorage` (`nubo.sound`) en cada dispositivo.
+- **Cómo probarla en un dispositivo:** abre la app, pulsa «Empezar» (el primer toque desbloquea el audio en Safari de iPad y Chrome) y comprueba que se oye el enunciado, que el altavoz lo repite y que al fallar se dice la solución. En Android hay que tener instalada una voz en castellano (Ajustes › Sistema › Idioma › Síntesis de voz); en iPad vale la voz del sistema.
+- **Pruebas:** los tests usan un `speechSynthesis` falso (`e2e/helpers.ts`: `installFakeVoice`) que registra en `window.__spoken` lo leído; la voz y los efectos reales solo se comprueban a mano.
+- **Sustituir la voz por audios grabados:** todo lo que se dice se describe como fragmentos con clave estable en `packages/audio-engine/src/catalog.ts` (`q-cuantas-f`, `obj-mushroom`, `num-10`, `fb-magia`…). Una grabación es un audio por clave; solo habrá que escribir un `Speaker` que reproduzca los clips (con la Web Audio API) en lugar de `createWebSpeechSpeaker`, sin tocar plantillas ni pantalla.

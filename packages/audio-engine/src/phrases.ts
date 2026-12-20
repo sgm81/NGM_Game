@@ -1,0 +1,34 @@
+import { objectInfo } from '@nubo/exercise-generators';
+import type { AttemptResult, Exercise } from '@nubo/shared-types';
+import { segment, type Phrase } from './catalog';
+
+/** What is said when an exercise is presented. Says the same as `exercise.prompt` (tested). */
+export function promptPhrase(exercise: Exercise): Phrase {
+  const info = objectInfo(exercise.theme, exercise.objectKind);
+  const objectKey = `obj-${exercise.objectKind}`;
+  const how = segment(info.gender === 'f' ? 'q-cuantas-f' : 'q-cuantos-m');
+  switch (exercise.params.template) {
+    case 'counting':
+      return [how, segment(objectKey), segment('q-hay')];
+    case 'comparison':
+      return [segment('q-donde-hay-mas'), segment(objectKey, '?'), segment('q-toca-el-grupo')];
+    case 'addition':
+      return [
+        segment(info.gender === 'f' ? 'q-juntamos-las' : 'q-juntamos-los'),
+        segment(objectKey, '.'),
+        how,
+        segment('q-hay-en-total'),
+      ];
+  }
+}
+
+/** What is said after an answer: «¡Magia!» or «¡Casi! Era el diez.» / «…grupo de la izquierda.». */
+export function feedbackPhrase(exercise: Exercise, result: AttemptResult): Phrase {
+  if (result === 'correct') return [segment('fb-magia')];
+  const solution = exercise.solutionOptionId;
+  if (solution === 'left') return [segment('fb-casi-era-el'), segment('fb-grupo-izquierda', '.')];
+  if (solution === 'right') return [segment('fb-casi-era-el'), segment('fb-grupo-derecha', '.')];
+  const number = /^n(\d+)$/.exec(solution)?.[1];
+  if (!number) throw new Error(`Unexpected solution option ${solution}`);
+  return [segment('fb-casi-era-el'), segment(`num-${Number(number)}`, '.')];
+}
