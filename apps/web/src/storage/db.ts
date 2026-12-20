@@ -1,9 +1,10 @@
+import type { Challenge, Message } from '@nubo/challenges-engine';
 import type { Purchase, Wardrobe } from '@nubo/points-engine';
 import type { ActivitySession, Attempt, LearnerProgress } from '@nubo/shared-types';
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 
 export const DB_NAME = 'nubo';
-export const DB_VERSION = 4;
+export const DB_VERSION = 5;
 
 export interface NuboDB extends DBSchema {
   sessions: {
@@ -45,6 +46,18 @@ export interface NuboDB extends DBSchema {
     key: string;
     value: Wardrobe;
   };
+  /** Challenges the adult set (version 5). Status and progress are derived, not stored. */
+  challenges: {
+    key: string;
+    value: Challenge;
+    indexes: { 'by-learner': string };
+  };
+  /** Motivational messages with a validity window (version 5). */
+  messages: {
+    key: string;
+    value: Message;
+    indexes: { 'by-learner': string };
+  };
 }
 
 export type NuboDatabase = IDBPDatabase<NuboDB>;
@@ -77,6 +90,11 @@ export function openNuboDb(name: string = DB_NAME): Promise<NuboDatabase> {
         const purchases = db.createObjectStore('purchases', { keyPath: 'id' });
         purchases.createIndex('by-item', 'itemId', { unique: true });
         db.createObjectStore('wardrobe', { keyPath: 'learnerId' });
+      }
+      if (oldVersion < 5) {
+        // Only adds stores: nothing stored before is read, moved or changed.
+        db.createObjectStore('challenges', { keyPath: 'id' }).createIndex('by-learner', 'learnerId');
+        db.createObjectStore('messages', { keyPath: 'id' }).createIndex('by-learner', 'learnerId');
       }
     },
   });
