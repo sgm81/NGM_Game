@@ -6,7 +6,9 @@ import {
   TABLET,
   answerCorrectly,
   answerWrongly,
+  gotoPractice,
   installFakeVoice,
+  installPausedClockFresh,
   pickExercise,
   resumeWithExercise,
   startActivity,
@@ -58,11 +60,39 @@ for (const [sizeName, size] of SIZES) {
   test(`visual review: welcome screen (${sizeName})`, async ({ page }) => {
     await page.setViewportSize(size);
     await installFakeVoice(page); // the speaker button only shows with a Spanish voice
-    await page.goto('/');
-    await page.getByTestId('start').waitFor();
+    await gotoPractice(page);
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: `test-results/visual/${sizeName}-1-inicio.png`, animations: 'disabled' });
     await page.getByTestId('horizon').screenshot({ path: `test-results/visual/${sizeName}-bailarina-greet.png`, animations: 'disabled' });
+  });
+}
+
+for (const [sizeName, size] of SIZES) {
+  test(`visual review: initial assessment (${sizeName})`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await installFakeVoice(page);
+    const shot = (name: string) =>
+      page.screenshot({ path: `test-results/visual/${sizeName}-${name}.png`, animations: 'disabled' });
+
+    await installPausedClockFresh(page);
+    await page.evaluate(() => document.fonts.ready);
+    await shot('6-diagnostico-inicio');
+    await page.getByTestId('assessment-start').click();
+    await expect(page.getByTestId('prompt')).toBeVisible();
+    await shot('7-diagnostico-ejercicio');
+    await answerWrongly(page);
+    await page.clock.runFor(900);
+    await shot('8-diagnostico-correccion');
+    await page.clock.runFor(2 * SECOND);
+    await page.getByTestId('pause').click();
+    await shot('9-diagnostico-pausa');
+    await page.getByTestId('resume').click();
+    for (let i = 1; i < 9; i++) {
+      await answerCorrectly(page);
+      await page.clock.runFor(2 * SECOND);
+    }
+    await page.getByTestId('assessment-finished').waitFor();
+    await shot('10-diagnostico-fin');
   });
 }
 

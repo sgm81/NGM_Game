@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import {
+  gotoPractice,
   installFakeVoice,
   installNoSpanishVoice,
   pickExercise,
@@ -86,7 +87,7 @@ test('Reanudar vuelve a leer el enunciado tras recargar', async ({ page }) => {
 
 test('La elección se recuerda: sound off survives a reload and silences the activity', async ({ page }) => {
   await installFakeVoice(page);
-  await page.goto('/');
+  await gotoPractice(page);
   await page.getByTestId('sound-toggle').click();
   await expect(page.getByTestId('sound-toggle')).toHaveText('Sonido: no');
   await page.reload();

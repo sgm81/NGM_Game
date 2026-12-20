@@ -1,7 +1,7 @@
 import type { AttemptResult, Exercise } from '@nubo/shared-types';
 import type { Phrase } from './catalog';
 import type { Effects, Speaker } from './ports';
-import { feedbackPhrase, promptPhrase } from './phrases';
+import { acknowledgePhrase, feedbackPhrase, promptPhrase } from './phrases';
 
 export interface Narrator {
   /** An exercise is on screen (also when resuming). Reads its prompt after anything already being read. */
@@ -10,6 +10,13 @@ export interface Narrator {
   replay(exercise: Exercise): void;
   /** The child answered: effect plus correction. */
   answered(exercise: Exercise, result: AttemptResult): void;
+  /**
+   * Initial assessment: the child answered. A neutral thanks, the same for a hit and a miss: no
+   * effect, no solution.
+   */
+  acknowledged(): void;
+  /** Reads a phrase after anything already being read (welcome and end of the assessment). */
+  say(phrase: Phrase): void;
   /** Paused or hidden: silence now and forget what was pending. */
   stopped(): void;
   /** The activity finished: silence, then the completion effect once. */
@@ -70,6 +77,16 @@ export function createNarrator(deps: { speaker: Speaker; effects: Effects; enabl
       if (current?.kind === 'prompt') speaker.cancel();
       effects.play(result === 'correct' ? 'correct' : 'incorrect');
       enqueue({ kind: 'feedback', phrase: feedbackPhrase(exercise, result) });
+    },
+    acknowledged() {
+      if (!enabled) return;
+      queue = queue.filter((i) => i.kind !== 'prompt');
+      if (current?.kind === 'prompt') speaker.cancel();
+      enqueue({ kind: 'feedback', phrase: acknowledgePhrase() });
+    },
+    say(phrase) {
+      if (!enabled) return;
+      enqueue({ kind: 'feedback', phrase });
     },
     stopped() {
       silence();

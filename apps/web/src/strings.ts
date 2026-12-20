@@ -34,5 +34,17 @@ export const strings = {
   answered: 'Ejercicios contestados',
   startAnother: 'Empezar otra',
   unsaved: 'Guardando tu aventura… Lo intentamos de nuevo.',
+  /** Initial assessment (RF04). The title and text read together say the same as the spoken welcome. */
+  assessmentTitle: '¡Vamos a conocernos!',
+  assessmentText: 'Te voy a enseñar unos dibujos. Tú me dices cuántos hay.',
+  assessmentStart: 'Empezar',
+  assessmentListen: 'Escuchar',
+  /** Neutral thanks after every answer, right or wrong: the same text in both cases. */
+  assessmentThanks: '¡Gracias!',
+  assessmentNext: '¡Vamos con otro!',
+  assessmentProgress: (answered: number, total: number) => `Ejercicio ${Math.min(answered + 1, total)} de ${total}`,
+  assessmentDoneTitle: '¡Ya nos conocemos!',
+  assessmentDoneText: 'Ahora vamos a jugar.',
+  assessmentContinue: 'Jugar',
   notPersistent: 'Este navegador no puede guardar tu aventura: si recargas, empezaremos de nuevo.',
 } as const;

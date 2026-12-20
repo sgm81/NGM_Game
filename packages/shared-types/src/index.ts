@@ -128,8 +128,11 @@ export type ObjectiveId = `${Skill}-${ExerciseLevel}`;
 
 export type ObjectiveStatus = 'unassessed' | 'practicing' | 'low' | 'consolidated';
 
-/** `resume`: the recovery window of a prerequisite closed well and the child goes back to the original objective. */
-export type DecisionOutcome = 'consolidate' | 'stay' | 'remediate' | 'resume';
+/**
+ * `resume`: the recovery window of a prerequisite closed well and the child goes back to the original objective.
+ * `place`: the initial assessment placed a skill at its starting objective (RF04).
+ */
+export type DecisionOutcome = 'consolidate' | 'stay' | 'remediate' | 'resume' | 'place';
 
 /** What the adaptation decided when a window of five answers closed. */
 export interface Decision {

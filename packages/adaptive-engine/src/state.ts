@@ -15,6 +15,7 @@ import {
   parseObjective,
   prerequisiteOf,
 } from './objectives';
+import { placeSkills } from './assessment';
 import { RULE } from './rule';
 
 export function initialState(): AdaptiveState {
@@ -158,9 +159,22 @@ function isAdaptive(attempt: Attempt): boolean {
   return Boolean(attempt.skill) && Boolean(attempt.level);
 }
 
-/** State after replaying the attempts in order, ignoring duplicates and old attempts without skill. */
-export function deriveState(attempts: readonly Attempt[]): AdaptiveState {
+export interface DeriveOptions {
+  /** Answers of the completed initial assessment (RF04). They place the skills; they are not practice. */
+  assessment?: readonly Attempt[];
+}
+
+/**
+ * State after replaying the attempts in order, ignoring duplicates and old attempts without skill.
+ * The placement of the initial assessment sets the starting objective of each skill and is recorded
+ * among the decisions; it does not count in any window, answer total or status.
+ */
+export function deriveState(attempts: readonly Attempt[], options: DeriveOptions = {}): AdaptiveState {
   const state = initialState();
+  for (const decision of placeSkills(options.assessment ?? [])) {
+    state.skills[parseObjective(decision.next).skill].target = decision.next;
+    state.decisions.push(decision);
+  }
   const seen = new Set<string>();
   for (const attempt of [...attempts].sort(compareAttempts)) {
     if (seen.has(attempt.id) || !isAdaptive(attempt)) continue;

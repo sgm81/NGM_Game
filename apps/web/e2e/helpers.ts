@@ -34,9 +34,21 @@ export function readStore(page: Page) {
         request.onsuccess = () => resolve(request.result as T[]);
         request.onerror = () => reject(request.error);
       });
-    const result = { sessions: await all<unknown>('sessions'), attempts: await all<unknown>('attempts') };
+    const result = {
+      sessions: await all<unknown>('sessions'),
+      attempts: await all<unknown>('attempts'),
+      assessmentSessions: await all<unknown>('assessment-sessions'),
+      assessmentAttempts: await all<unknown>('assessment-attempts'),
+      progress: await all<unknown>('progress'),
+    };
     db.close();
-    return result as { sessions: StoredSession[]; attempts: StoredAttempt[] };
+    return result as {
+      sessions: StoredSession[];
+      attempts: StoredAttempt[];
+      assessmentSessions: StoredSession[];
+      assessmentAttempts: StoredAttempt[];
+      progress: Array<{ skills: Record<string, { target: string }>; decisions: Array<{ outcome: string; next: string; reason: string; attemptIds: string[] }> }>;
+    };
   });
 }
 
@@ -47,13 +59,74 @@ export async function expectSavedActiveMs(page: Page, activeMs: number) {
     .toBe(activeMs);
 }
 
+/** Writes one object into a store of the app's IndexedDB, as a test fixture. */
+async function seedStore(page: Page, store: string, value: unknown) {
+  await page.evaluate(
+    async ({ store: name, value: item }) => {
+      const open = indexedDB.open('nubo');
+      const db: IDBDatabase = await new Promise((resolve, reject) => {
+        open.onsuccess = () => resolve(open.result);
+        open.onerror = () => reject(open.error);
+      });
+      await new Promise<void>((resolve, reject) => {
+        const tx = db.transaction(name, 'readwrite');
+        tx.objectStore(name).put(item);
+        tx.oncomplete = () => resolve();
+        tx.onerror = () => reject(tx.error);
+      });
+      db.close();
+    },
+    { store, value },
+  );
+}
+
+/**
+ * Leaves the profile as if the initial assessment had already been finished, so tests of the
+ * practice start from its welcome. The app must have been opened once (it creates the database).
+ */
+export async function seedCompletedAssessment(page: Page) {
+  const at = '2026-01-01T09:50:00.000Z';
+  await seedStore(page, 'assessment-sessions', {
+    id: 'seeded-assessment',
+    status: 'completed',
+    activeMs: 180_000,
+    currentExercise: null,
+    phase: null,
+    exercisesPresented: 9,
+    attemptCount: 9,
+    pendingAttempt: null,
+    unansweredExerciseIds: [],
+    startedAt: at,
+    updatedAt: at,
+    completedAt: at,
+  });
+}
+
+/** Opens the app with a finished assessment, ready on the practice welcome. */
+export async function gotoPractice(page: Page) {
+  await page.goto('/');
+  await page.getByTestId('assessment-start').waitFor();
+  await seedCompletedAssessment(page);
+  await page.reload();
+  await page.getByTestId('start').waitFor();
+}
+
 /**
  * Installs a fake clock that only moves when a test calls `page.clock.runFor`.
  * Without pausing, Playwright's clock keeps ticking in real time between actions.
+ * The profile skips the assessment: it opens on the practice welcome.
  */
 export async function installPausedClock(page: Page) {
   await page.clock.install({ time: new Date('2026-01-01T10:00:00Z') });
+  await gotoPractice(page);
+  await page.clock.pauseAt(new Date('2026-01-01T10:00:01Z'));
+}
+
+/** Like `installPausedClock` but on a brand new profile: the first thing offered is the assessment. */
+export async function installPausedClockFresh(page: Page) {
+  await page.clock.install({ time: new Date('2026-01-01T10:00:00Z') });
   await page.goto('/');
+  await page.getByTestId('assessment-start').waitFor();
   await page.clock.pauseAt(new Date('2026-01-01T10:00:01Z'));
 }
 
@@ -72,17 +145,35 @@ export async function solutionOptionId(page: Page): Promise<string> {
   let found = '';
   await expect
     .poll(async () => {
-      const sessions = (await readStore(page)).sessions as unknown as Array<{
-        updatedAt: string;
+      // Practice or assessment: whichever saved session holds the exercise on screen.
+      const store = await readStore(page);
+      const sessions = [...store.sessions, ...store.assessmentSessions] as unknown as Array<{
         currentExercise: { id: string; solutionOptionId: string } | null;
       }>;
-      const latest = [...sessions].sort((a, b) => b.updatedAt.localeCompare(a.updatedAt))[0];
-      if (latest?.currentExercise?.id !== shown) return null;
-      found = latest.currentExercise.solutionOptionId;
+      const holder = sessions.find((s) => s.currentExercise?.id === shown);
+      if (!holder?.currentExercise) return null;
+      found = holder.currentExercise.solutionOptionId;
       return found;
     })
     .not.toBeNull();
   return found;
+}
+
+/** Skill and level of the exercise on screen, read from whichever saved session holds it. */
+export async function shownExercise(page: Page): Promise<{ id: string; skill: Skill; level: number }> {
+  const shown = await page.getByTestId('prompt').getAttribute('data-exercise-id');
+  let found: { id: string; skill: Skill; level: number } | null = null;
+  await expect
+    .poll(async () => {
+      const store = await readStore(page);
+      const sessions = [...store.sessions, ...store.assessmentSessions] as unknown as Array<{
+        currentExercise: { id: string; skill: Skill; level: number } | null;
+      }>;
+      found = sessions.find((x) => x.currentExercise?.id === shown)?.currentExercise ?? null;
+      return found !== null;
+    })
+    .toBe(true);
+  return found!;
 }
 
 /** Taps the correct option for the exercise on screen. */
@@ -126,7 +217,7 @@ export function pickExercise(
 export async function resumeWithExercise(page: Page, exercise: Exercise) {
   await page.clock.install({ time: new Date('2026-01-01T10:00:00Z') });
   await page.goto('/');
-  await page.getByTestId('start').waitFor();
+  await page.getByTestId('assessment-start').waitFor();
   const now = '2026-01-01T09:59:00.000Z';
   const session: ActivitySession = {
     id: 'seeded-session',

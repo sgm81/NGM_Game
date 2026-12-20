@@ -2,6 +2,7 @@ import { generateExercise } from '@nubo/exercise-generators';
 import type { Exercise } from '@nubo/shared-types';
 import { describe, expect, it } from 'vitest';
 import { createNarrator } from './narrator';
+import { assessmentDonePhrase, assessmentIntroPhrase } from './phrases';
 import { createFakeEffects, createFakeSpeaker } from './testing';
 
 const flush = () => new Promise((r) => setTimeout(r, 0));
@@ -126,5 +127,38 @@ describe('narrator', () => {
     narrator.unlock();
     expect(speaker.unlocked).toBe(1);
     expect(effects.unlocked).toBe(1);
+  });
+
+  it('Agradecimiento hablado tras un fallo: neutral thanks, no effect and no solution', async () => {
+    const { narrator, speaker, effects } = setup();
+    const e = addition10();
+    narrator.presented(e);
+    await flush();
+    narrator.acknowledged();
+    await flush();
+    expect(effects.played).toEqual([]);
+    expect(speaker.spokenText.at(-1)).toBe('¡Gracias! ¡Vamos con otro!');
+    expect(speaker.spokenText.join(' ')).not.toContain('diez');
+    expect(speaker.cancels).toBe(1); // the prompt being read was cut by the answer
+  });
+
+  it('Bienvenida hablada: says a phrase after what is being read, and respects the sound switch', async () => {
+    const { narrator, speaker } = setup();
+    narrator.say(assessmentIntroPhrase());
+    await flush();
+    expect(speaker.spokenText).toEqual(['¡Vamos a conocernos! Te voy a enseñar unos dibujos. Tú me dices cuántos hay.']);
+    speaker.finish();
+    narrator.setEnabled(false);
+    narrator.say(assessmentDonePhrase());
+    narrator.acknowledged();
+    await flush();
+    expect(speaker.spokenText).toHaveLength(1);
+  });
+
+  it('says the end of the assessment', async () => {
+    const { narrator, speaker } = setup();
+    narrator.say(assessmentDonePhrase());
+    await flush();
+    expect(speaker.spokenText).toEqual(['¡Ya nos conocemos! Ahora vamos a jugar.']);
   });
 });

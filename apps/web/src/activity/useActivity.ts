@@ -1,14 +1,18 @@
 import {
+  LOCAL_LEARNER_ID,
   createActivityMachine,
   elapsedActiveMs,
   ACTIVITY_DURATION_MS,
   type ActivityEvent,
   type ActivityMachine,
 } from '@nubo/exercise-engine';
+import { ASSESSMENT } from '@nubo/adaptive-engine';
 import type { ActivitySession } from '@nubo/shared-types';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createActor, type Actor, type SnapshotFrom } from 'xstate';
 import { createStorage, type StorageHandle } from '../storage';
+import type { ExerciseSource, SessionRepository } from '@nubo/exercise-engine';
+import { createAssessmentRuntime } from './assessment-runtime';
 import { browserClock } from './browser-clock';
 import { createAdaptiveRuntime, loadAdaptiveHistory, type AdaptiveRuntime } from './adaptive-runtime';
 import { bindVisibility } from './visibility';
@@ -19,6 +23,17 @@ export interface UseActivityOptions {
   /** Injected in tests. Defaults to IndexedDB with an in-memory fallback. */
   storage?: StorageHandle;
   feedbackMs?: number;
+  /**
+   * `practice` (default): the 10-minute activity. `assessment`: the initial assessment (RF04), its own
+   * short session with its own storage, closed by the number of exercises, not by the 10 minutes.
+   */
+  variant?: 'practice' | 'assessment';
+}
+
+/** What the activity machine needs from the variant being run. */
+interface Runtime {
+  repository: SessionRepository;
+  exerciseSource: ExerciseSource;
 }
 
 export interface ActivityView {
@@ -50,7 +65,8 @@ export function usableSession(saved: ActivitySession | null): ActivitySession | 
 export function useActivity(options: UseActivityOptions = {}): ActivityView {
   const [storage, setStorage] = useState<StorageHandle | null>(options.storage ?? null);
   const [restored, setRestored] = useState<ActivitySession | null | undefined>(undefined);
-  const [runtime, setRuntime] = useState<AdaptiveRuntime | null>(null);
+  const [runtime, setRuntime] = useState<Runtime | null>(null);
+  const variant = options.variant ?? 'practice';
   const [generation, setGeneration] = useState(0);
   const [snapshot, setSnapshot] = useState<ActivitySnapshot | null>(null);
   const [remainingMs, setRemainingMs] = useState(ACTIVITY_DURATION_MS);
@@ -62,10 +78,21 @@ export function useActivity(options: UseActivityOptions = {}): ActivityView {
     let cancelled = false;
     void (async () => {
       const handle = options.storage ?? (await createStorage());
-      const saved = await handle.repository.loadActive();
-      const history = await loadAdaptiveHistory(handle.repository);
+      let nextRuntime: Runtime;
+      let saved: ActivitySession | null;
+      if (variant === 'assessment') {
+        const assessment = handle.assessment;
+        if (!assessment) throw new Error('This storage has no assessment repository');
+        saved = await assessment.loadActive();
+        const attempts = (await assessment.loadAttempts(LOCAL_LEARNER_ID)).filter((a) => a.skill);
+        nextRuntime = createAssessmentRuntime(assessment, { attempts });
+      } else {
+        saved = await handle.repository.loadActive();
+        const history = await loadAdaptiveHistory(handle.repository, undefined, handle.assessment);
+        nextRuntime = createAdaptiveRuntime(handle.repository, history);
+      }
       if (cancelled) return;
-      setRuntime(createAdaptiveRuntime(handle.repository, history));
+      setRuntime(nextRuntime);
       setStorage(handle);
       setRestored(usableSession(saved));
     })();
@@ -85,7 +112,9 @@ export function useActivity(options: UseActivityOptions = {}): ActivityView {
         repository: runtime.repository,
         ids: { newId: () => crypto.randomUUID() },
       },
-      { feedbackMs: options.feedbackMs },
+      variant === 'assessment'
+        ? { feedbackMs: options.feedbackMs, durationMs: ASSESSMENT.maxActiveMs, maxExercises: ASSESSMENT.totalQuestions }
+        : { feedbackMs: options.feedbackMs },
     );
     const actor = createActor(machine, {
       clock: browserClock,
@@ -94,7 +123,9 @@ export function useActivity(options: UseActivityOptions = {}): ActivityView {
     actorRef.current = actor;
     const sub = actor.subscribe((s) => setSnapshot(s));
     const unbind = bindVisibility(document, (e) => actor.send(e));
-    const unsubscribeSync = storage.repository.subscribe((s) => setUnsaved(s.unsaved));
+    const unsubscribeSync = (variant === 'assessment' ? storage.assessment! : storage.repository).subscribe((s) =>
+      setUnsaved(s.unsaved),
+    );
     actor.start();
     setSnapshot(actor.getSnapshot());
 

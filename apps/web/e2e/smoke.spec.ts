@@ -1,5 +1,5 @@
 import { expect, test, type Locator } from '@playwright/test';
-import { solutionOptionId } from './helpers';
+import { gotoPractice, solutionOptionId } from './helpers';
 
 async function expectTouchTarget(locator: Locator) {
   const box = await locator.boundingBox();
@@ -8,8 +8,15 @@ async function expectTouchTarget(locator: Locator) {
   expect(box!.height).toBeGreaterThanOrEqual(44);
 }
 
-test('loads the app and shows the start button', async ({ page }) => {
+test('loads the app and shows the start button of the assessment on a first visit', async ({ page }) => {
   await page.goto('/');
+  await expect(page.getByRole('heading', { name: 'Nubo' })).toBeVisible();
+  await expect(page.getByTestId('assessment-start')).toBeVisible();
+  await expectTouchTarget(page.getByTestId('assessment-start'));
+});
+
+test('shows the start button of the practice once the assessment is done', async ({ page }) => {
+  await gotoPractice(page);
   await expect(page.getByRole('heading', { name: 'Nubo' })).toBeVisible();
   await expect(page.getByTestId('start')).toBeVisible();
   await expectTouchTarget(page.getByTestId('start'));
@@ -17,7 +24,7 @@ test('loads the app and shows the start button', async ({ page }) => {
 
 test('an activity shows one exercise with large touch targets', async ({ page }) => {
   await page.clock.install();
-  await page.goto('/');
+  await gotoPractice(page);
   await page.getByTestId('start').click();
   await expect(page.getByTestId('prompt')).toHaveText(/¿Cuánt(as|os) .+ hay\?/);
   await expect(page.getByTestId('remaining')).toContainText('10:00');
@@ -28,7 +35,7 @@ test('an activity shows one exercise with large touch targets', async ({ page })
 });
 
 test('controls have a visible focus indicator', async ({ page }) => {
-  await page.goto('/');
+  await gotoPractice(page);
   await page.getByTestId('start').focus();
   await page.keyboard.press('Shift+Tab');
   await page.keyboard.press('Tab');
@@ -41,7 +48,7 @@ test('controls have a visible focus indicator', async ({ page }) => {
 
 test('a correct answer shows a mark that is not only a color', async ({ page }) => {
   await page.clock.install();
-  await page.goto('/');
+  await gotoPractice(page);
   await page.getByTestId('start').click();
   await page.getByTestId(`option-${await solutionOptionId(page)}`).click();
   await expect(page.getByTestId('feedback')).toContainText('✓');
