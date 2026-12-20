@@ -59,7 +59,7 @@ function Progress({ item }: { item: ChallengeItem }) {
     return (
       <span role="img" aria-label={label} data-testid="for-you-stars" className="flex flex-wrap gap-1">
         {Array.from({ length: state.target }, (_, i) => (
-          <StarShape key={i} className={i < state.progress ? 'size-9' : 'size-9 opacity-30'} data-filled={i < state.progress} />
+          <StarShape key={i} className={i < state.progress ? 'size-8' : 'size-8 opacity-30'} data-filled={i < state.progress} />
         ))}
       </span>
     );
@@ -73,7 +73,7 @@ function Progress({ item }: { item: ChallengeItem }) {
       aria-valuemax={state.target}
       aria-valuenow={state.progress}
       data-testid="for-you-bar"
-      className="block h-5 w-full max-w-sm overflow-hidden rounded-pill border-2 border-gold-deep bg-snow"
+      className="block h-5 w-40 overflow-hidden rounded-pill border-2 border-gold-deep bg-snow"
     >
       <span className="block h-full bg-star" style={{ width: `${percent}%` }} />
     </span>
@@ -131,12 +131,12 @@ export function ForYouRow({ row, canSpeak, onHear }: { row: Row; canSpeak: boole
           {row.message}
         </p>
         {row.kind === 'challenge' && (
-          <>
+          <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
             <Progress item={row.item} />
             <span className="text-body text-ink-soft" data-testid="for-you-left">
               {row.left}
             </span>
-          </>
+          </div>
         )}
       </div>
       {canSpeak && (

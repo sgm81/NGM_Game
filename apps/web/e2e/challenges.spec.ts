@@ -40,6 +40,16 @@ async function openSection(page: Page, section: 'retos' | 'mensajes') {
   await expect(page.getByTestId(section === 'retos' ? 'challenges-view' : 'messages-view')).toBeVisible();
 }
 
+/** The voice ends phrases on the paused page clock: let it run in small steps until the phrase has been read. */
+async function expectSpoken(page: Page, phrase: string) {
+  await expect
+    .poll(async () => {
+      await settleVoice(page, 200);
+      return spoken(page);
+    })
+    .toContain(phrase);
+}
+
 /** After a reload with a finished activity saved, the finish screen comes first: go on to the welcome. */
 async function toWelcome(page: Page) {
   await page.getByTestId('finished').waitFor();
@@ -83,12 +93,10 @@ test.describe('challenges and messages (RF13, RF14)', () => {
     await expect(page.getByTestId('for-you-message')).toContainText('¡Qué bien bailas!');
     await expect(page.getByTestId('for-you-challenge')).toContainText('¡Tres días con Nubo!');
     await expect(page.getByTestId('for-you-left')).toHaveText('Te faltan tres días.');
-    await settleVoice(page);
-    expect(await spoken(page)).toContain('¡Qué bien bailas!');
+    await expectSpoken(page, '¡Qué bien bailas!');
     // the speaker reads the challenge on demand
     await page.getByTestId('for-you-speaker-challenge').click();
-    await settleVoice(page);
-    expect(await spoken(page)).toContain('¡Tres días con Nubo! Te faltan tres días.');
+    await expectSpoken(page, '¡Tres días con Nubo! Te faltan tres días.');
     await expect(page.getByTestId('start')).toBeVisible();
 
     // nothing in the exercise, and what was set is still there after a reload
@@ -119,8 +127,7 @@ test.describe('challenges and messages (RF13, RF14)', () => {
     const celebration = page.getByTestId('for-you-celebration');
     await expect(celebration).toContainText('¡Lo conseguiste!');
     await expect(celebration).toContainText('¡Un día de baile!');
-    await settleVoice(page, 1500);
-    expect(await spoken(page)).toContain('¡Lo conseguiste! ¡Un día de baile!');
+    await expectSpoken(page, '¡Lo conseguiste! ¡Un día de baile!');
     // 1 answer + 1 first try + 5 for the activity, and nothing for the challenge
     await expect(page.getByTestId('stars-balance')).toHaveText('Ahora tienes 7 estrellas.');
 
