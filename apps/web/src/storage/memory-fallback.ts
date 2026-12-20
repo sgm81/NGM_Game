@@ -5,11 +5,13 @@ import type { ActivitySession, Attempt, LearnerProgress } from '@nubo/shared-typ
 /** Used when IndexedDB is unavailable. Works for the visit but is lost on reload. */
 export class InMemoryRepository implements SessionRepository, LearnerStore, SessionHistory {
   private session: ActivitySession | null = null;
+  private readonly sessions = new Map<string, ActivitySession>();
   private readonly progress = new Map<string, LearnerProgress>();
   readonly attempts = new Map<string, Attempt>();
 
   async saveSession(session: ActivitySession): Promise<void> {
     this.session = structuredClone(session);
+    this.sessions.set(session.id, structuredClone(session));
   }
 
   async recordAttempt(attempt: Attempt): Promise<void> {
@@ -21,7 +23,7 @@ export class InMemoryRepository implements SessionRepository, LearnerStore, Sess
   }
 
   async loadSessions(): Promise<ActivitySession[]> {
-    return this.session ? [structuredClone(this.session)] : [];
+    return [...this.sessions.values()].map((s) => structuredClone(s));
   }
 
   async loadAttempts(learnerId: string): Promise<Attempt[]> {

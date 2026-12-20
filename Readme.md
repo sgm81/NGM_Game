@@ -42,6 +42,7 @@ Cada vez que la CI pasa en `main`, el flujo `Deploy` publica la app en **https:/
 | `packages/exercise-generators/` | Generadores de ejercicios (contar, comparar, sumar): puros, deterministas por semilla y validados. Sin React, DOM ni almacenamiento |
 | `packages/exercise-renderers/` | Escenas SVG de cada plantilla y los objetos y fondos de los cuatro temas. Dibuja un ejercicio solo a partir de sus parámetros |
 | `packages/adaptive-engine/` | Regla de adaptación de dificultad y progreso por objetivo: puros y deterministas. Sin React, DOM ni almacenamiento |
+| `packages/points-engine/` | Estrellas: reglas de ganancia, libro de movimientos y saldo, catálogo del Camerino y compra: puros y deterministas. Sin React, DOM ni almacenamiento |
 | `packages/audio-engine/` | Voz y efectos: catálogo de fragmentos, frases de enunciados y correcciones, narrador (cola de lectura) y reproductores de navegador (Web Speech y Web Audio) inyectables. Sin React ni DOM |
 | `packages/exercise-engine/` | Máquina de estados de la sesión y reloj de tiempo activo. Sin dependencias de React ni de almacenamiento |
 | `packages/shared-types/` | Tipos compartidos por el motor y la aplicación |
@@ -84,7 +85,7 @@ La regla (`RULE_V1`, versión 1) evalúa cada objetivo en ventanas de **cinco re
 | 2 o 3 | Se sigue en el mismo objetivo con ejemplos nuevos |
 | 0 o 1 | Se practica el prerrequisito durante cinco ejercicios del turno de la habilidad (ventana de recuperación propia, aunque el prerrequisito ya tuviera respuestas abiertas) y se marca que hace falta una explicación visual (aún no se muestra). Sin prerrequisito, se sigue en el mismo objetivo |
 
-Al cerrarse la ventana de recuperación, con 2 o más aciertos en el prerrequisito se vuelve al objetivo que la provocó; con 0 o 1 se aplica la misma regla al prerrequisito. Cada decisión se guarda con su motivo en castellano, los cinco intentos de la ventana y la versión de la regla. El progreso (objetivos consolidados sobre objetivos definidos, p. ej. «2 de 6», con el detalle de cada objetivo) se guarda en IndexedDB (almacén `progress`; la base de datos va por la versión 3) y se recalcula al arrancar si cambia la versión de la regla.
+Al cerrarse la ventana de recuperación, con 2 o más aciertos en el prerrequisito se vuelve al objetivo que la provocó; con 0 o 1 se aplica la misma regla al prerrequisito. Cada decisión se guarda con su motivo en castellano, los cinco intentos de la ventana y la versión de la regla. El progreso (objetivos consolidados sobre objetivos definidos, p. ej. «2 de 6», con el detalle de cada objetivo) se guarda en IndexedDB (almacén `progress`; la base de datos va por la versión 4) y se recalcula al arrancar si cambia la versión de la regla.
 
 ## Primer arranque: diagnóstico inicial
 
@@ -99,9 +100,18 @@ Durante el diagnóstico la corrección es siempre «¡Gracias! ¡Vamos con otro!
 Un enlace pequeño «Familia» en las pantallas de bienvenida y de pausa lleva al panel (`#/familia`). Antes de ver nada hay que contestar una multiplicación para adultos (p. ej. 7 × 8) en un campo numérico: sin PIN ni contraseña, otra pregunta distinta tras cada fallo y sin bloqueo. Es una barrera para que una niña de 5 años no entre sin querer, **no seguridad real**. Cualquier ruta directa (`#/familia/progreso`, `#/familia/calendario`) también pregunta, el acceso dura solo mientras el panel está abierto y, si se llega a él en pleno ejercicio, la actividad se pausa sin perder tiempo ni respuestas.
 
 - **Progreso** (RF10): objetivos por habilidad con su estado (Sin evaluar, En práctica, Rendimiento bajo, Consolidado; cada uno con su icono y texto), «N de 6 objetivos consolidados», y por objetivo las respuestas, los aciertos al primer intento, la última práctica y la última decisión con su motivo; además, la colocación del diagnóstico inicial.
+- **Estrellas** (RF15): el saldo y cada movimiento (día, concepto, variación y saldo resultante), del más reciente al más antiguo. Solo lectura.
 - **Calendario** (RF09): mes y semana de lunes a domingo en hora local, con días «Hecho» y «Pendiente» y, al elegir un día, programa (Matemáticas), duración activa, intentos y aciertos, o «Ese día no hubo sesiones». «Pendiente» es un día pasado o de hoy, desde el primer uso, sin ninguna actividad completada (la configuración de días llegará con RF11).
 
 Es de solo lectura, funciona sin conexión y se calcula desde los intentos y sesiones locales. Fuera de alcance por ahora: repetir el diagnóstico, varios alumnos, exportar datos.
+
+## Estrellas y Camerino (RF15)
+
+La práctica da **estrellas**, que nunca se pierden por fallar: **1 por cada ejercicio respondido, 1 más si se acierta a la primera y 5 al completar una actividad de 10 minutos** (el diagnóstico no da estrellas). Las reglas viven en un módulo puro, `packages/points-engine` (`rules.ts`, `ledger.ts`, `shop.ts`, catálogo en `catalog.ts`), sin React ni IndexedDB. Las estrellas ganadas **se derivan** de los intentos y sesiones guardados (mismos datos, mismo resultado, cada movimiento con id estable, nada se cuenta dos veces al recargar); solo se guardan las compras y lo que lleva puesto cada personaje (almacenes `purchases` y `wardrobe`, IndexedDB versión 4, que solo añade almacenes).
+
+Desde la bienvenida y desde la pantalla de actividad completada (nunca durante un ejercicio, la pausa ni el diagnóstico) un botón «Camerino» (`#/camerino`, cargado de forma diferida) lleva a un catálogo de objetos originales con precio: colores de tutú, pasadores y corona de flores y colores de zapatillas para la bailarina, y colores de lazo, tiara y estrellita para Nubo. Un toque compra y equipa (otro quita); lo equipado se ve en todas las pantallas. **Una compra sin saldo suficiente no se registra** y solo muestra un mensaje amable («Aún te faltan 4 estrellas. ¡Con otra actividad lo consigues!»). Los objetos son solo virtuales: ni dinero, ni enlaces. En el panel de la familia, la sección «Estrellas» lista el libro de movimientos.
+
+> **Pendiente de validar:** la regla de ganancia (+1, +1, +5) y los precios son una decisión de producto provisional; un especialista en pedagogía debe revisarla (por ejemplo, que sumar por responder no anime a contestar sin pensar). Los valores están en `packages/points-engine/src/rules.ts` y `catalog.ts`.
 
 ## Ejercicios generados
 

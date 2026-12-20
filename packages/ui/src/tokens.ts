@@ -20,6 +20,8 @@ export const colors = {
   focus: '#FF9F1C',
   'circus-berry': '#A01E5A',
   'circus-cream': '#F3E3C3',
+  mint: '#9BE3C8',
+  sky: '#9CCBF7',
 } as const;
 
 export const radii = {

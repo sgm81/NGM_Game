@@ -1,8 +1,9 @@
+import type { Purchase, Wardrobe } from '@nubo/points-engine';
 import type { ActivitySession, Attempt, LearnerProgress } from '@nubo/shared-types';
 import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
 
 export const DB_NAME = 'nubo';
-export const DB_VERSION = 3;
+export const DB_VERSION = 4;
 
 export interface NuboDB extends DBSchema {
   sessions: {
@@ -32,6 +33,18 @@ export interface NuboDB extends DBSchema {
     value: Attempt;
     indexes: { 'by-session': string };
   };
+  /** Costume purchases: the spending side of the stars ledger (version 4). Earnings are derived, not stored. */
+  purchases: {
+    key: string;
+    value: Purchase;
+    /** Unique: an item is bought once, even from two tabs. */
+    indexes: { 'by-item': string };
+  };
+  /** What the companion and Nubo wear, per learner (version 4). */
+  wardrobe: {
+    key: string;
+    value: Wardrobe;
+  };
 }
 
 export type NuboDatabase = IDBPDatabase<NuboDB>;
@@ -58,6 +71,12 @@ export function openNuboDb(name: string = DB_NAME): Promise<NuboDatabase> {
         sessions.createIndex('by-updated', 'updatedAt');
         const attempts = db.createObjectStore('assessment-attempts', { keyPath: 'id' });
         attempts.createIndex('by-session', 'sessionId');
+      }
+      if (oldVersion < 4) {
+        // Only adds stores: nothing stored before is read, moved or changed.
+        const purchases = db.createObjectStore('purchases', { keyPath: 'id' });
+        purchases.createIndex('by-item', 'itemId', { unique: true });
+        db.createObjectStore('wardrobe', { keyPath: 'learnerId' });
       }
     },
   });

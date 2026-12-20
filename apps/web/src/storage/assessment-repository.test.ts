@@ -64,7 +64,7 @@ describe('IndexedDB upgrade from version 2 to 3 (Actualización con datos)', () 
   it('keeps sessions, attempts and progress and adds empty assessment stores', async () => {
     await createV2('assessment-migrate');
     const db = await openNuboDb('assessment-migrate');
-    expect(db.version).toBe(3);
+    expect(db.version).toBe(4);
     const practice = new IndexedDbRepository(db);
     expect((await practice.loadActive())?.id).toBe('practice-1');
     expect((await practice.loadAttempts('local')).map((a) => a.id).sort()).toEqual(['p1', 'p2']);

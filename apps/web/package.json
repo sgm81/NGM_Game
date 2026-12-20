@@ -19,6 +19,7 @@
     "@nubo/exercise-engine": "workspace:*",
     "@nubo/exercise-generators": "workspace:*",
     "@nubo/exercise-renderers": "workspace:*",
+    "@nubo/points-engine": "workspace:*",
     "@nubo/shared-types": "workspace:*",
     "@nubo/ui": "workspace:*",
     "idb": "^8.0.4",

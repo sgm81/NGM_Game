@@ -2,6 +2,7 @@ import { IndexedDbAssessmentRepository, InMemoryAssessmentRepository } from './a
 import { openNuboDb } from './db';
 import { IndexedDbRepository } from './indexeddb-repository';
 import { InMemoryRepository } from './memory-fallback';
+import { IndexedDbWardrobeRepository, InMemoryWardrobeRepository, type WardrobeRepository } from './wardrobe-repository';
 import { ResilientRepository, type ResilientOptions } from './resilient-repository';
 
 export { ResilientRepository, type SyncState } from './resilient-repository';
@@ -13,11 +14,15 @@ export {
   type AssessmentRepository,
 } from './assessment-repository';
 
+export { IndexedDbWardrobeRepository, InMemoryWardrobeRepository, type WardrobeRepository } from './wardrobe-repository';
+
 export interface StorageHandle {
   /** Practice: activities, attempts and progress. */
   repository: ResilientRepository;
   /** Initial assessment: its own sessions and answers. Absent in tests that only exercise practice. */
   assessment?: ResilientRepository;
+  /** Stars shop: purchases and what is worn. Absent in tests that do not use it. */
+  wardrobe?: WardrobeRepository;
   /** False when IndexedDB is unavailable and data will not survive a reload. */
   persistent: boolean;
 }
@@ -30,6 +35,7 @@ export async function createStorage(options: ResilientOptions = {}): Promise<Sto
     return {
       repository: new ResilientRepository(new IndexedDbRepository(db), options),
       assessment: new ResilientRepository(new IndexedDbAssessmentRepository(db), options),
+      wardrobe: new IndexedDbWardrobeRepository(db),
       persistent: true,
     };
   } catch {
@@ -37,6 +43,7 @@ export async function createStorage(options: ResilientOptions = {}): Promise<Sto
     return {
       repository: new ResilientRepository(memory, options),
       assessment: new ResilientRepository(new InMemoryAssessmentRepository(memory), options),
+      wardrobe: new InMemoryWardrobeRepository(),
       persistent: false,
     };
   }

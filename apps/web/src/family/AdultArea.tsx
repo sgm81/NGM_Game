@@ -3,11 +3,13 @@ import { useEffect, useState } from 'react';
 import type { StorageHandle } from '../storage';
 import { AdultGate } from './AdultGate';
 import { CalendarView } from './CalendarView';
+import { StarsView } from './StarsView';
 import { loadPanelData, type PanelData } from './panel-data';
 import { ProgressView } from './ProgressView';
 import { progressView } from './progress-view';
 import { familyHref, leaveFamily, type Section } from './route';
 import { family } from './strings';
+import { starsPanel } from '../wardrobe/strings';
 
 export interface AdultAreaProps {
   storage: StorageHandle;
@@ -62,7 +64,7 @@ function Unlocked({ storage, section, now }: { storage: StorageHandle; section: 
   return (
     <>
       <nav aria-label={family.nav} className="flex gap-2">
-        {(['progreso', 'calendario'] as const).map((s) => (
+        {(['progreso', 'calendario', 'estrellas'] as const).map((s) => (
           <a
             key={s}
             href={familyHref(s)}
@@ -73,7 +75,7 @@ function Unlocked({ storage, section, now }: { storage: StorageHandle; section: 
               (section === s ? 'bg-ink text-snow' : 'bg-snow text-ink')
             }
           >
-            {s === 'progreso' ? family.progress : family.calendar}
+            {s === 'progreso' ? family.progress : s === 'calendario' ? family.calendar : starsPanel.title}
           </a>
         ))}
       </nav>
@@ -88,10 +90,15 @@ function Unlocked({ storage, section, now }: { storage: StorageHandle; section: 
             <h2 className="m-0 text-prompt font-semibold">{family.progress}</h2>
             <ProgressView view={progressView(data.state)} hasPractice={data.attempts.length > 0} />
           </>
-        ) : (
+        ) : section === 'calendario' ? (
           <>
             <h2 className="m-0 text-prompt font-semibold">{family.calendar}</h2>
             <CalendarView data={data} now={now} />
+          </>
+        ) : (
+          <>
+            <h2 className="m-0 text-prompt font-semibold">{starsPanel.title}</h2>
+            <StarsView data={data} />
           </>
         )}
       </Panel>
