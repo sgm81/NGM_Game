@@ -41,12 +41,25 @@ function reasonFor(
   correct: number,
   outcome: Decision['outcome'],
   next: ObjectiveId,
+  review = false,
 ): string {
   const head = `${RULE.windowSize} respuestas de ${objectiveName(objective)} con ${correct} ${
     correct === 1 ? 'acierto' : 'aciertos'
   } al primer intento`;
   let tail: string;
-  if (outcome === 'consolidate') {
+  if (review) {
+    // The objective was practised as a review (a lower level, or a prerequisite being
+    // recovered by another skill): the skill keeps its own target.
+    const result =
+      outcome === 'consolidate'
+        ? 'consolidado como repaso'
+        : outcome === 'stay'
+          ? 'repaso con resultado intermedio'
+          : 'repaso con pocos aciertos';
+    tail = `: ${result}. La habilidad sigue en ${objectiveName(next)}.${
+      outcome === 'remediate' ? ' Hace falta una explicación visual.' : ''
+    }`;
+  } else if (outcome === 'consolidate') {
     tail =
       next === objective
         ? `: consolidado. Sigue en ${objectiveName(next)}, el nivel más alto.`
@@ -108,9 +121,13 @@ function closeObjectiveWindow(state: AdaptiveState, attempt: Attempt, id: Object
   const own = state.skills[skill];
   const prerequisite = prerequisiteOf(id);
   let next: ObjectiveId = id;
+  const review = own.target !== id;
 
   // The skill's own target.
-  if (own.target === id) {
+  if (review) {
+    // Where the skill really continues: its recovery prerequisite, if any, or its target.
+    next = nextObjective(state, skill);
+  } else {
     if (outcome === 'consolidate') {
       const upper = nextLevelOf(id);
       if (upper) own.target = upper;
@@ -133,7 +150,7 @@ function closeObjectiveWindow(state: AdaptiveState, attempt: Attempt, id: Object
     outcome,
     next,
     needsExplanation: outcome === 'remediate',
-    reason: reasonFor(id, hits, outcome, next),
+    reason: reasonFor(id, hits, outcome, next, review),
     decidedAt: attempt.submittedAt,
   };
   objective.lastDecision = decision;
