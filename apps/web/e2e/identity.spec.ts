@@ -5,6 +5,7 @@ import {
   TABLET,
   answerCorrectly,
   answerWrongly,
+  installFakeVoice,
   solutionOptionId,
   startActivity,
 } from './helpers';
@@ -148,6 +149,7 @@ test.describe('decorations stay in the safe zone', () => {
   for (const [name, size] of [['1280×800', DESKTOP], ['820×1180', TABLET]] as const) {
     test(`islands and clouds never touch the content at ${name}`, async ({ page }) => {
       await page.setViewportSize(size);
+      await installFakeVoice(page);
       await startActivity(page);
       await answerWrongly(page); // the tallest state: feedback and Pause both visible
       await expect(page.getByTestId('feedback')).toBeVisible();

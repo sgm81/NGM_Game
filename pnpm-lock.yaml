@@ -16,6 +16,9 @@ importers:
       '@nubo/adaptive-engine':
         specifier: workspace:*
         version: link:../../packages/adaptive-engine
+      '@nubo/audio-engine':
+        specifier: workspace:*
+        version: link:../../packages/audio-engine
       '@nubo/exercise-engine':
         specifier: workspace:*
         version: link:../../packages/exercise-engine
@@ -89,6 +92,25 @@ importers:
 
   packages/adaptive-engine:
     dependencies:
+      '@nubo/shared-types':
+        specifier: workspace:*
+        version: link:../shared-types
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.8
+        version: 22.20.8
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/node@22.20.8)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)
+
+  packages/audio-engine:
+    dependencies:
+      '@nubo/exercise-generators':
+        specifier: workspace:*
+        version: link:../exercise-generators
       '@nubo/shared-types':
         specifier: workspace:*
         version: link:../shared-types

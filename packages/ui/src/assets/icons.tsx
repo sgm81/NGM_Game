@@ -57,3 +57,25 @@ export function StarShape({ className, ...rest }: IconProps) {
     </svg>
   );
 }
+
+/** Loudspeaker; with sound waves when `waves` is true, with a slash when it is false (shape, not only color). */
+export function SpeakerIcon({ waves = true, ...rest }: IconProps & { waves?: boolean }) {
+  return (
+    <svg viewBox="0 0 40 40" aria-hidden="true" data-icon={waves ? 'speaker' : 'speaker-off'} {...rest}>
+      <path
+        d="M6 15 H12 L21 7 V33 L12 25 H6 Z"
+        strokeWidth="2.5"
+        strokeLinejoin="round"
+        style={{ ...fill('gold'), ...stroke('ink') }}
+      />
+      {waves ? (
+        <g fill="none" strokeWidth="3" strokeLinecap="round" style={stroke('ink')}>
+          <path d="M26 14 Q30 20 26 26" />
+          <path d="M30 9 Q38 20 30 31" />
+        </g>
+      ) : (
+        <path d="M27 14 L37 26 M37 14 L27 26" fill="none" strokeWidth="3.5" strokeLinecap="round" style={stroke('ink')} />
+      )}
+    </svg>
+  );
+}

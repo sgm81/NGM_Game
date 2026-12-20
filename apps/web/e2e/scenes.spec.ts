@@ -5,6 +5,7 @@ import {
   TABLET,
   answerCorrectly,
   answerWrongly,
+  installFakeVoice,
   readStore,
   solutionOptionId,
   startActivity,
@@ -160,6 +161,7 @@ for (const [name, size] of [['1280×800', DESKTOP], ['820×1180', TABLET]] as co
   test(`nothing leaves the screen or overlaps in 20 exercises of each template at ${name}`, async ({ page }) => {
     test.setTimeout(120_000);
     await page.setViewportSize(size);
+    await installFakeVoice(page); // the speaker button is part of the layout
     await startActivity(page);
     const seen: Record<string, number> = {};
     for (let i = 0; i < 60; i++) {

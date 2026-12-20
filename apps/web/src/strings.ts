@@ -21,6 +21,9 @@ export const strings = {
   /** Gentle encouragement that also tells the right answer (RF07: never punishment). */
   incorrect: (answer: string) => `¡Casi! Era el ${answer}.`,
   groupName: { left: 'grupo de la izquierda', right: 'grupo de la derecha' },
+  listenAgain: 'Escuchar otra vez',
+  soundOn: 'Sonido: sí',
+  soundOff: 'Sonido: no',
   optionCorrect: 'Respuesta correcta',
   optionSolution: 'Esta era la respuesta',
   optionWrong: 'Lo intentamos otra vez',
