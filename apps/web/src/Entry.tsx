@@ -6,6 +6,7 @@ import { AssessmentScreen } from './activity/AssessmentScreen';
 import { Shell } from './activity/Shell';
 import { useRoute } from './family/route';
 import { ChallengesProvider } from './challenges/ChallengesProvider';
+import { DiplomasProvider } from './diplomas/DiplomasProvider';
 import { WardrobeProvider } from './wardrobe/WardrobeProvider';
 import { createStorage, type StorageHandle } from './storage';
 import { strings } from './strings';
@@ -14,6 +15,8 @@ import { strings } from './strings';
 const AdultArea = lazy(() => import('./family/AdultArea'));
 // So is the dressing room (RF15), a screen of the child's reached from the welcome and finish screens.
 const Camerino = lazy(() => import('./wardrobe/Camerino'));
+// And «Mis diplomas» (RF16), the child's gallery, reached from the same two screens.
+const DiplomasGallery = lazy(() => import('./diplomas/DiplomasGallery'));
 
 export type EntryMode = 'assessment' | 'practice';
 
@@ -89,19 +92,26 @@ export function Entry(props: EntryProps) {
   return (
     <WardrobeProvider storage={state.storage}>
       <ChallengesProvider storage={state.storage} now={now}>
-        <div className="contents" inert={covered} aria-hidden={covered || undefined}>
-          {screen}
-        </div>
-        {route.kind === 'family' && (
-          <Suspense fallback={null}>
-            <AdultArea storage={state.storage} section={route.section} now={now} />
-          </Suspense>
-        )}
-        {route.kind === 'wardrobe' && (
-          <Suspense fallback={null}>
-            <Camerino />
-          </Suspense>
-        )}
+        <DiplomasProvider storage={state.storage}>
+          <div className="contents" inert={covered} aria-hidden={covered || undefined}>
+            {screen}
+          </div>
+          {route.kind === 'family' && (
+            <Suspense fallback={null}>
+              <AdultArea storage={state.storage} section={route.section} subject={route.subject} now={now} />
+            </Suspense>
+          )}
+          {route.kind === 'wardrobe' && (
+            <Suspense fallback={null}>
+              <Camerino />
+            </Suspense>
+          )}
+          {route.kind === 'diplomas' && (
+            <Suspense fallback={null}>
+              <DiplomasGallery />
+            </Suspense>
+          )}
+        </DiplomasProvider>
       </ChallengesProvider>
     </WardrobeProvider>
   );

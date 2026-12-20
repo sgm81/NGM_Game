@@ -1,21 +1,34 @@
 import { useSyncExternalStore } from 'react';
 
-export type Section = 'progreso' | 'calendario' | 'estrellas' | 'retos' | 'mensajes';
-const SECTIONS: readonly Section[] = ['calendario', 'estrellas', 'retos', 'mensajes'];
-export type Route = { kind: 'child' } | { kind: 'wardrobe' } | { kind: 'family'; section: Section };
+export type Section = 'progreso' | 'calendario' | 'estrellas' | 'retos' | 'mensajes' | 'diplomas' | 'recursos';
+const SECTIONS: readonly Section[] = ['calendario', 'estrellas', 'retos', 'mensajes', 'diplomas', 'recursos'];
+export type Route =
+  | { kind: 'child' }
+  | { kind: 'wardrobe' }
+  | { kind: 'diplomas' }
+  | { kind: 'family'; section: Section; subject?: string };
 
 /** The dressing room (RF15), a screen of the child's, reached from the welcome and the finish screens only. */
 export const WARDROBE_HASH = '#/camerino';
+/** «Mis diplomas» (RF16), the gallery of the child, reached from the same two screens. */
+export const DIPLOMAS_HASH = '#/diplomas';
 
-/** `#/familia` and `#/familia/<section>` belong to the adult panel; anything else is the child's. */
+/**
+ * `#/familia`, `#/familia/<sección>` and `#/familia/<diplomas|recursos>/<materia>` belong to the adult panel;
+ * `#/camerino` and `#/diplomas` are the child's own layers; anything else is the child's activity screen.
+ */
 export function parseRoute(hash: string): Route {
   if (/^#\/camerino\/?$/.test(hash)) return { kind: 'wardrobe' };
-  const match = /^#\/familia(?:\/([^/?]*))?\/?$/.exec(hash);
+  if (/^#\/diplomas\/?$/.test(hash)) return { kind: 'diplomas' };
+  const match = /^#\/familia(?:\/([^/?]*)(?:\/([a-z0-9-]+))?)?\/?$/.exec(hash);
   if (!match) return /^#\/familia(?:\/|$)/.test(hash) ? { kind: 'family', section: 'progreso' } : { kind: 'child' };
-  return { kind: 'family', section: SECTIONS.includes(match[1] as Section) ? (match[1] as Section) : 'progreso' };
+  const section = SECTIONS.find((s) => s === match[1]) ?? 'progreso';
+  const subject = match[2];
+  return subject && (section === 'diplomas' || section === 'recursos') ? { kind: 'family', section, subject } : { kind: 'family', section };
 }
 
-export const familyHref = (section: Section = 'progreso') => `#/familia/${section}`;
+export const familyHref = (section: Section = 'progreso', subject?: string) =>
+  `#/familia/${section}${subject && (section === 'diplomas' || section === 'recursos') ? `/${subject}` : ''}`;
 
 function subscribe(onChange: () => void) {
   window.addEventListener('hashchange', onChange);

@@ -1,0 +1,91 @@
+import type { GeneralGuide, ObjectiveGuide } from './types';
+
+/** Written guidance for the adult (RF16). Original text; no links and no third-party content. */
+export const MATHS_GUIDES: readonly ObjectiveGuide[] = [
+  {
+    objective: 'counting-1',
+    title: 'Contar hasta 5',
+    practises: 'Contar objetos uno a uno, tocando cada uno una sola vez, y decir cuántos hay en total. Es la base de todo lo demás.',
+    helpAtHome: [
+      'Contad juntos cosas del día a día: cubiertos en la mesa, zapatos en la puerta, dedos de una mano.',
+      'Pedidle que señale cada objeto al contarlo. Si se salta uno, empezad de nuevo sin regañar.',
+      'Después de contar, preguntad «¿cuántos hay?»: el último número que dice es el total.',
+    ],
+    watchFor: 'Si cuenta bien pero responde con el último número que ha tocado sin pensar, o si cambia el total al recolocar los objetos, conviene repetir con cantidades pequeñas.',
+  },
+  {
+    objective: 'counting-2',
+    title: 'Contar hasta 10',
+    practises: 'Contar grupos algo mayores sin perder la cuenta, organizando lo que ya ha contado.',
+    helpAtHome: [
+      'Colocad los objetos en fila o en grupos de cinco: es más fácil no repetir ni saltarse ninguno.',
+      'Contad cosas que se pueden mover y apartad cada una al contarla.',
+      'Cantad o recitad la serie del uno al diez antes de empezar a contar objetos.',
+    ],
+    watchFor: 'Es normal que se confunda a partir del siete u ocho. Si ocurre a menudo, practicad con hasta seis y subid poco a poco.',
+  },
+  {
+    objective: 'comparison-1',
+    title: 'Comparar cantidades pequeñas',
+    practises: 'Decidir en qué grupo hay más cuando las cantidades son pequeñas y muy distintas.',
+    helpAtHome: [
+      'Repartid dos montones de piezas y preguntad «¿dónde hay más?». Después contadlos para comprobarlo.',
+      'Emparejad los objetos de uno en uno entre los dos grupos: el que sobra es el que tiene más.',
+      'Usad palabras como «más», «menos» e «igual» al hablar de la merienda o los juguetes.',
+    ],
+    watchFor: 'Si elige el grupo que ocupa más espacio aunque tenga menos elementos, animadle a contar en vez de fijarse en el tamaño.',
+  },
+  {
+    objective: 'comparison-2',
+    title: 'Comparar cantidades parecidas',
+    practises: 'Comparar grupos con poca diferencia, donde ya no basta con mirar: hay que contar.',
+    helpAtHome: [
+      'Haced dos filas con una diferencia de uno o dos objetos y dejad que averigüe cuál tiene más.',
+      'Variad la colocación: juntos, separados, en filas o esparcidos, y comprobad que el resultado no cambia.',
+      'Si duda, proponedle contar cada grupo en voz alta.',
+    ],
+    watchFor: 'Si falla solo cuando la diferencia es de uno, es una señal normal de que está aprendiendo a contar con más cuidado.',
+  },
+  {
+    objective: 'addition-1',
+    title: 'Sumas con apoyo visual (hasta 5)',
+    practises: 'Juntar dos grupos pequeños y averiguar cuántos hay en total, viendo los objetos.',
+    helpAtHome: [
+      'Con piezas o dedos, formad un grupo, añadid otro y contad todo desde el principio.',
+      'Contad en voz alta: «dos y tres… uno, dos, tres, cuatro, cinco».',
+      'Inventad historias breves: «Tienes dos globos y te regalan uno más, ¿cuántos tienes?».',
+    ],
+    watchFor: 'Al principio es normal contar todo desde el uno. No hace falta adelantarle trucos: llegará a seguir contando desde el primer grupo por sí misma.',
+  },
+  {
+    objective: 'addition-2',
+    title: 'Sumas con apoyo visual (hasta 10)',
+    practises: 'Sumar grupos mayores, con totales de hasta diez, apoyándose en lo que ve.',
+    helpAtHome: [
+      'Usad las dos manos: cada dedo es una unidad y el total se ve al momento.',
+      'Probad a tapar uno de los grupos y preguntad cuántos había en cada parte.',
+      'Jugad a «formar el diez»: dado un grupo, cuántos faltan para llegar a diez.',
+    ],
+    watchFor: 'Si el total le sale bien con objetos a la vista y mal de memoria, es lo esperado: mantened el apoyo visual un tiempo más.',
+  },
+];
+
+export const MATHS_GENERAL: readonly GeneralGuide[] = [
+  {
+    id: 'acompanar',
+    title: 'Cómo acompañar una actividad',
+    paragraphs: [
+      'Cada actividad dura diez minutos de práctica real: el reloj se detiene en las pausas. Lo ideal es dejar que responda sola y estar cerca para animar, sin dar la respuesta.',
+      'Si se equivoca, la aplicación le enseña la solución con calma. Celebrad el esfuerzo más que el acierto: practicar a diario, aunque sea poco, ayuda más que sesiones largas y espaciadas.',
+      'Si está cansada, usad la pausa. Es mejor volver mañana que terminar frustrada.',
+    ],
+  },
+  {
+    id: 'estados',
+    title: 'Cómo leer los estados y los diplomas',
+    paragraphs: [
+      '«Sin evaluar» significa que todavía no hay respuestas suficientes, no que lo haga mal. «Rendimiento bajo» indica que en la última ronda de cinco respuestas acertó pocas a la primera; la aplicación repasa un nivel anterior.',
+      'Los diplomas son un reconocimiento: se ganan al consolidar un objetivo, al completar actividades y al practicar varios días seguidos. Sus requisitos son una propuesta provisional pendiente de revisión pedagógica; no son una evaluación.',
+    ],
+  },
+];

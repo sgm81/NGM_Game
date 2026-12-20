@@ -90,3 +90,8 @@ export function challengeLeftPhrase(kind: 'days' | 'stars', remaining: number): 
   const amount: Segment = remaining <= 99 ? segment(`num-${remaining}`) : { key: FREE_TEXT_KEY, text: String(remaining) };
   return [segment('ch-te-faltan'), amount, segment(kind === 'days' ? 'ch-dias' : 'ch-estrellas')];
 }
+
+/** A diploma was earned at the end of the activity (RF16). */
+export function diplomaPhrase(): Phrase {
+  return [segment('dp-diploma-nuevo')];
+}

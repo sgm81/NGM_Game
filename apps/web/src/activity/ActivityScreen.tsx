@@ -17,7 +17,7 @@ import {
   type OptionCardState,
 } from '@nubo/ui';
 import { ExerciseScene } from '@nubo/exercise-renderers';
-import { useState, useSyncExternalStore, type ReactNode } from 'react';
+import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createBrowserAudio, type AudioRuntime } from '../audio/browser-audio';
 import { loadSoundPreference, saveSoundPreference } from '../audio/sound-preference';
 import { useNarration } from '../audio/useNarration';
@@ -27,6 +27,8 @@ import { ForYou } from '../challenges/ForYou';
 import { useChallenges } from '../challenges/ChallengesProvider';
 import { FamilyLink } from '../family/FamilyLink';
 import { FinishStars } from '../wardrobe/FinishStars';
+import { DiplomasLink } from '../diplomas/DiplomasLink';
+import { NewDiplomas } from '../diplomas/NewDiplomas';
 import { WardrobeLink } from '../wardrobe/WardrobeLink';
 import { Shell } from './Shell';
 import { ConfirmButton, answerControls, sceneLabels, withSelection } from './answering';
@@ -59,6 +61,13 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
   const soundToggle = (
     <SoundToggle enabled={soundOn} labels={{ on: strings.soundOn, off: strings.soundOff }} onChange={changeSound} data-testid="sound-toggle" />
   );
+
+  // The voice of a new diploma is for an activity that ran in this visit, not for a finished one restored on a reload.
+  const ranHere = useRef(false);
+  const running = Boolean(snapshot?.matches('running'));
+  useEffect(() => {
+    if (running) ranHere.current = true;
+  }, [running]);
 
   if (!ready || !snapshot) {
     return (
@@ -154,6 +163,7 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
             </MagicButton>
             {soundToggle}
             <WardrobeLink />
+            <DiplomasLink />
           </div>
           <FamilyLink />
         </Panel>
@@ -301,12 +311,16 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
           <p className="m-0 text-body">
             {strings.answered}: <strong data-testid="answered-count">{context.attemptCount}</strong>
           </p>
-          <FinishStars sessionId={context.sessionId} />
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <FinishStars sessionId={context.sessionId} />
+            <NewDiplomas sessionId={context.sessionId} narrator={audio.narrator} announce={ranHere.current} />
+          </div>
           <div className="flex flex-wrap items-center gap-4">
             <MagicButton data-testid="start-another" onClick={startNew}>
               {strings.startAnother}
             </MagicButton>
             <WardrobeLink />
+            <DiplomasLink />
           </div>
         </Panel>
       )}
