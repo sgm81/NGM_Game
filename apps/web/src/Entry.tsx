@@ -1,11 +1,15 @@
 import { LOCAL_LEARNER_ID } from '@nubo/exercise-engine';
 import { Panel } from '@nubo/ui';
-import { useEffect, useState } from 'react';
+import { Suspense, lazy, useEffect, useState } from 'react';
 import { ActivityScreen, type ActivityScreenProps } from './activity/ActivityScreen';
 import { AssessmentScreen } from './activity/AssessmentScreen';
 import { Shell } from './activity/Shell';
+import { useRoute } from './family/route';
 import { createStorage, type StorageHandle } from './storage';
 import { strings } from './strings';
+
+// The adult panel is loaded only when its address is opened, so the child's first load stays small.
+const AdultArea = lazy(() => import('./family/AdultArea'));
 
 export type EntryMode = 'assessment' | 'practice';
 
@@ -29,6 +33,8 @@ export type EntryProps = Omit<ActivityScreenProps, 'storage'> & { storage?: Stor
 export function Entry(props: EntryProps) {
   const { storage: injected, ...screenProps } = props;
   const [state, setState] = useState<{ storage: StorageHandle; mode: EntryMode } | null>(null);
+  const route = useRoute();
+  const inFamily = route.kind === 'family';
 
   useEffect(() => {
     let cancelled = false;
@@ -55,16 +61,32 @@ export function Entry(props: EntryProps) {
     );
   }
 
-  if (state.mode === 'assessment') {
-    return (
+  const screen =
+    state.mode === 'assessment' ? (
       <AssessmentScreen
         {...screenProps}
         storage={state.storage}
+        suspended={inFamily}
         onFinished={() => {
           void chooseEntry(state.storage).then((mode) => setState({ storage: state.storage, mode }));
         }}
       />
+    ) : (
+      <ActivityScreen {...screenProps} storage={state.storage} suspended={inFamily} />
     );
-  }
-  return <ActivityScreen {...screenProps} storage={state.storage} />;
+
+  // The child's screen stays mounted under the panel (so nothing in progress is lost) but cannot be
+  // reached while the panel is open: the family layer covers it and it is inert (RF01).
+  return (
+    <>
+      <div className="contents" inert={inFamily} aria-hidden={inFamily || undefined}>
+        {screen}
+      </div>
+      {route.kind === 'family' && (
+        <Suspense fallback={null}>
+          <AdultArea storage={state.storage} section={route.section} />
+        </Suspense>
+      )}
+    </>
+  );
 }

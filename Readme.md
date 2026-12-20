@@ -94,6 +94,15 @@ Durante el diagnóstico la corrección es siempre «¡Gracias! ¡Vamos con otro!
 
 > **Pendiente de validar:** los umbrales de la adaptación (ventana de 5, 4 de 5 para consolidar, 2 de 5 para seguir) vienen de la regla inicial de Requisitos-Smartick.md, y la escalera del diagnóstico y su colocación son un primer criterio razonable: **ninguno está validado pedagógicamente**. Un especialista debe revisarlos antes de usarlos para evaluar el aprendizaje de un niño.
 
+## Panel de la familia
+
+Un enlace pequeño «Familia» en las pantallas de bienvenida y de pausa lleva al panel (`#/familia`). Antes de ver nada hay que contestar una multiplicación para adultos (p. ej. 7 × 8) en un campo numérico: sin PIN ni contraseña, otra pregunta distinta tras cada fallo y sin bloqueo. Es una barrera para que una niña de 5 años no entre sin querer, **no seguridad real**. Cualquier ruta directa (`#/familia/progreso`, `#/familia/calendario`) también pregunta, el acceso dura solo mientras el panel está abierto y, si se llega a él en pleno ejercicio, la actividad se pausa sin perder tiempo ni respuestas.
+
+- **Progreso** (RF10): objetivos por habilidad con su estado (Sin evaluar, En práctica, Rendimiento bajo, Consolidado; cada uno con su icono y texto), «N de 6 objetivos consolidados», y por objetivo las respuestas, los aciertos al primer intento, la última práctica y la última decisión con su motivo; además, la colocación del diagnóstico inicial.
+- **Calendario** (RF09): mes y semana de lunes a domingo en hora local, con días «Hecho» y «Pendiente» y, al elegir un día, programa (Matemáticas), duración activa, intentos y aciertos, o «Ese día no hubo sesiones». «Pendiente» es un día pasado o de hoy, desde el primer uso, sin ninguna actividad completada (la configuración de días llegará con RF11).
+
+Es de solo lectura, funciona sin conexión y se calcula desde los intentos y sesiones locales. Fuera de alcance por ahora: repetir el diagnóstico, varios alumnos, exportar datos.
+
 ## Ejercicios generados
 
 Cada ejercicio sale de `createGeneratedExerciseSource()` (`packages/exercise-generators`). Se genera con una semilla (`<sesión>:<posición>:<intento>`), así que la misma semilla da siempre el mismo ejercicio. El ejercicio guarda sus parámetros (cantidades y posición de cada objeto), el tema, las opciones y la solución, y la escena se dibuja solo a partir de eso: una recarga recupera exactamente la misma escena. Cada variante pasa validadores (opciones distintas y en rango, una única correcta, sin empates en comparar, objetos sin solaparse y dentro de márgenes); una variante inválida se regenera con `intento + 1` y nunca llega al niño.

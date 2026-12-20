@@ -1,5 +1,5 @@
 import type { SessionRepository } from '@nubo/exercise-engine';
-import type { LearnerStore } from './learner-store';
+import type { LearnerStore, SessionHistory } from './learner-store';
 import type { ActivitySession, Attempt, LearnerProgress } from '@nubo/shared-types';
 
 export interface SyncState {
@@ -24,7 +24,7 @@ const DEFAULT_RETRY_DELAYS = [500, 1000, 2000, 5000, 10_000];
  * flushed in order and retried with backoff until the store accepts it.
  * Attempts are all kept; for sessions only the latest state matters.
  */
-export class ResilientRepository implements SessionRepository, LearnerStore {
+export class ResilientRepository implements SessionRepository, LearnerStore, SessionHistory {
   private pendingAttempts = new Map<string, Attempt>();
   private latestSession: ActivitySession | null = null;
   private sessionDirty = false;
@@ -85,6 +85,14 @@ export class ResilientRepository implements SessionRepository, LearnerStore {
       (a) => a.learnerId === learnerId && !ids.has(a.id),
     );
     return [...stored, ...waiting];
+  }
+
+  /** Stored practice sessions, with the one still waiting to be saved taking the place of its older copy. */
+  async loadSessions(): Promise<ActivitySession[]> {
+    const inner = this.inner as Partial<SessionHistory>;
+    const stored = inner.loadSessions ? await inner.loadSessions() : [];
+    if (!this.latestSession) return stored;
+    return [...stored.filter((s) => s.id !== this.latestSession!.id), this.latestSession];
   }
 
   async loadProgress(learnerId: string): Promise<LearnerProgress | null> {

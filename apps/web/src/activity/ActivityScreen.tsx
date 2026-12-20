@@ -22,6 +22,7 @@ import { loadSoundPreference, saveSoundPreference } from '../audio/sound-prefere
 import { useNarration } from '../audio/useNarration';
 import { strings } from '../strings';
 import { formatClock, stateName } from './format';
+import { FamilyLink } from '../family/FamilyLink';
 import { Shell } from './Shell';
 import { useActivity, type UseActivityOptions } from './useActivity';
 
@@ -139,6 +140,7 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
             </MagicButton>
             {soundToggle}
           </div>
+          <FamilyLink />
         </Panel>
       )}
 
@@ -252,6 +254,7 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
             </MagicButton>
             {soundToggle}
           </div>
+          <FamilyLink />
         </Panel>
       )}
 

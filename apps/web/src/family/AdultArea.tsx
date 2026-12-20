@@ -1,0 +1,100 @@
+import { MagicButton, Notice, Panel } from '@nubo/ui';
+import { useEffect, useState } from 'react';
+import type { StorageHandle } from '../storage';
+import { AdultGate } from './AdultGate';
+import { CalendarView } from './CalendarView';
+import { loadPanelData, type PanelData } from './panel-data';
+import { ProgressView } from './ProgressView';
+import { progressView } from './progress-view';
+import { familyHref, leaveFamily, type Section } from './route';
+import { family } from './strings';
+
+export interface AdultAreaProps {
+  storage: StorageHandle;
+  section: Section;
+  now?: () => Date;
+  /** Injected in tests to fix the question. */
+  random?: () => number;
+}
+
+/**
+ * The family panel (RF09, RF10). It is a full-screen layer over the child's screen, with the sober adult
+ * look. Whether the gate was passed lives only here: leaving the panel or reloading asks again.
+ */
+export default function AdultArea({ storage, section, now, random }: AdultAreaProps) {
+  const [unlocked, setUnlocked] = useState(false);
+  return (
+    <div className="fixed inset-0 z-50 overflow-auto bg-mist text-ink" data-testid="family-area">
+      <main className="mx-auto grid max-w-5xl gap-5 px-5 py-6" data-testid="family-main">
+        <header className="flex flex-wrap items-center justify-between gap-3">
+          <h1 className="m-0 text-prompt font-semibold">{family.title}</h1>
+          {unlocked && (
+            <MagicButton variant="secondary" className="min-h-11 px-5 text-base" onClick={leaveFamily} data-testid="family-back">
+              {family.back}
+            </MagicButton>
+          )}
+        </header>
+        {!unlocked ? (
+          <AdultGate onPassed={() => setUnlocked(true)} onBack={leaveFamily} random={random} />
+        ) : (
+          <Unlocked storage={storage} section={section} now={now} />
+        )}
+      </main>
+    </div>
+  );
+}
+
+function Unlocked({ storage, section, now }: { storage: StorageHandle; section: Section; now?: () => Date }) {
+  const [data, setData] = useState<PanelData | null>(null);
+  const [failed, setFailed] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    loadPanelData(storage).then(
+      (loaded) => !cancelled && setData(loaded),
+      () => !cancelled && setFailed(true),
+    );
+    return () => {
+      cancelled = true;
+    };
+  }, [storage]);
+
+  return (
+    <>
+      <nav aria-label={family.nav} className="flex gap-2">
+        {(['progreso', 'calendario'] as const).map((s) => (
+          <a
+            key={s}
+            href={familyHref(s)}
+            aria-current={section === s ? 'page' : undefined}
+            data-testid={`tab-${s}`}
+            className={
+              'inline-flex min-h-11 min-w-11 items-center rounded-control border-2 border-ink-soft px-5 font-semibold no-underline ' +
+              (section === s ? 'bg-ink text-snow' : 'bg-snow text-ink')
+            }
+          >
+            {s === 'progreso' ? family.progress : family.calendar}
+          </a>
+        ))}
+      </nav>
+      {!storage.persistent && <Notice tone="caution">{family.notPersistent}</Notice>}
+      <Panel variant="adult" className="grid gap-4" data-testid="family-content">
+        {failed ? (
+          <p role="alert" className="m-0 text-body">{family.loadFailed}</p>
+        ) : !data ? (
+          <p role="status" className="m-0 text-body">{family.loading}</p>
+        ) : section === 'progreso' ? (
+          <>
+            <h2 className="m-0 text-prompt font-semibold">{family.progress}</h2>
+            <ProgressView view={progressView(data.state)} hasPractice={data.attempts.length > 0} />
+          </>
+        ) : (
+          <>
+            <h2 className="m-0 text-prompt font-semibold">{family.calendar}</h2>
+            <CalendarView data={data} now={now} />
+          </>
+        )}
+      </Panel>
+    </>
+  );
+}
