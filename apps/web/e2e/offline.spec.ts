@@ -1,10 +1,20 @@
 import { expect, test, type Page } from '@playwright/test';
 import { answerCorrectly, gotoPractice, readStore } from './helpers';
 
-/** Waits until the service worker has precached the app and controls the page. */
+/**
+ * Waits until the service worker has precached the app and controls the page.
+ * `clientsClaim` usually hands control over within a moment, but on a busy CI runner the
+ * claim can miss the page: then a reload (still online) is what makes it controlled.
+ */
 async function waitForServiceWorker(page: Page) {
   await page.evaluate(() => navigator.serviceWorker.ready);
-  await expect.poll(() => page.evaluate(() => navigator.serviceWorker.controller !== null)).toBe(true);
+  const controlled = () => page.evaluate(() => navigator.serviceWorker.controller !== null);
+  try {
+    await expect.poll(controlled, { timeout: 5_000 }).toBe(true);
+  } catch {
+    await page.reload();
+    await expect.poll(controlled, { timeout: 10_000 }).toBe(true);
+  }
 }
 
 test.describe('installable app (offline-app)', () => {
