@@ -38,7 +38,7 @@ En la primera visita no hay versión anterior, por lo que el worker se activa y 
 
 ### D5. Iconos desde la mascota
 
-`scripts/generate-icons.tsx` (con `tsx`) renderiza `MascotArt` en estado `greet` a SVG con `react-dom/server`, sustituye `var(--color-x)` por los valores de `tokens.css`, la coloca sobre un fondo de cielo `dusk-1` y la rasteriza con `sharp` a 192, 512, 512 maskable (mascota al 62 % para respetar la zona segura), 180 (`apple-touch-icon`, sin transparencia) y un `favicon.svg`. Los PNG resultantes se versionan en `apps/web/public/` (el guion no corre en el CI) y se registran como originales.
+`apps/web/scripts/generate-icons.tsx` (con `tsx`) renderiza `MascotArt` en estado `wait` a SVG con `react-dom/server`, sustituye `var(--color-x)` por los valores de `tokens.css`, la coloca sobre un fondo de cielo `dusk-1` y la rasteriza con `sharp` a 192, 512, 512 maskable (mascota al 62 % para respetar la zona segura), 180 (`apple-touch-icon`, sin transparencia) y un `favicon.svg`. Los PNG resultantes se versionan en `apps/web/public/` (el guion no corre en el CI) y se registran como originales.
 
 ### D6. iPadOS
 

@@ -33,8 +33,8 @@ Cubre: RF08 y RF22 (el trabajo y la actividad en curso se conservan, ahora tambi
 ## Impact
 
 - `apps/web`: `vite.config.ts` (plugin PWA), `index.html` (meta etiquetas, manifiesto), `src/main.tsx` y un módulo nuevo de registro del service worker, `public/` con los iconos.
-- `scripts/`: guion de generación de iconos desde la mascota.
+- `apps/web/scripts/`: guion de generación de iconos desde la mascota.
 - `assets/REGISTRO.md`: filas de los iconos.
 - `.github/workflows/ci.yml`: versiones de las acciones.
-- Dependencias nuevas: `vite-plugin-pwa` (MIT, y con él `workbox-build` y `workbox-window`, MIT); de desarrollo, `sharp` (Apache-2.0) y `tsx` (MIT) para generar los iconos.
+- Dependencias nuevas: `vite-plugin-pwa` (MIT, y con él `workbox-build` y `workbox-window`, MIT); de desarrollo, `sharp` (Apache-2.0), `tsx` (MIT) para generar los iconos y `workbox-window` (MIT, necesario en el empaquetado).
 - El presupuesto de 500 KB gzip de la carga inicial no cambia (el service worker y el registro son pequeños y el precaché no cuenta como carga inicial).
