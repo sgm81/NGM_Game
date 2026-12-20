@@ -1,6 +1,6 @@
 import { objectInfo } from '@nubo/exercise-generators';
 import type { AttemptResult, Exercise } from '@nubo/shared-types';
-import { segment, type Phrase } from './catalog';
+import { segment, type Phrase, type Segment } from './catalog';
 
 /** What is said when an exercise is presented. Says the same as `exercise.prompt` (tested). */
 export function promptPhrase(exercise: Exercise): Phrase {
@@ -69,6 +69,26 @@ export function selectedPhrase(selection: string, first: boolean): Phrase | null
   const number = /^n(\d{1,2})$/.exec(selection)?.[1];
   if (number === undefined) return null;
   return [segment(`num-${Number(number)}`, first ? '.' : undefined), ...hint];
+}
+
+/** Key of the segment that holds text the adult wrote (RF14). It is not in the catalog: a recording cannot exist for it. */
+export const FREE_TEXT_KEY = 'msg-libre';
+
+/** A motivational message (RF14): the adult's text, read as written. */
+export function messagePhrase(text: string): Phrase {
+  return [{ key: FREE_TEXT_KEY, text }];
+}
+
+/** A challenge was reached (RF13): «¡Lo conseguiste!» and then the challenge's own message. */
+export function challengeDonePhrase(message: string): Phrase {
+  return [segment('ch-lo-conseguiste'), { key: FREE_TEXT_KEY, text: message }];
+}
+
+/** How much is left of a challenge: «Te faltan dos días.», «Te falta una estrella.». */
+export function challengeLeftPhrase(kind: 'days' | 'stars', remaining: number): Phrase {
+  if (remaining === 1) return [segment(kind === 'days' ? 'ch-te-falta-un-dia' : 'ch-te-falta-una-estrella')];
+  const amount: Segment = remaining <= 99 ? segment(`num-${remaining}`) : { key: FREE_TEXT_KEY, text: String(remaining) };
+  return [segment('ch-te-faltan'), amount, segment(kind === 'days' ? 'ch-dias' : 'ch-estrellas')];
 }
 
 /** A diploma was earned at the end of the activity (RF16). */

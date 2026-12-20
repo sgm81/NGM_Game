@@ -43,6 +43,7 @@ Cada vez que la CI pasa en `main`, el flujo `Deploy` publica la app en **https:/
 | `packages/exercise-renderers/` | Escenas SVG de cada plantilla y los objetos y fondos de los cuatro temas. Dibuja un ejercicio solo a partir de sus parámetros |
 | `packages/adaptive-engine/` | Regla de adaptación de dificultad y progreso por objetivo: puros y deterministas. Sin React, DOM ni almacenamiento |
 | `packages/points-engine/` | Estrellas: reglas de ganancia, libro de movimientos y saldo, catálogo del Camerino y compra: puros y deterministas. Sin React, DOM ni almacenamiento |
+| `packages/challenges-engine/` | Retos y mensajes motivadores: validación, estado, progreso y vigencia con reloj inyectado: puros y deterministas. Sin React, DOM ni almacenamiento |
 | `packages/audio-engine/` | Voz y efectos: catálogo de fragmentos, frases de enunciados y correcciones, narrador (cola de lectura) y reproductores de navegador (Web Speech y Web Audio) inyectables. Sin React ni DOM |
 | `packages/exercise-engine/` | Máquina de estados de la sesión y reloj de tiempo activo. Sin dependencias de React ni de almacenamiento |
 | `packages/shared-types/` | Tipos compartidos por el motor y la aplicación |
@@ -85,7 +86,7 @@ La regla (`RULE_V1`, versión 1) evalúa cada objetivo en ventanas de **cinco re
 | 2 o 3 | Se sigue en el mismo objetivo con ejemplos nuevos |
 | 0 o 1 | Se practica el prerrequisito durante cinco ejercicios del turno de la habilidad (ventana de recuperación propia, aunque el prerrequisito ya tuviera respuestas abiertas) y se marca que hace falta una explicación visual (aún no se muestra). Sin prerrequisito, se sigue en el mismo objetivo |
 
-Al cerrarse la ventana de recuperación, con 2 o más aciertos en el prerrequisito se vuelve al objetivo que la provocó; con 0 o 1 se aplica la misma regla al prerrequisito. Cada decisión se guarda con su motivo en castellano, los cinco intentos de la ventana y la versión de la regla. El progreso (objetivos consolidados sobre objetivos definidos, p. ej. «2 de 6», con el detalle de cada objetivo) se guarda en IndexedDB (almacén `progress`; la base de datos va por la versión 4) y se recalcula al arrancar si cambia la versión de la regla.
+Al cerrarse la ventana de recuperación, con 2 o más aciertos en el prerrequisito se vuelve al objetivo que la provocó; con 0 o 1 se aplica la misma regla al prerrequisito. Cada decisión se guarda con su motivo en castellano, los cinco intentos de la ventana y la versión de la regla. El progreso (objetivos consolidados sobre objetivos definidos, p. ej. «2 de 6», con el detalle de cada objetivo) se guarda en IndexedDB (almacén `progress`; la base de datos va por la versión 5) y se recalcula al arrancar si cambia la versión de la regla.
 
 ## Primer arranque: diagnóstico inicial
 
@@ -112,6 +113,18 @@ La práctica da **estrellas**, que nunca se pierden por fallar: **1 por cada eje
 Desde la bienvenida y desde la pantalla de actividad completada (nunca durante un ejercicio, la pausa ni el diagnóstico) un botón «Camerino» (`#/camerino`, cargado de forma diferida) lleva a un catálogo de objetos originales con precio: colores de tutú, pasadores y corona de flores y colores de zapatillas para la bailarina, y colores de lazo, tiara y estrellita para Nubo. Un toque compra y equipa (otro quita); lo equipado se ve en todas las pantallas. **Una compra sin saldo suficiente no se registra** y solo muestra un mensaje amable («Aún te faltan 4 estrellas. ¡Con otra actividad lo consigues!»). Los objetos son solo virtuales: ni dinero, ni enlaces. En el panel de la familia, la sección «Estrellas» lista el libro de movimientos.
 
 > **Pendiente de validar:** la regla de ganancia (+1, +1, +5) y los precios son una decisión de producto provisional; un especialista en pedagogía debe revisarla (por ejemplo, que sumar por responder no anime a contestar sin pensar). Los valores están en `packages/points-engine/src/rules.ts` y `catalog.ts`.
+
+## Retos y mensajes (RF13, RF14)
+
+En el panel de la familia (detrás de la pregunta para adultos) hay dos secciones nuevas: **«Retos»** (`#/familia/retos`) y **«Mensajes»** (`#/familia/mensajes`).
+
+- **Retos**: el adulto crea un reto **por días de práctica** (1–30) o **por estrellas** (1–500, las del libro de «Estrellas»), con un mensaje (hasta 140 letras), una fecha límite opcional y una **vista previa** de lo que verá la niña. La lista muestra fechas, texto, **estado** (activo, conseguido, vencido, cancelado), **progreso** y las acciones editar y cancelar (con confirmación). Un día cuenta con la misma regla del calendario (una actividad completada ese día local) y **una sola vez** aunque haya dos sesiones; se mide desde el día de creación hasta la fecha límite. En un reto por estrellas cuentan las estrellas **ganadas**: gastarlas no resta. Estado y progreso se **derivan** de los datos (nada de «conseguido» se guarda).
+- **Mensajes**: se programan con día de inicio (por defecto hoy) y **fecha de fin obligatoria** (inclusive, hasta 366 días). El adulto ve su estado (programado, vigente, vencido, cancelado) y su vencimiento, y puede editarlos o cancelarlos.
+- **Lo que ve la niña**: una tarjeta «Para ti» sobre la bienvenida, con como mucho dos filas (reto conseguido y no visto > mensaje vigente > reto activo con sus estrellas) y un altavoz grande en cada una; con sonido y voz se lee una vez al aparecer (si el navegador lo permite) y **«Empezar» corta la lectura**. No tiene más botones: «Empezar» sigue siendo la única decisión. En la pantalla final solo aparece la celebración de un reto recién conseguido. Nada de esto se ve durante ejercicios, pausa ni diagnóstico.
+- **Al conseguir un reto**: celebración hablada («¡Lo conseguiste!» + el mensaje del reto), una sola vez; **no da estrellas extra**.
+- Datos: almacenes `challenges` y `messages` (IndexedDB **versión 5**, que solo añade almacenes). Todo se queda en el dispositivo. La lógica pura vive en `packages/challenges-engine`; el texto del adulto se lee con la voz del dispositivo (`messagePhrase` en `audio-engine`).
+
+> **Pendiente de validar (pedagogía):** si completar un reto debería dar estrellas (hoy no, para no mezclar dos sistemas de recompensa), los límites (30 días, 500 estrellas, 140 letras) y el tono de los mensajes. Los límites están en `packages/challenges-engine/src/rules.ts`.
 
 ## Ejercicios generados
 

@@ -69,7 +69,7 @@ export async function answerGate(page: Page, right: boolean) {
   await page.getByTestId('gate-submit').click();
 }
 
-export async function openFamily(page: Page, section: 'progreso' | 'calendario' = 'progreso') {
+export async function openFamily(page: Page, section: 'progreso' | 'calendario' | 'estrellas' | 'retos' | 'mensajes' = 'progreso') {
   await page.evaluate((s) => {
     window.location.hash = `#/familia/${s}`;
   }, section);

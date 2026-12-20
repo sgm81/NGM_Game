@@ -5,6 +5,7 @@ import { ActivityScreen, type ActivityScreenProps } from './activity/ActivityScr
 import { AssessmentScreen } from './activity/AssessmentScreen';
 import { Shell } from './activity/Shell';
 import { useRoute } from './family/route';
+import { ChallengesProvider } from './challenges/ChallengesProvider';
 import { DiplomasProvider } from './diplomas/DiplomasProvider';
 import { WardrobeProvider } from './wardrobe/WardrobeProvider';
 import { createStorage, type StorageHandle } from './storage';
@@ -34,10 +35,14 @@ export async function chooseEntry(storage: StorageHandle): Promise<EntryMode> {
   return assessment?.status === 'completed' ? 'practice' : 'assessment';
 }
 
-export type EntryProps = Omit<ActivityScreenProps, 'storage'> & { storage?: StorageHandle };
+export type EntryProps = Omit<ActivityScreenProps, 'storage'> & {
+  storage?: StorageHandle;
+  /** The device's clock, injected in tests: the day a message or a challenge is judged on. */
+  now?: () => Date;
+};
 
 export function Entry(props: EntryProps) {
-  const { storage: injected, ...screenProps } = props;
+  const { storage: injected, now, ...screenProps } = props;
   const [state, setState] = useState<{ storage: StorageHandle; mode: EntryMode } | null>(null);
   const route = useRoute();
   // Another screen covers the child's one: whatever is running pauses and the screen below is inert.
@@ -86,26 +91,28 @@ export function Entry(props: EntryProps) {
   // lost) but cannot be reached while one is open: the layer covers it and it is inert (RF01).
   return (
     <WardrobeProvider storage={state.storage}>
-      <DiplomasProvider storage={state.storage}>
-      <div className="contents" inert={covered} aria-hidden={covered || undefined}>
-        {screen}
-      </div>
-      {route.kind === 'family' && (
-        <Suspense fallback={null}>
-          <AdultArea storage={state.storage} section={route.section} subject={route.subject} />
-        </Suspense>
-      )}
-      {route.kind === 'wardrobe' && (
-        <Suspense fallback={null}>
-          <Camerino />
-        </Suspense>
-      )}
-      {route.kind === 'diplomas' && (
-        <Suspense fallback={null}>
-          <DiplomasGallery />
-        </Suspense>
-      )}
-      </DiplomasProvider>
+      <ChallengesProvider storage={state.storage} now={now}>
+        <DiplomasProvider storage={state.storage}>
+          <div className="contents" inert={covered} aria-hidden={covered || undefined}>
+            {screen}
+          </div>
+          {route.kind === 'family' && (
+            <Suspense fallback={null}>
+              <AdultArea storage={state.storage} section={route.section} subject={route.subject} now={now} />
+            </Suspense>
+          )}
+          {route.kind === 'wardrobe' && (
+            <Suspense fallback={null}>
+              <Camerino />
+            </Suspense>
+          )}
+          {route.kind === 'diplomas' && (
+            <Suspense fallback={null}>
+              <DiplomasGallery />
+            </Suspense>
+          )}
+        </DiplomasProvider>
+      </ChallengesProvider>
     </WardrobeProvider>
   );
 }

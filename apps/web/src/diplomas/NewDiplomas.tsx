@@ -28,16 +28,16 @@ export function NewDiplomas({ sessionId, narrator, announce }: { sessionId: stri
   }, [ready, mine.length, announce, sessionId, narrator]);
   if (!ready || mine.length === 0) return null;
   return (
-    <div data-testid="new-diplomas" role="status" className="nubo-fade-in relative flex flex-wrap items-center gap-3">
+    <div data-testid="new-diplomas" role="status" className="nubo-fade-in relative flex items-center gap-3">
       <Sparkles />
       <span className="sr-only">{mine.length === 1 ? text.newOne : text.newMany(mine.length)}</span>
       {mine.map((d) => {
         const def = defOf(d);
         if (!def) return null;
         const { motif, tier } = artOf(def);
-        return <DiplomaArt key={d.id} motif={motif} tier={tier} className="h-24 w-24 shrink-0" data-testid="new-diploma" />;
+        return <DiplomaArt key={d.id} motif={motif} tier={tier} className="h-16 w-16 shrink-0" data-testid="new-diploma" />;
       })}
-      <p aria-hidden="true" className="m-0 text-prompt font-semibold">
+      <p aria-hidden="true" className="m-0 text-body font-semibold">
         ✦ {text.newTitle}
       </p>
     </div>

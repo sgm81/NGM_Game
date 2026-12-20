@@ -23,6 +23,8 @@ import { loadSoundPreference, saveSoundPreference } from '../audio/sound-prefere
 import { useNarration } from '../audio/useNarration';
 import { strings } from '../strings';
 import { formatClock, stateName } from './format';
+import { ForYou } from '../challenges/ForYou';
+import { useChallenges } from '../challenges/ChallengesProvider';
 import { FamilyLink } from '../family/FamilyLink';
 import { FinishStars } from '../wardrobe/FinishStars';
 import { DiplomasLink } from '../diplomas/DiplomasLink';
@@ -50,6 +52,7 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
     () => false,
   );
   useNarration(snapshot, audio.narrator, soundOn);
+  const { acknowledge } = useChallenges();
   const changeSound = (enabled: boolean) => {
     setSoundOn(enabled);
     saveSoundPreference(enabled, soundStorage);
@@ -139,6 +142,8 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
       )}
       {!persistent && <Notice tone="caution">{strings.notPersistent}</Notice>}
 
+      {snapshot.matches('idle') && <ForYou mode="welcome" narrator={audio.narrator} canSpeak={soundOn && voiceAvailable} />}
+
       {snapshot.matches('idle') && (
         <Panel className="grid justify-items-start gap-4">
           <h2 className="m-0 text-prompt font-semibold">{strings.welcomeTitle}</h2>
@@ -147,7 +152,10 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
             <MagicButton
               data-testid="start"
               onClick={() => {
+                // A message being read must not delay the first question.
+                audio.narrator.stopped();
                 audio.narrator.unlock();
+                acknowledge();
                 send({ type: 'START' });
               }}
             >
@@ -294,6 +302,8 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
         </Panel>
       )}
 
+      {done && <ForYou mode="finish" narrator={audio.narrator} canSpeak={soundOn && voiceAvailable} />}
+
       {done && (
         <Panel data-testid="finished" className="grid justify-items-start gap-4">
           <h2 className="m-0 text-prompt font-semibold">{strings.finished}</h2>
@@ -301,8 +311,10 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
           <p className="m-0 text-body">
             {strings.answered}: <strong data-testid="answered-count">{context.attemptCount}</strong>
           </p>
-          <FinishStars sessionId={context.sessionId} />
-          <NewDiplomas sessionId={context.sessionId} narrator={audio.narrator} announce={ranHere.current} />
+          <div className="flex flex-wrap items-center gap-x-6 gap-y-2">
+            <FinishStars sessionId={context.sessionId} />
+            <NewDiplomas sessionId={context.sessionId} narrator={audio.narrator} announce={ranHere.current} />
+          </div>
           <div className="flex flex-wrap items-center gap-4">
             <MagicButton data-testid="start-another" onClick={startNew}>
               {strings.startAnother}
