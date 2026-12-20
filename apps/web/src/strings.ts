@@ -5,7 +5,7 @@ export const strings = {
   // Gender-neutral on purpose, and it must not contain "Nubo": the smoke test looks up the
   // heading named "Nubo" by substring, and a second match would break it.
   welcomeTitle: '¡Hola!',
-  welcomeText: 'Vamos a jugar con las estrellas del cielo.',
+  welcomeText: '¡Empieza la función! Vamos a jugar en el circo.',
   start: 'Empezar',
   loadingExercise: 'Preparando la magia…',
   loadFailed: 'La magia se ha despistado un momento.',
