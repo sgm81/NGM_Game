@@ -29,7 +29,7 @@ Cada vez que la CI pasa en `main`, el flujo `Deploy` publica la app en **https:/
 | `pnpm build` | Comprueba tipos y compila la aplicación web |
 | `pnpm --filter @nubo/web exec playwright install chromium` | Descarga el navegador para las pruebas de extremo a extremo (una vez) |
 | `pnpm check:bundle` | Suma el peso comprimido de la carga inicial (tras `pnpm build`) y falla por encima de 500 KB |
-| `pnpm e2e` | Pruebas de extremo a extremo (Playwright). Compila y sirve la aplicación por sí mismo |
+| `pnpm e2e` | Pruebas de extremo a extremo (Playwright). Compila y sirve la aplicación por sí mismo en el puerto 4173; con varias copias de trabajo a la vez usa otro, p. ej. `E2E_PORT=4174 pnpm e2e` |
 
 ## Estructura
 
