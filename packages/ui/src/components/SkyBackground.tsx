@@ -1,11 +1,16 @@
 import { cn } from '../cn';
-import { HorizonArt, SkyArt } from '../assets/SkyArt';
+import { BALLERINA_SPOT, HorizonArt, SkyArt } from '../assets/SkyArt';
+import type { BallerinaState } from '../assets/BallerinaArt';
+import { Ballerina } from './Ballerina';
 
 /** Height of the bottom band reserved for decorations. Screens keep their content above it. */
 export const HORIZON_HEIGHT = '20vh';
 
-/** Illustrated sky behind the content, plus a decorated horizon band at the bottom. Decorative. */
-export function SkyBackground({ className }: { className?: string }) {
+/**
+ * Illustrated sky behind the content, plus a decorated horizon band at the bottom with the
+ * companion ballerina on its central island. Decorative.
+ */
+export function SkyBackground({ className, ballerina }: { className?: string; ballerina?: BallerinaState }) {
   return (
     <>
       <svg
@@ -28,6 +33,7 @@ export function SkyBackground({ className }: { className?: string }) {
         style={{ height: HORIZON_HEIGHT }}
       >
         <HorizonArt />
+        {ballerina && <Ballerina state={ballerina} {...BALLERINA_SPOT} />}
       </svg>
     </>
   );

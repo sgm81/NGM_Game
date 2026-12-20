@@ -1,4 +1,4 @@
-import { test } from '@playwright/test';
+import { expect, test } from '@playwright/test';
 import type { Skill, ThemeId } from '@nubo/shared-types';
 import {
   DESKTOP,
@@ -25,26 +25,34 @@ for (const [sizeName, size] of SIZES) {
   test(`visual review screenshots (${sizeName})`, async ({ page }) => {
     await page.setViewportSize(size);
     await installFakeVoice(page); // the speaker button only shows with a Spanish voice
-    const shot = (name: string) =>
-      page.screenshot({ path: `test-results/visual/${sizeName}-${name}.png`, animations: 'disabled' });
+    const shot = async (name: string, state?: string) => {
+      await page.screenshot({ path: `test-results/visual/${sizeName}-${name}.png`, animations: 'disabled' });
+      if (state) {
+        // Close-up of the band with the ballerina, one per state (D7).
+        await expect(page.locator('[data-ballerina]')).toHaveAttribute('data-ballerina', state);
+        await page
+          .getByTestId('horizon')
+          .screenshot({ path: `test-results/visual/${sizeName}-bailarina-${state}.png`, animations: 'disabled' });
+      }
+    };
 
     await startActivity(page);
     await page.evaluate(() => document.fonts.ready);
     await page.getByTestId('pause').click();
-    await shot('4-pausa');
+    await shot('4-pausa', 'rest');
     await page.getByTestId('resume').click();
     await page.clock.runFor(300 * SECOND); // half of the star trail is lit
-    await shot('2-ejercicio');
+    await shot('2-ejercicio', 'idle');
     await answerCorrectly(page);
-    await page.clock.runFor(150);
-    await shot('3a-acierto');
+    await page.clock.runFor(1000); // the twirl is over and she holds the pose
+    await shot('3a-acierto', 'pirouette');
     await page.clock.runFor(2 * SECOND);
     await answerWrongly(page);
-    await page.clock.runFor(150);
-    await shot('3b-error');
+    await page.clock.runFor(900);
+    await shot('3b-error', 'encourage');
     await page.clock.runFor(600 * SECOND);
     await page.getByTestId('finished').waitFor();
-    await shot('5-fin');
+    await shot('5-fin', 'celebrate');
   });
 
   test(`visual review: welcome screen (${sizeName})`, async ({ page }) => {
@@ -54,6 +62,7 @@ for (const [sizeName, size] of SIZES) {
     await page.getByTestId('start').waitFor();
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: `test-results/visual/${sizeName}-1-inicio.png`, animations: 'disabled' });
+    await page.getByTestId('horizon').screenshot({ path: `test-results/visual/${sizeName}-bailarina-greet.png`, animations: 'disabled' });
   });
 }
 
@@ -67,7 +76,7 @@ const FULLEST: Record<Skill, Parameters<typeof pickExercise>[3]> = {
   addition: (e) => e.params.template === 'addition' && e.params.a + e.params.b === 10,
 };
 const SCENE_NAMES: Record<Skill, string> = { counting: 'contar', comparison: 'comparar', addition: 'sumar' };
-const THEMES: ThemeId[] = ['enchanted-forest', 'floating-islands', 'magic-sea'];
+const THEMES: ThemeId[] = ['enchanted-forest', 'floating-islands', 'magic-sea', 'ballet-stage'];
 
 for (const [sizeName, size] of SIZES) {
   for (const [skillIndex, skill] of (Object.keys(FULLEST) as Skill[]).entries()) {

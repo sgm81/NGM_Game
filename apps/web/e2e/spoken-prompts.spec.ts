@@ -41,7 +41,7 @@ test('Error con la solución en voz alta, y el siguiente enunciado después', as
   await settleVoice(page, 300);
   await answerWrongly(page);
   await settleVoice(page, 100);
-  expect((await spoken(page)).at(-1)).toBe('¡Casi! Era el diez.');
+  expect((await spoken(page)).at(-1)).toBe('¡Casi! Era el diez. ¡Vamos con otro!');
   await page.clock.runFor(2 * SECOND);
   await settleVoice(page, 600);
   const all = await spoken(page);

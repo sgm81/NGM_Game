@@ -9,17 +9,18 @@ function Star({ x, y, scale = 1 }: { x: number; y: number; scale?: number }) {
     <polygon
       points={STAR_POINTS}
       transform={`translate(${x} ${y}) scale(${scale})`}
-      strokeWidth="1.2"
+      strokeWidth="1.4"
       strokeLinejoin="round"
-      style={{ ...fill('star'), ...stroke('gold-deep') }}
+      style={{ ...fill('star'), ...stroke('ink-soft') }}
     />
   );
 }
 
 const eye = (cx: number) => (
   <g key={cx}>
-    <ellipse cx={cx} cy="108" rx="7" ry="9" style={fill('ink')} />
-    <circle cx={cx + 2.2} cy="104.5" r="2.6" style={fill('snow')} />
+    <ellipse cx={cx} cy="108" rx="7.6" ry="9.6" style={fill('ink')} />
+    <circle cx={cx + 2.4} cy="104" r="3" style={fill('snow')} />
+    <circle cx={cx - 2.4} cy="112.4" r="1.4" style={fill('snow')} opacity="0.85" />
   </g>
 );
 
@@ -145,12 +146,25 @@ export function MascotArt({ state }: { state: MascotState }) {
     <g data-state-art={state}>
       <Extras state={state} />
       <g data-part="body" className={state === 'encourage' ? 'nubo-tilt' : undefined}>
-        <g strokeWidth="9" strokeLinejoin="round" style={{ ...stroke('magic'), ...fill('magic') }}>
+        <clipPath id="nubo-mascot-body">{body}</clipPath>
+        {/* soft magic halo, then the uniform outline, then the cloud itself */}
+        <g strokeWidth="13" strokeLinejoin="round" style={{ ...stroke('magic'), ...fill('magic') }}>
           {body}
         </g>
-        <g style={fill('snow')}>{body}</g>
-        <ellipse cx="62" cy="124" rx="11" ry="7" opacity="0.8" style={fill('dusk-3')} />
-        <ellipse cx="138" cy="124" rx="11" ry="7" opacity="0.8" style={fill('dusk-3')} />
+        <g strokeWidth="5" strokeLinejoin="round" style={{ ...stroke('ink-soft'), ...fill('ink-soft') }}>
+          {body}
+        </g>
+        <g style={fill('parchment')}>{body}</g>
+        {/* shadow under the cloud and on its right side, highlights on the left */}
+        <g clipPath="url(#nubo-mascot-body)">
+          <ellipse cx="100" cy="186" rx="104" ry="40" opacity="0.9" style={fill('mist')} />
+          <ellipse cx="172" cy="120" rx="34" ry="64" opacity="0.55" style={fill('mist')} />
+          <ellipse cx="62" cy="72" rx="26" ry="11" transform="rotate(-28 62 72)" opacity="0.95" style={fill('snow')} />
+          <ellipse cx="40" cy="112" rx="9" ry="14" opacity="0.8" style={fill('snow')} />
+          <ellipse cx="116" cy="46" rx="12" ry="5" transform="rotate(-18 116 46)" opacity="0.8" style={fill('snow')} />
+        </g>
+        <ellipse cx="62" cy="124" rx="11" ry="7" opacity="0.85" style={fill('dusk-3')} />
+        <ellipse cx="138" cy="124" rx="11" ry="7" opacity="0.85" style={fill('dusk-3')} />
         <Star x={100} y={62} scale={1.25} />
         <Face state={state} />
       </g>

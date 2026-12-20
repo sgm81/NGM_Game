@@ -11,6 +11,7 @@ import {
   SpeakerButton,
   Sparkles,
   StarPath,
+  type BallerinaState,
   type MascotState,
   type OptionCardState,
 } from '@nubo/ui';
@@ -23,10 +24,10 @@ import { strings } from '../strings';
 import { formatClock, stateName } from './format';
 import { useActivity, type UseActivityOptions } from './useActivity';
 
-function Shell(props: { state: string; mascot: MascotState; header?: ReactNode; children: ReactNode }) {
+function Shell(props: { state: string; mascot: MascotState; ballerina: BallerinaState; header?: ReactNode; children: ReactNode }) {
   return (
     <>
-      <SkyBackground />
+      <SkyBackground ballerina={props.ballerina} />
       <main className="nubo-screen" data-testid="screen" data-state={props.state}>
         <header className="nubo-header">
           <Panel className="flex items-center gap-5 px-6 py-3">
@@ -72,7 +73,7 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
 
   if (!ready || !snapshot) {
     return (
-      <Shell state="booting" mascot="wait">
+      <Shell state="booting" mascot="wait" ballerina="idle">
         <Panel>
           <p role="status" className="m-0 text-body">
             {strings.loadingApp}
@@ -99,6 +100,14 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
   else if (snapshot.matches('loadError')) mascot = 'encourage';
   else if (feedback && result) mascot = result === 'correct' ? 'celebrate' : 'encourage';
 
+  // The ballerina follows the same story as the mascot (D3): she greets, dances while the child
+  // works, twirls on a hit, curtsies on a miss, sits when paused and celebrates at the end.
+  let ballerina: BallerinaState = 'idle';
+  if (snapshot.matches('idle')) ballerina = 'greet';
+  else if (snapshot.matches('paused') || snapshot.matches('hidden')) ballerina = 'rest';
+  else if (done) ballerina = 'celebrate';
+  else if (feedback && result) ballerina = result === 'correct' ? 'pirouette' : 'encourage';
+
   const solutionOption = exercise?.options.find((o) => o.id === exercise.solutionOptionId);
   const solutionLabel =
     solutionOption?.kind === 'group'
@@ -109,6 +118,7 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
     <Shell
       state={done ? 'completed' : stateName(snapshot.value)}
       mascot={mascot}
+      ballerina={ballerina}
       header={
         showTime && (
           <>
@@ -169,18 +179,15 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
       )}
 
       {inRunning && exercise && (
-        <section aria-live="polite" className="grid gap-5">
-          <Panel className="flex items-center gap-5 py-3">
+        <section aria-live="polite" className="grid gap-4 lg:gap-4">
+          <Panel className="flex items-center gap-5 py-2">
             {soundOn && voiceAvailable && (
-              <div className="size-16 shrink-0">
-                {canAnswer && (
-                  <SpeakerButton
-                    label={strings.listenAgain}
-                    data-testid="speaker"
-                    onClick={() => audio.narrator.replay(exercise)}
-                  />
-                )}
-              </div>
+              <SpeakerButton
+                label={strings.listenAgain}
+                data-testid="speaker"
+                inactive={!canAnswer}
+                onClick={() => audio.narrator.replay(exercise)}
+              />
             )}
             <h2 data-testid="prompt" data-exercise-id={exercise.id} data-template={exercise.params.template} className="m-0 text-prompt leading-tight font-semibold">
               {exercise.prompt}
@@ -208,12 +215,12 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
               return { state, statusLabel };
             }}
           />
-          <div className="flex min-h-[5.25rem] items-center gap-5">
+          <div className="flex min-h-[5.75rem] items-center gap-5">
             {feedback && context.lastAnswer && (
               <Panel
                 role="status"
                 data-testid="feedback"
-                className="nubo-fade-in flex flex-1 items-center gap-3 py-4 text-prompt font-semibold"
+                className="nubo-fade-in flex flex-1 items-center gap-3 py-3 text-prompt leading-tight font-semibold"
               >
                 {result === 'correct' ? (
                   <>
@@ -226,7 +233,10 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
                 ) : (
                   <>
                     <CloudQuestionIcon className="size-10 shrink-0" />
-                    <span>{strings.incorrect(solutionLabel)}</span>
+                    <span data-testid="feedback-text">
+                      <span className="block">{strings.incorrectParts(solutionLabel)[0]}</span>{' '}
+                      <span className="block text-body font-medium">{strings.incorrectParts(solutionLabel)[1]}</span>
+                    </span>
                   </>
                 )}
               </Panel>

@@ -2,7 +2,7 @@ import { FULL_AREA, placeObjects } from '../layout';
 import { maxValue } from '../validate';
 import { howMany, numberOptions, pickTheme, type Template } from './common';
 
-export const COUNTING_VERSION = 1;
+export const COUNTING_VERSION = 2;
 
 export const countingTemplate: Template = {
   skill: 'counting',

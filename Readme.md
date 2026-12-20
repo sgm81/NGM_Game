@@ -36,7 +36,7 @@ Después de cada `git pull`, ejecuta `pnpm install` antes de `pnpm dev`: si han 
 | `assets/REGISTRO.md` | Registro de origen, autor y licencia de cada recurso gráfico o tipográfico |
 | `scripts/` | Utilidades de CI, como `check-bundle-size.mjs` |
 | `packages/exercise-generators/` | Generadores de ejercicios (contar, comparar, sumar): puros, deterministas por semilla y validados. Sin React, DOM ni almacenamiento |
-| `packages/exercise-renderers/` | Escenas SVG de cada plantilla y los objetos y fondos de los tres temas. Dibuja un ejercicio solo a partir de sus parámetros |
+| `packages/exercise-renderers/` | Escenas SVG de cada plantilla y los objetos y fondos de los cuatro temas. Dibuja un ejercicio solo a partir de sus parámetros |
 | `packages/adaptive-engine/` | Regla de adaptación de dificultad y progreso por objetivo: puros y deterministas. Sin React, DOM ni almacenamiento |
 | `packages/audio-engine/` | Voz y efectos: catálogo de fragmentos, frases de enunciados y correcciones, narrador (cola de lectura) y reproductores de navegador (Web Speech y Web Audio) inyectables. Sin React ni DOM |
 | `packages/exercise-engine/` | Máquina de estados de la sesión y reloj de tiempo activo. Sin dependencias de React ni de almacenamiento |
@@ -94,7 +94,7 @@ Cada ejercicio sale de `createGeneratedExerciseSource()` (`packages/exercise-gen
 | Comparar | 1–5, diferencia de al menos 2 | 1–10, diferencia de al menos 1 | Toca el grupo con más objetos |
 | Sumar | dos grupos, total hasta 5 | dos grupos, total hasta 10 | Toca la cifra del total (4 opciones) |
 
-Los temas son «bosque encantado», «islas flotantes» y «mar mágico», cada uno con tres objetos propios (ver `packages/exercise-generators/src/themes.ts` y `packages/exercise-renderers/src/assets/`). El tema se elige con la semilla y no cambia la parte matemática.
+Los temas son «bosque encantado», «islas flotantes», «mar mágico» y «teatro de las estrellas» (un escenario de ballet con bailarinas, zapatillas de ballet y tutús), cada uno con tres objetos propios (ver `packages/exercise-generators/src/themes.ts` y `packages/exercise-renderers/src/assets/`). El tema se elige con la semilla y no cambia la parte matemática.
 
 **Cómo añadir una plantilla nueva.**
 1. En `packages/shared-types`, añade la habilidad a `Skill` y su variante a `ExerciseParams`.
@@ -103,7 +103,9 @@ Los temas son «bosque encantado», «islas flotantes» y «mar mágico», cada 
 4. Añade pruebas de propiedades (100 variantes por nivel) y de componente, y la plantilla a `FULLEST` de `e2e/visual-review.spec.ts` y a las pruebas de `e2e/scenes.spec.ts`.
 5. Los objetos o fondos nuevos van en `packages/exercise-renderers/src/assets/` con su fila en `assets/REGISTRO.md`.
 
-**Revisión visual.** `pnpm e2e` guarda además en `apps/web/test-results/visual/` una captura de cada plantilla y tema (`<tamaño>-escena-<plantilla>-<tema>.png`, con la variante de diez objetos, la más llena) y una con respuesta equivocada por plantilla (`…-error.png`), en tableta vertical y escritorio. La CI las publica en el artefacto `visual-review`.
+**Bailarina acompañante.** Una bailarina original (componente `Ballerina` de `packages/ui`) vive sobre una isla central de la franja decorativa inferior: saluda en la bienvenida, se balancea mientras el niño trabaja, hace una pirueta al acertar, una reverencia de ánimo al fallar, se sienta en la pausa y celebra al terminar. Con movimiento reducido muestra posturas quietas. Es decorativa (`aria-hidden`) y nunca sale de la franja.
+
+**Revisión visual.** `pnpm e2e` guarda además en `apps/web/test-results/visual/` una captura de cada plantilla y tema (`<tamaño>-escena-<plantilla>-<tema>.png`, con la variante de diez objetos, la más llena) y una con respuesta equivocada por plantilla (`…-error.png`), y la bailarina en cada estado (`…-bailarina-<estado>.png`), en tableta vertical y escritorio. La CI las publica en el artefacto `visual-review`.
 
 ## Voz y sonido
 

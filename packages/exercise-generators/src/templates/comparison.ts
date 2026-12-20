@@ -1,8 +1,8 @@
-import { LEFT_AREA, RIGHT_AREA, placeObjects } from '../layout';
+import { COMPARISON_OBJECT_RADIUS, LEFT_AREA, RIGHT_AREA, placeObjects } from '../layout';
 import { maxValue } from '../validate';
 import { pickTheme, type Template } from './common';
 
-export const COMPARISON_VERSION = 1;
+export const COMPARISON_VERSION = 2;
 
 export const comparisonTemplate: Template = {
   skill: 'comparison',
@@ -17,8 +17,8 @@ export const comparisonTemplate: Template = {
     const bigOnLeft = rng.next() < 0.5;
     const left = bigOnLeft ? big : small;
     const right = bigOnLeft ? small : big;
-    const leftObjects = placeObjects(rng, left, LEFT_AREA);
-    const rightObjects = placeObjects(rng, right, RIGHT_AREA);
+    const leftObjects = placeObjects(rng, left, LEFT_AREA, COMPARISON_OBJECT_RADIUS);
+    const rightObjects = placeObjects(rng, right, RIGHT_AREA, COMPARISON_OBJECT_RADIUS);
     if (!leftObjects || !rightObjects) return null;
     return {
       id,

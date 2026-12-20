@@ -111,7 +111,11 @@ describe('every template and level', () => {
 
   it('spreads themes and objects across variants', () => {
     const list = variants('counting', 1, 200);
-    expect(new Set(list.map((e) => e.theme)).size).toBe(3);
-    expect(new Set(list.map((e) => e.objectKind)).size).toBe(9);
+    expect(new Set(list.map((e) => e.theme)).size).toBe(4);
+    expect(new Set(list.map((e) => e.objectKind)).size).toBe(12);
+  });
+
+  it('versions every template as 2 (the object radius changed)', () => {
+    for (const skill of SKILLS) expect(generateExercise(skill, 1, 'version', 0).version).toBe(2);
   });
 });

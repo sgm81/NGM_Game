@@ -33,7 +33,7 @@ describe('narrator', () => {
     await flush();
     expect(effects.played).toEqual(['incorrect']);
     // The prompt being read is cut by the answer; the correction starts at once.
-    expect(speaker.spokenText.at(-1)).toBe('¡Casi! Era el diez.');
+    expect(speaker.spokenText.at(-1)).toBe('¡Casi! Era el diez. ¡Vamos con otro!');
     narrator.presented(next);
     await flush();
     expect(speaker.spokenText).toHaveLength(2); // still reading the correction: not cut, next one waits

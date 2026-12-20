@@ -22,13 +22,14 @@ export function promptPhrase(exercise: Exercise): Phrase {
   }
 }
 
-/** What is said after an answer: «¡Magia!» or «¡Casi! Era el diez.» / «…grupo de la izquierda.». */
+/** What is said after an answer: «¡Magia!» or «¡Casi! Era el diez. ¡Vamos con otro!» / «…grupo de la izquierda. ¡Vamos con otro!». */
 export function feedbackPhrase(exercise: Exercise, result: AttemptResult): Phrase {
   if (result === 'correct') return [segment('fb-magia')];
   const solution = exercise.solutionOptionId;
-  if (solution === 'left') return [segment('fb-casi-era-el'), segment('fb-grupo-izquierda', '.')];
-  if (solution === 'right') return [segment('fb-casi-era-el'), segment('fb-grupo-derecha', '.')];
+  const again = segment('fb-vamos-con-otro');
+  if (solution === 'left') return [segment('fb-casi-era-el'), segment('fb-grupo-izquierda', '.'), again];
+  if (solution === 'right') return [segment('fb-casi-era-el'), segment('fb-grupo-derecha', '.'), again];
   const number = /^n(\d+)$/.exec(solution)?.[1];
   if (!number) throw new Error(`Unexpected solution option ${solution}`);
-  return [segment('fb-casi-era-el'), segment(`num-${Number(number)}`, '.')];
+  return [segment('fb-casi-era-el'), segment(`num-${Number(number)}`, '.'), again];
 }

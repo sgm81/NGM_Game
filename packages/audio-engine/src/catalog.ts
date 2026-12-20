@@ -47,6 +47,7 @@ const STATIC_ENTRIES = {
   'fb-casi-era-el': '¡Casi! Era el',
   'fb-grupo-izquierda': 'grupo de la izquierda',
   'fb-grupo-derecha': 'grupo de la derecha',
+  'fb-vamos-con-otro': '¡Vamos con otro!',
 } as const;
 
 const objectEntries = Object.values(THEME_OBJECTS)

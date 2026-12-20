@@ -7,7 +7,12 @@ export interface ObjectKindInfo {
   gender: 'f' | 'm';
 }
 
-export const THEME_IDS: readonly ThemeId[] = ['enchanted-forest', 'floating-islands', 'magic-sea'];
+export const THEME_IDS: readonly ThemeId[] = [
+  'enchanted-forest',
+  'floating-islands',
+  'magic-sea',
+  'ballet-stage',
+];
 
 /** Objects of each theme (D8). */
 export const THEME_OBJECTS: Record<ThemeId, readonly ObjectKindInfo[]> = {
@@ -25,6 +30,11 @@ export const THEME_OBJECTS: Record<ThemeId, readonly ObjectKindInfo[]> = {
     { id: 'shell', plural: 'conchas', gender: 'f' },
     { id: 'pearl', plural: 'perlas', gender: 'f' },
     { id: 'moonfish', plural: 'peces luna', gender: 'm' },
+  ],
+  'ballet-stage': [
+    { id: 'dancer', plural: 'bailarinas', gender: 'f' },
+    { id: 'ballet-shoe', plural: 'zapatillas de ballet', gender: 'f' },
+    { id: 'tutu', plural: 'tutús', gender: 'm' },
   ],
 };
 

@@ -85,9 +85,32 @@ export function HorizonArt() {
       <Island x={190} y={104} scale={0.55} delay={0} />
       <Island x={1010} y={96} scale={0.45} delay={2} />
       <Cloud x={90} y={232} scale={1.1} />
-      <Cloud x={420} y={248} scale={1.3} opacity={0.95} />
-      <Cloud x={760} y={240} scale={1.0} />
+      <Cloud x={330} y={248} scale={1.2} opacity={0.95} />
+      <Cloud x={880} y={244} scale={1.1} />
       <Cloud x={1110} y={236} scale={1.2} />
+      <StageIsland />
     </>
+  );
+}
+
+/** Position of the companion ballerina in the horizon: she stands on the top of the central island. */
+export const BALLERINA_SPOT = { x: 516, y: 8, width: 168, height: 252 } as const;
+
+/** The big central island where the ballerina dances: grass on top, rock below, a few flowers. */
+function StageIsland() {
+  return (
+    <g data-decoration="island" data-island="stage" transform="translate(600 0)">
+      <path d="M-128 258 Q-108 300 -40 296 Q0 306 40 296 Q108 300 128 258 Z" style={fill('ink-soft')} />
+      <path d="M-70 270 Q-30 292 0 296 Q-20 276 -70 270 Z" opacity="0.5" style={fill('ink')} />
+      <ellipse cx="0" cy="258" rx="132" ry="17" style={fill('success')} />
+      <ellipse cx="-8" cy="254" rx="96" ry="9" opacity="0.5" style={fill('star')} />
+      <ellipse cx="0" cy="260" rx="62" ry="8" opacity="0.32" style={fill('ink')} />
+      {[-96, -78, 80, 100].map((x, i) => (
+        <g key={x}>
+          <circle cx={x} cy={252 + (i % 2) * 4} r="4.2" style={fill(i % 2 ? 'snow' : 'dusk-3')} />
+          <circle cx={x} cy={252 + (i % 2) * 4} r="1.6" style={fill('star')} />
+        </g>
+      ))}
+    </g>
   );
 }

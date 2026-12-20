@@ -20,8 +20,8 @@ describe('Lo que se oye coincide con lo escrito', () => {
           kinds.add(exercise.objectKind);
           expect(normalize(phraseText(promptPhrase(exercise))), exercise.prompt).toBe(normalize(exercise.prompt));
         }
-        expect(themes.size).toBe(3);
-        expect(kinds.size).toBeGreaterThanOrEqual(6);
+        expect(themes.size).toBe(4);
+        expect(kinds.size).toBeGreaterThanOrEqual(8);
       });
     }
   }
@@ -48,7 +48,7 @@ function allCombinations(): Exercise[] {
 describe('Catálogo completo', () => {
   it('cada fragmento usado existe en el catálogo con texto no vacío', () => {
     const combos = allCombinations();
-    expect(combos.length).toBe(9 * 10 * 2 + 9 * 2);
+    expect(combos.length).toBe(12 * 10 * 2 + 12 * 2);
     for (const exercise of combos) {
       const phrases = [
         promptPhrase(exercise),
@@ -73,17 +73,17 @@ describe('Correcciones', () => {
     expect(phraseText(feedbackPhrase(addition('n3'), 'correct'))).toBe('¡Magia!');
   });
 
-  it('error con número: «¡Casi! Era el diez.»', () => {
-    expect(phraseText(feedbackPhrase(addition('n10'), 'incorrect'))).toBe('¡Casi! Era el diez.');
+  it('error con número: «¡Casi! Era el diez. ¡Vamos con otro!»', () => {
+    expect(phraseText(feedbackPhrase(addition('n10'), 'incorrect'))).toBe('¡Casi! Era el diez. ¡Vamos con otro!');
   });
 
   it('error al comparar: dice el grupo', () => {
     const comparison = generateExercise('comparison', 1, 'fb', 0);
     expect(phraseText(feedbackPhrase({ ...comparison, solutionOptionId: 'left' }, 'incorrect'))).toBe(
-      '¡Casi! Era el grupo de la izquierda.',
+      '¡Casi! Era el grupo de la izquierda. ¡Vamos con otro!',
     );
     expect(phraseText(feedbackPhrase({ ...comparison, solutionOptionId: 'right' }, 'incorrect'))).toBe(
-      '¡Casi! Era el grupo de la derecha.',
+      '¡Casi! Era el grupo de la derecha. ¡Vamos con otro!',
     );
   });
 });

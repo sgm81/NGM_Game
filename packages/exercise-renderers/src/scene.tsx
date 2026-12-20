@@ -3,8 +3,13 @@ import { OptionCard, Sparkles, type OptionCardState } from '@nubo/ui';
 import { ObjectArt } from './assets/ObjectArt';
 import { SCENE_H, SCENE_W, ThemeBackdrop } from './assets/ThemeArt';
 
-/** Object radius (relative to the scene height, as in the generators) times a little extra for the art. */
-const OBJECT_SCALE = (0.065 * SCENE_H * 1.1) / 10;
+/**
+ * Object radius relative to the scene height, as in the generators (OBJECT_RADIUS and
+ * COMPARISON_OBJECT_RADIUS; a test keeps the two copies equal). The art is 10 units from its
+ * center to its edge, so it fills the circle the generators reserve for each object.
+ */
+export const RADIUS = { counting: 0.1, addition: 0.1, comparison: 0.095 } as const;
+const objectScale = (radius: number) => (radius * SCENE_H) / 10;
 
 export interface OptionView {
   state: OptionCardState;
@@ -19,16 +24,16 @@ export interface SceneProps {
 }
 
 /** The objects of one group, each marked with `data-object` for tests. */
-export function ObjectsLayer({ points, kind }: { points: readonly ScenePoint[]; kind: string }) {
+export function ObjectsLayer({ points, kind, radius }: { points: readonly ScenePoint[]; kind: string; radius: number }) {
   return (
     <>
       {points.map((p, i) => (
         <g
           key={i}
           data-object={kind}
-          transform={`translate(${p.x * SCENE_W} ${p.y * SCENE_H}) scale(${OBJECT_SCALE})`}
+          transform={`translate(${p.x * SCENE_W} ${p.y * SCENE_H}) scale(${objectScale(radius)})`}
         >
-          <ObjectArt kind={kind} />
+          <ObjectArt kind={kind} variant={i} />
         </g>
       ))}
     </>
@@ -75,7 +80,7 @@ export function SceneSvg({
         </>
       )}
       {groups.map((points, i) => (
-        <ObjectsLayer key={i} points={points} kind={exercise.objectKind} />
+        <ObjectsLayer key={i} points={points} kind={exercise.objectKind} radius={RADIUS[exercise.params.template]} />
       ))}
     </svg>
   );

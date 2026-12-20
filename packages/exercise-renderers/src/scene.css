@@ -1,7 +1,8 @@
 /* Layout of the exercise scene. The bottom 20vh of the screen belongs to the decorated horizon,
    so the scene is sized by viewport height to leave room for prompt, options and feedback. */
 .nubo-exercise {
-  --scene-h: 31vh;
+  /* 35vh on a laptop; a tablet in portrait is wide enough that the scene would crowd out the feedback. */
+  --scene-h: min(35vh, 22.5rem);
   display: grid;
   gap: 1.25rem;
   justify-items: center;
@@ -47,7 +48,7 @@
 
 /* Landscape: digits go next to the scene in a 2×2 block to keep the screen short. */
 @media (min-width: 64rem) {
-  .nubo-exercise { --scene-h: 31vh; min-height: calc(31vh + 0.875rem); }
+  .nubo-exercise { --scene-h: min(35vh, 22.5rem); min-height: var(--scene-h); }
   .nubo-exercise[data-template='counting'],
   .nubo-exercise[data-template='addition'] {
     grid-template-columns: minmax(0, 1fr) 15rem;

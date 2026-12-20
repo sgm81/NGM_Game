@@ -1,5 +1,5 @@
 import type { Exercise, ExerciseLevel } from '@nubo/shared-types';
-import { groupsOf, insideMargins, overlappingPairs } from './layout';
+import { groupsOf, insideMargins, overlappingPairs, radiusFor } from './layout';
 
 /** Largest number an option or total may reach at a level. */
 export function maxValue(level: ExerciseLevel): number {
@@ -80,10 +80,11 @@ export function validateExercise(exercise: Exercise): string[] {
 
   // Layout: no overlap, inside margins of their area.
   const groups = groupsOf(exercise);
+  const radius = radiusFor(p.template);
   const all = groups.flatMap((g) => g.points);
-  if (overlappingPairs(all).length > 0) errors.push('objects overlap');
+  if (overlappingPairs(all, radius).length > 0) errors.push('objects overlap');
   for (const group of groups) {
-    if (group.points.some((pt) => !insideMargins(pt, group.area))) {
+    if (group.points.some((pt) => !insideMargins(pt, group.area, radius))) {
       errors.push('an object is outside its area or margins');
     }
   }
