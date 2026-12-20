@@ -132,7 +132,7 @@ function stripes(x0: number, x1: number, y0: number, y1: number, width: number, 
 }
 
 /** Position of the companion ballerina: her feet stand on the sand at the center of the ring. */
-export const BALLERINA_SPOT = { x: 516, y: 0, width: 168, height: 250 } as const;
+export const BALLERINA_SPOT = { x: 519, y: 8, width: 162, height: 243 } as const;
 
 const RIM = ellipsePath(600, 244, 270, 27);
 const SAND = ellipsePath(600, 242, 246, 21);
