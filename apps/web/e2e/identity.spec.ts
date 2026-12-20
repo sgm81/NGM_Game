@@ -147,7 +147,7 @@ test.describe('mascot layout (D5)', () => {
 
 test.describe('decorations stay in the safe zone', () => {
   for (const [name, size] of [['1280×800', DESKTOP], ['820×1180', TABLET]] as const) {
-    test(`islands and clouds never touch the content at ${name}`, async ({ page }) => {
+    test(`the circus decorations never touch the content at ${name}`, async ({ page }) => {
       await page.setViewportSize(size);
       await installFakeVoice(page);
       await startActivity(page);
@@ -173,6 +173,29 @@ test.describe('decorations stay in the safe zone', () => {
           expect(overlaps, `decoration ${JSON.stringify(d)} overlaps content ${JSON.stringify(b)}`).toBe(false);
         }
       }
+    });
+  }
+});
+
+test.describe('circus world', () => {
+  for (const [name, size] of [['1280×800', DESKTOP], ['820×1180', TABLET]] as const) {
+    test(`the ballerina dances in the circus ring inside the reserved band at ${name}`, async ({ page }) => {
+      await page.setViewportSize(size);
+      await installFakeVoice(page);
+      await startActivity(page);
+      await expect(page.locator('[data-decoration="island"]')).toHaveCount(0);
+      await expect(page.locator('[data-part="canvas"]')).toHaveCount(1);
+      const band = (await page.getByTestId('horizon').boundingBox())!;
+      const ring = (await page.locator('[data-decoration="ring"]').boundingBox())!;
+      const dancer = (await page.locator('[data-decoration="ballerina"]').boundingBox())!;
+      // the ring is inside the band and the dancer stands on it, centered
+      expect(ring.y).toBeGreaterThanOrEqual(band.y - 1);
+      expect(ring.y + ring.height).toBeLessThanOrEqual(band.y + band.height + 1);
+      expect(dancer.y).toBeGreaterThanOrEqual(band.y - 1);
+      expect(dancer.y + dancer.height).toBeLessThanOrEqual(band.y + band.height + 1);
+      expect(Math.abs(dancer.x + dancer.width / 2 - (ring.x + ring.width / 2))).toBeLessThan(4);
+      expect(dancer.y + dancer.height).toBeGreaterThan(ring.y);
+      expect(dancer.y + dancer.height).toBeLessThan(ring.y + ring.height + 2);
     });
   }
 });

@@ -18,6 +18,8 @@ export const colors = {
   success: '#1E7F55',
   encourage: '#B5471F',
   focus: '#FF9F1C',
+  'circus-berry': '#A01E5A',
+  'circus-cream': '#F3E3C3',
 } as const;
 
 export const radii = {
@@ -97,6 +99,8 @@ export const contrastPairs: readonly ContrastPair[] = [
   { fg: 'focus', bg: 'ink', kind: 'mark', use: 'anillo de foco (capa interior) contra la capa exterior' },
   { fg: 'focus', bg: 'dusk-1', kind: 'mark', use: 'anillo de foco sobre el cielo' },
   { fg: 'star', bg: 'dusk-1', kind: 'mark', use: 'estrellas encendidas del camino sobre el cielo' },
+  { fg: 'focus', bg: 'circus-berry', kind: 'mark', use: 'anillo de foco (capa interior) sobre las rayas frambuesa de la lona' },
+  { fg: 'ink', bg: 'circus-cream', kind: 'mark', use: 'anillo de foco (capa exterior) sobre las rayas crema de la lona' },
 ];
 
 export const MIN_CONTRAST = { text: 4.5, mark: 3 } as const;

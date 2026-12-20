@@ -1,6 +1,7 @@
 import { render } from '@testing-library/react';
 import { describe, expect, it } from 'vitest';
 import { BALLERINA_ANIMATION_MS } from '../assets/BallerinaArt';
+import { BALLERINA_SPOT } from '../assets/CircusArt';
 import { tokens } from '../tokens';
 import { Ballerina, type BallerinaState } from './Ballerina';
 import { SkyBackground } from './SkyBackground';
@@ -67,10 +68,21 @@ describe('Ballerina (D3)', () => {
     }
   });
 
-  it('SkyBackground puts her on the central island of the horizon band, and only when asked', () => {
+  it('her spot stays inside the 1200×280 horizon band', () => {
+    expect(BALLERINA_SPOT.x).toBeGreaterThanOrEqual(0);
+    expect(BALLERINA_SPOT.x + BALLERINA_SPOT.width).toBeLessThanOrEqual(1200);
+    expect(BALLERINA_SPOT.y + BALLERINA_SPOT.height).toBeLessThanOrEqual(280);
+  });
+
+  it('SkyBackground puts her on the circus ring of the horizon band, and only when asked', () => {
     const { container, rerender } = render(<SkyBackground />);
     expect(container.querySelector('[data-decoration="ballerina"]')).toBeNull();
-    expect(container.querySelector('[data-island="stage"]')).not.toBeNull();
+    expect(container.querySelector('[data-decoration="ring"]')).not.toBeNull();
+    // a circus big top, not floating islands (the sky of earlier versions)
+    expect(container.querySelector('[data-part="canvas"]')).not.toBeNull();
+    expect(container.querySelector('[data-part="garland"]')).not.toBeNull();
+    expect(container.querySelector('[data-part="lights"]')).not.toBeNull();
+    expect(container.querySelector('[data-decoration="island"]')).toBeNull();
     rerender(<SkyBackground ballerina="rest" />);
     const horizon = container.querySelector('[data-testid="horizon"]')!;
     expect(horizon.querySelector('[data-ballerina="rest"]')).not.toBeNull();

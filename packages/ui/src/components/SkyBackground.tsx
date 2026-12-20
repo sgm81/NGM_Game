@@ -1,5 +1,5 @@
 import { cn } from '../cn';
-import { BALLERINA_SPOT, HorizonArt, SkyArt } from '../assets/SkyArt';
+import { BALLERINA_SPOT, CircusArt, HorizonArt } from '../assets/CircusArt';
 import type { BallerinaState } from '../assets/BallerinaArt';
 import { Ballerina } from './Ballerina';
 
@@ -7,8 +7,8 @@ import { Ballerina } from './Ballerina';
 export const HORIZON_HEIGHT = '20vh';
 
 /**
- * Illustrated sky behind the content, plus a decorated horizon band at the bottom with the
- * companion ballerina on its central island. Decorative.
+ * Illustrated big top behind the content, plus a decorated arena band at the bottom with the
+ * companion ballerina dancing in the circus ring. Decorative.
  */
 export function SkyBackground({ className, ballerina }: { className?: string; ballerina?: BallerinaState }) {
   return (
@@ -21,7 +21,7 @@ export function SkyBackground({ className, ballerina }: { className?: string; ba
         data-testid="sky"
         className={cn('pointer-events-none fixed inset-0 -z-20 h-full w-full', className)}
       >
-        <SkyArt />
+        <CircusArt />
       </svg>
       <svg
         viewBox="0 0 1200 280"
