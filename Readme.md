@@ -54,7 +54,7 @@ Nubo vive en un universo propio de magia y fantasía. Todo el arte es original: 
 | `tokens.css` | Tokens de diseño para Tailwind v4 (`@theme`): colores, radios, sombras, tipografía y duraciones. Es la única fuente de valores de la interfaz |
 | `tokens.ts` | Los mismos valores para código y pruebas (contraste). `tokens.test.ts` falla si no coinciden con `tokens.css` |
 | `components/` | `MagicButton`, `Panel`, `Notice`, `OptionCard`, `Mascot`, `SkyBackground`, `StarPath`, `Sparkles` y `UiProvider` |
-| `assets/` | Arte SVG original (mascota, cielo, iconos). Está tras componentes estables, así que un ilustrador puede sustituirlo sin tocar la aplicación |
+| `assets/` | Arte SVG original (mascota, carpa de circo, iconos). Está tras componentes estables, así que un ilustrador puede sustituirlo sin tocar la aplicación |
 | `base.css` | Tipografía base, anillo de foco, animaciones y maquetación de pantalla |
 
 Reglas automáticas (`pnpm test` y `pnpm e2e`): contraste WCAG de los pares declarados en `tokens.ts`, ningún color escrito a mano fuera de los tokens, registro de recursos, ninguna petición fuera del origen de la app y presupuesto de 500 KB.
@@ -103,9 +103,11 @@ Los temas son «bosque encantado», «islas flotantes», «mar mágico» y «tea
 4. Añade pruebas de propiedades (100 variantes por nivel) y de componente, y la plantilla a `FULLEST` de `e2e/visual-review.spec.ts` y a las pruebas de `e2e/scenes.spec.ts`.
 5. Los objetos o fondos nuevos van en `packages/exercise-renderers/src/assets/` con su fila en `assets/REGISTRO.md`.
 
-**Bailarina acompañante.** Una bailarina original (componente `Ballerina` de `packages/ui`) vive sobre una isla central de la franja decorativa inferior: saluda en la bienvenida, se balancea mientras el niño trabaja, hace una pirueta al acertar, una reverencia de ánimo al fallar, se sienta en la pausa y celebra al terminar. Con movimiento reducido muestra posturas quietas. Es decorativa (`aria-hidden`) y nunca sale de la franja.
+**Fondo de circo y Nubo bailarina.** Todas las pantallas infantiles tienen de fondo la carpa de un circo (lona a rayas, banderines y luces cálidas, en `packages/ui/src/assets/CircusArt.tsx`) y, en la franja inferior reservada, una pista redonda con su barrera. Nubo, la nube, es una nube bailarina (tutú, lazo y zapatillas) con un gesto de ballet en cada uno de sus cinco estados.
 
-**Revisión visual.** `pnpm e2e` guarda además en `apps/web/test-results/visual/` una captura de cada plantilla y tema (`<tamaño>-escena-<plantilla>-<tema>.png`, con la variante de diez objetos, la más llena) y una con respuesta equivocada por plantilla (`…-error.png`), y la bailarina en cada estado (`…-bailarina-<estado>.png`), en tableta vertical y escritorio. La CI las publica en el artefacto `visual-review`.
+**Bailarina acompañante.** Una bailarina original (componente `Ballerina` de `packages/ui`) baila en la pista de circo de la franja decorativa inferior: saluda en la bienvenida, se balancea mientras el niño trabaja, hace una pirueta al acertar, una reverencia de ánimo al fallar, se sienta en la pausa y celebra al terminar. Con movimiento reducido muestra posturas quietas. Es decorativa (`aria-hidden`) y nunca sale de la franja.
+
+**Revisión visual.** `pnpm e2e` guarda además en `apps/web/test-results/visual/` una captura de cada plantilla y tema (`<tamaño>-escena-<plantilla>-<tema>.png`, con la variante de diez objetos, la más llena) y una con respuesta equivocada por plantilla (`…-error.png`), la bailarina en cada estado (`…-bailarina-<estado>.png`), Nubo en cada estado (`…-nubo-<estado>.png`) y las zapatillas y bailarinas contables ampliadas (`objeto-<plantilla>-ballet-stage.png`), en tableta vertical y escritorio. La CI las publica en el artefacto `visual-review`.
 
 ## Voz y sonido
 

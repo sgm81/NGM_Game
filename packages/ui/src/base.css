@@ -25,7 +25,7 @@ body {
 .nubo-mascot-celebrate { animation: nubo-hop 0.6s ease-out 2; }
 .nubo-mascot-encourage { animation: nubo-float 4s ease-in-out infinite; }
 .nubo-mascot-rest { animation: nubo-float 6s ease-in-out infinite; }
-.nubo-wave { transform-origin: 40px 110px; animation: nubo-wave 1.2s ease-in-out infinite; }
+.nubo-wave { transform-origin: 46px 116px; animation: nubo-wave 1.2s ease-in-out infinite; }
 .nubo-tilt { transform-origin: 100px 160px; transform: rotate(-6deg); }
 .nubo-drift { animation: nubo-drift 9s ease-in-out infinite; }
 .nubo-twinkle { animation: nubo-twinkle 3.6s ease-in-out infinite; }

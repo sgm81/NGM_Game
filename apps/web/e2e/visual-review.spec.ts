@@ -25,7 +25,7 @@ for (const [sizeName, size] of SIZES) {
   test(`visual review screenshots (${sizeName})`, async ({ page }) => {
     await page.setViewportSize(size);
     await installFakeVoice(page); // the speaker button only shows with a Spanish voice
-    const shot = async (name: string, state?: string) => {
+    const shot = async (name: string, state?: string, mascot?: string) => {
       await page.screenshot({ path: `test-results/visual/${sizeName}-${name}.png`, animations: 'disabled' });
       if (state) {
         // Close-up of the band with the ballerina, one per state (D7).
@@ -34,22 +34,28 @@ for (const [sizeName, size] of SIZES) {
           .getByTestId('horizon')
           .screenshot({ path: `test-results/visual/${sizeName}-bailarina-${state}.png`, animations: 'disabled' });
       }
+      if (mascot) {
+        // Close-up of Nubo, the cloud ballerina, one per state.
+        await page
+          .locator(`[data-mascot="${mascot}"]`)
+          .screenshot({ path: `test-results/visual/${sizeName}-nubo-${mascot}.png`, animations: 'disabled' });
+      }
     };
 
     await startActivity(page);
     await page.evaluate(() => document.fonts.ready);
     await page.getByTestId('pause').click();
-    await shot('4-pausa', 'rest');
+    await shot('4-pausa', 'rest', 'rest');
     await page.getByTestId('resume').click();
     await page.clock.runFor(300 * SECOND); // half of the star trail is lit
-    await shot('2-ejercicio', 'idle');
+    await shot('2-ejercicio', 'idle', 'wait');
     await answerCorrectly(page);
     await page.clock.runFor(1000); // the twirl is over and she holds the pose
-    await shot('3a-acierto', 'pirouette');
+    await shot('3a-acierto', 'pirouette', 'celebrate');
     await page.clock.runFor(2 * SECOND);
     await answerWrongly(page);
     await page.clock.runFor(900);
-    await shot('3b-error', 'encourage');
+    await shot('3b-error', 'encourage', 'encourage');
     await page.clock.runFor(600 * SECOND);
     await page.getByTestId('finished').waitFor();
     await shot('5-fin', 'celebrate');
@@ -62,6 +68,7 @@ for (const [sizeName, size] of SIZES) {
     await page.getByTestId('start').waitFor();
     await page.evaluate(() => document.fonts.ready);
     await page.screenshot({ path: `test-results/visual/${sizeName}-1-inicio.png`, animations: 'disabled' });
+    await page.locator('[data-mascot="greet"]').screenshot({ path: `test-results/visual/${sizeName}-nubo-greet.png`, animations: 'disabled' });
     await page.getByTestId('horizon').screenshot({ path: `test-results/visual/${sizeName}-bailarina-greet.png`, animations: 'disabled' });
   });
 }
@@ -102,3 +109,20 @@ for (const [sizeName, size] of SIZES) {
     }
   }
 }
+
+/** Close-ups of the ballet objects (dancer, shoe, tutu), at high resolution, to judge their drawing. */
+test.describe('visual review: ballet objects close-up', () => {
+  test.use({ deviceScaleFactor: 5 });
+  for (const [skillIndex, skill] of (Object.keys(FULLEST) as Skill[]).entries()) {
+    test(`ballet object of ${skill}`, async ({ page }) => {
+      await page.setViewportSize(DESKTOP);
+      await installFakeVoice(page);
+      await resumeWithExercise(page, pickExercise(skill, 'ballet-stage', (3 + skillIndex) % 3, FULLEST[skill]));
+      await page.evaluate(() => document.fonts.ready);
+      await page
+        .locator('[data-object]')
+        .first()
+        .screenshot({ path: `test-results/visual/objeto-${SCENE_NAMES[skill]}-ballet-stage.png`, animations: 'disabled' });
+    });
+  }
+});

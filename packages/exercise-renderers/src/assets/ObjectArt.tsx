@@ -216,9 +216,11 @@ const ART: Record<ObjectKind, (props: ArtProps) => React.JSX.Element> = {
         <ArtLine d="M-1.5 5 L-1.9 8.8 M1.5 5 L1.9 8.8" color="parchment" width={1.1} />
         <ArtPart d="M-4.1 8.6 H-0.9 Q-0.4 10 -1.2 10.3 H-3.8 Q-4.6 10 -4.1 8.6 Z" color="dusk-3" />
         <ArtPart d="M0.9 8.6 H4.1 Q4.6 10 3.8 10.3 H1.2 Q0.4 10 0.9 8.6 Z" color="dusk-3" />
-        {/* arms: a round arch above the head, hands almost touching */}
-        <ArtLine d="M-1.6 -2 C-8.6 -2.6 -9 -10.2 -0.7 -9.9" color="parchment" width={0.95} />
-        <ArtLine d="M1.6 -2 C8.6 -2.6 9 -10.2 0.7 -9.9" color="parchment" width={0.95} />
+        {/* arms: raised and open in a wide V, hands far apart, so they never close into a hoop */}
+        <ArtLine d="M-1.6 -2 C-5.2 -3 -7.4 -5.6 -8.2 -9" color="parchment" width={1} />
+        <ArtLine d="M1.6 -2 C5.2 -3 7.4 -5.6 8.2 -9" color="parchment" width={1} />
+        <ArtPart d={circlePath(-8.3, -9.6, 1.05)} color="parchment" outline={0.6} />
+        <ArtPart d={circlePath(8.3, -9.6, 1.05)} color="parchment" outline={0.6} />
         {/* leotard */}
         <ArtPart
           d="M-2.7 -2.4 Q0 -3.2 2.7 -2.4 L2.3 4 Q0 4.8 -2.3 4 Z"
@@ -252,26 +254,25 @@ const ART: Record<ObjectKind, (props: ArtProps) => React.JSX.Element> = {
     );
   },
   'ballet-shoe': () => (
-    <g transform="translate(0.4 -1.4)">
-      {/* ribbon tails trailing behind the heel */}
-      <ArtLine d="M-6.8 -1.4 C-9.6 -1 -10.2 2.4 -8.8 5.6 C-8.2 7 -8.6 8.4 -9.6 9.4" color="mist" width={1.3} />
-      <ArtLine d="M-5.6 -0.6 C-7.6 0.8 -7.4 4.2 -6.2 6.4 C-5.6 7.6 -5.8 8.8 -6.6 9.6" color="mist" width={1.3} />
-      {/* soft ballet slipper, toe to the right */}
+    <g transform="translate(0.6 -1.6) rotate(-6)">
+      {/* satin ribbon tails falling behind the heel, ending in swallow tails */}
+      <ArtLine d="M-6.4 -0.8 C-9.4 0.4 -9.6 4 -8.4 6.6 C-7.8 8 -8.2 9 -9.2 10" color="mist" width={1.25} />
+      <ArtLine d="M-5.4 0 C-7.2 2 -6.8 5 -5.8 7.2 C-5.2 8.6 -5.6 9.4 -6.4 10.2" color="mist" width={1.25} />
+      {/* soft slipper: narrow heel, deep scooped opening, round toe box */}
       <ArtPart
-        d="M-8.2 4.6 C-9 2.4 -8.8 -1 -7 -2 Q-4.4 -2.6 -2.2 0.4 Q0.2 2 2.6 0.6 C6 -1.6 9.8 0 9.9 3.4 C9.8 6.2 7.4 6.8 5 6.8 Q-0.8 5.4 -3.6 6 Q-6.4 6.8 -8.2 4.6 Z"
+        d="M-8.2 4.6 C-9 2.4 -8.8 -1 -7 -2.2 Q-4.6 -2.8 -2.6 0.6 Q0 3 2.8 1 C6 -1.8 10 -0.6 10.2 3 C10 6.2 7.4 6.8 5 6.8 Q-0.8 5.6 -3.6 6.2 Q-6.4 6.8 -8.2 4.6 Z"
         color="dusk-3"
-        shade={['M-10 5 Q0 7 10 5.4 V10 H-10 Z', 'M6.6 -2 H10 V8 H6.6 Z']}
+        shade={['M-10 5 Q0 7.4 11 5 V10 H-10 Z', 'M7 -2 H11 V8 H7 Z']}
         shadeOpacity={0.2}
-        light={['M-6.2 -1.4 Q-4.4 -1.4 -2.8 0.6 Q-4.8 0.4 -7.4 1.2 Z', ellipsePath(5.2, 1.2, 2.2, 0.9)]}
+        light={['M-6.4 -1.2 Q-4.6 -1.4 -3.4 0.4 Q-5 0.2 -7.4 1.2 Z', ellipsePath(6, 1.4, 2.6, 1)]}
       />
-      <ArtDetail d="M6.8 0.4 Q8.4 3.2 6.6 6.6" color="ink" width={0.5} opacity={0.6} />
-      <ArtDetail d="M-8.4 4.4 Q0 6.2 8.6 5.6" color="ink" width={0.55} opacity={0.8} />
-      {/* ribbons crossing the instep and tied at the ankle */}
-      <ArtLine d="M-6.8 -2 C-5 -3.6 -2.6 -2.8 -0.4 0.6" color="mist" width={1.1} />
-      <ArtLine d="M-3.4 -1.6 C-2.4 -3 -0.8 -2.2 0.4 -0.2" color="mist" width={1.1} outline={0.7} />
-      <ArtPart d="M-6.6 -2.6 L-9.4 -5.2 Q-10.4 -2.4 -8.4 -0.4 Z" color="dusk-2" />
-      <ArtPart d="M-6.6 -2.6 L-3.6 -5.6 Q-2.2 -3 -4 -0.8 Z" color="dusk-2" />
-      <ArtPart d={circlePath(-6.6, -2.6, 1.05)} color="star" outline={0.5} />
+      {/* sole line, toe seam, and the drawstring edge of the opening */}
+      <ArtDetail d="M-8.2 4.6 Q-0.6 6.4 8.6 5.8" color="ink" width={0.6} opacity={0.75} />
+      <ArtDetail d="M6.8 0.4 Q8.6 3 6.8 6.2" color="ink" width={0.5} opacity={0.55} />
+      <ArtDetail d="M-2.6 0.6 Q0 3 2.8 1" color="snow" width={0.8} opacity={0.95} />
+      {/* ribbon crossing the instep and wrapping the heel */}
+      <ArtLine d="M-6.8 -2.2 C-4.6 -3.4 -1.4 -2 0.4 1.4" color="mist" width={1.05} outline={0.7} />
+      <ArtLine d="M-3.4 -1.2 C-2 -2.6 0 -1.6 1.4 0.6" color="mist" width={1.05} outline={0.7} />
     </g>
   ),
   tutu: ({ variant }) => {
