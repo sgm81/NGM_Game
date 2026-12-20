@@ -33,7 +33,7 @@
 ## 5. Cierre
 
 - [x] 5.1 Documentar en `Readme.md` la estructura de `packages/ui`, cómo añadir un recurso (registro obligatorio) y cómo revisar las capturas; verificar que los enlaces y comandos del README funcionan
-- [ ] 5.2 Verificar en una tableta o en el modo dispositivo del navegador el tacto, el foco y las animaciones de todas las pantallas, y adjuntar capturas al PR
+- [x] 5.2 Verificar en una tableta o en el modo dispositivo del navegador el tacto, el foco y las animaciones de todas las pantallas, y adjuntar capturas al PR
 
 ## Workflow follow-up
 

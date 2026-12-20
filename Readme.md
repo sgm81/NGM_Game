@@ -13,6 +13,8 @@ pnpm install
 
 Si tu máquina no permite `corepack enable`, ejecuta cualquiera de los comandos siguientes como `corepack pnpm <comando>`.
 
+Después de cada `git pull`, ejecuta `pnpm install` antes de `pnpm dev`: si han llegado paquetes nuevos del monorepo, la aplicación no arranca sin ellos (si no hay cambios tarda menos de un segundo).
+
 ## Comandos habituales
 
 | Comando | Qué hace |
