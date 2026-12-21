@@ -10,7 +10,7 @@ import { SCENE_H, SCENE_W, ThemeBackdrop } from './assets/ThemeArt';
  * COMPARISON_OBJECT_RADIUS; a test keeps the two copies equal). The art is 10 units from its
  * center to its edge, so it fills the circle the generators reserve for each object.
  */
-export const RADIUS = { counting: 0.1, addition: 0.1, comparison: 0.095 } as const;
+export const RADIUS = { counting: 0.1, addition: 0.1, subtraction: 0.1, comparison: 0.095 } as const;
 /** Template whose scene is a layer of objects at normalized points. */
 export type ObjectTemplate = keyof typeof RADIUS;
 const objectScale = (radius: number) => (radius * SCENE_H) / 10;
@@ -51,18 +51,48 @@ export interface SceneLabels {
 }
 
 /** The objects of one group, each marked with `data-object` for tests. */
-export function ObjectsLayer({ points, kind, radius }: { points: readonly ScenePoint[]; kind: string; radius: number }) {
+export function ObjectsLayer({
+  points,
+  kind,
+  radius,
+  removed,
+  crossed = false,
+}: {
+  points: readonly ScenePoint[];
+  kind: string;
+  radius: number;
+  /** Indexes of the objects that go away (subtraction): they stay in place, faded, and `crossed` strikes them out. */
+  removed?: readonly number[];
+  crossed?: boolean;
+}) {
   return (
     <>
-      {points.map((p, i) => (
-        <g
-          key={i}
-          data-object={kind}
-          transform={`translate(${p.x * SCENE_W} ${p.y * SCENE_H}) scale(${objectScale(radius)})`}
-        >
-          <ObjectArt kind={kind} variant={i} />
-        </g>
-      ))}
+      {points.map((p, i) => {
+        const gone = removed?.includes(i) ?? false;
+        return (
+          <g
+            key={i}
+            data-object={kind}
+            transform={`translate(${p.x * SCENE_W} ${p.y * SCENE_H}) scale(${objectScale(radius)})`}
+          >
+            {gone ? (
+              <>
+                <g className="nubo-removed" data-removed={crossed ? 'crossed' : 'faded'}>
+                  <ObjectArt kind={kind} variant={i} />
+                </g>
+                {crossed && (
+                  <g className="nubo-cross" strokeLinecap="round" fill="none" data-cross="">
+                    <path d="M-8 -8 L8 8 M8 -8 L-8 8" strokeWidth="5.4" style={{ stroke: 'var(--color-snow)' }} />
+                    <path d="M-8 -8 L8 8 M8 -8 L-8 8" strokeWidth="3" style={{ stroke: 'var(--color-circus-berry)' }} />
+                  </g>
+                )}
+              </>
+            ) : (
+              <ObjectArt kind={kind} variant={i} />
+            )}
+          </g>
+        );
+      })}
     </>
   );
 }
@@ -74,6 +104,8 @@ export function SceneSvg({
   window = 'full',
   divider = false,
   covered = false,
+  removed,
+  crossed,
 }: {
   exercise: Exercise;
   groups: ReadonlyArray<readonly ScenePoint[]>;
@@ -81,6 +113,9 @@ export function SceneSvg({
   divider?: boolean;
   /** Draw the veil instead of the objects. */
   covered?: boolean;
+  /** Subtraction: indexes of the objects of the (only) group that go away. */
+  removed?: readonly number[];
+  crossed?: boolean;
 }) {
   const x0 = window === 'right' ? SCENE_W / 2 : 0;
   const width = window === 'full' ? SCENE_W : SCENE_W / 2;
@@ -113,7 +148,14 @@ export function SceneSvg({
         <CoverArt />
       ) : (
         groups.map((points, i) => (
-          <ObjectsLayer key={i} points={points} kind={exercise.objectKind} radius={RADIUS[exercise.params.template as ObjectTemplate]} />
+          <ObjectsLayer
+            key={i}
+            points={points}
+            kind={exercise.objectKind}
+            radius={RADIUS[exercise.params.template as ObjectTemplate]}
+            removed={removed}
+            crossed={crossed}
+          />
         ))
       )}
     </svg>

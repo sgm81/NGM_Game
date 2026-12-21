@@ -23,6 +23,7 @@ export const SKILL_TITLES: Record<Skill, string> = {
   addition: 'Sumar',
   shapes: 'Formas',
   series: 'Series',
+  subtraction: 'Restar',
 };
 
 export interface SkillGroup {

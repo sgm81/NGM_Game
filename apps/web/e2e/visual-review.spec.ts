@@ -111,8 +111,9 @@ const FULLEST: Record<Exclude<Skill, 'shapes' | 'series'>, Parameters<typeof pic
   counting: (e) => e.params.template === 'counting' && e.params.count === 10,
   comparison: (e) => e.params.template === 'comparison' && Math.max(e.params.left, e.params.right) === 10,
   addition: (e) => e.params.template === 'addition' && e.params.a + e.params.b === 10,
+  subtraction: (e) => e.params.template === 'subtraction' && e.params.a === 10 && e.params.b >= 3,
 };
-const SCENE_NAMES: Record<Exclude<Skill, 'shapes' | 'series'>, string> = { counting: 'contar', comparison: 'comparar', addition: 'sumar' };
+const SCENE_NAMES: Record<Exclude<Skill, 'shapes' | 'series'>, string> = { counting: 'contar', comparison: 'comparar', addition: 'sumar', subtraction: 'restar' };
 const THEMES: ThemeId[] = ['enchanted-forest', 'floating-islands', 'magic-sea', 'ballet-stage'];
 
 for (const [sizeName, size] of SIZES) {

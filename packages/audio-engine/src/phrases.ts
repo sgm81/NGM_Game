@@ -36,6 +36,12 @@ export function promptPhrase(exercise: Exercise): Phrase {
         how,
         segment('q-hay-en-total'),
       ];
+    case 'subtraction':
+      return [
+        segment(info.gender === 'f' ? 'q-se-van-algunas' : 'q-se-van-algunos'),
+        segment(objectKey, '.'),
+        segment(info.gender === 'f' ? 'q-cuantas-quedan' : 'q-cuantos-quedan'),
+      ];
     case 'shapes':
     case 'series':
       return []; // handled above

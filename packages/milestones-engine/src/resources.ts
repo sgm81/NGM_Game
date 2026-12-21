@@ -112,6 +112,28 @@ export const MATHS_GUIDES: readonly ObjectiveGuide[] = [
     ],
     watchFor: 'Si falla al completar un hueco en medio pero acierta al continuar la fila, es normal: tiene que mirar a los dos lados. Animadla a leer la serie de izquierda a derecha, de principio a fin.',
   },
+  {
+    objective: 'subtraction-1',
+    title: 'Restar quitando (hasta 5)',
+    practises: 'Entender que restar es quitar: partir de un grupo que se ve, ver cuántos se van y contar los que quedan.',
+    helpAtHome: [
+      'Con piezas, galletas o dedos, formad un grupo, apartad algunos y preguntad «¿cuántos quedan?». Dejad que los cuente ella.',
+      'Inventad historias breves: «Había cinco globos y se vuelan dos…». Mover los objetos mientras habláis ayuda a ver la resta.',
+      'Cuando acierte, comprobadlo juntas volviendo a juntar lo que apartasteis: al final deben estar todos.',
+    ],
+    watchFor: 'Si contesta cuántos se fueron en vez de cuántos quedan, repetid la pregunta señalando solo los que se quedan. Es una confusión muy común y se corrige con práctica.',
+  },
+  {
+    objective: 'subtraction-2',
+    title: 'Restar quitando (hasta 10)',
+    practises: 'Restar con grupos de hasta diez, imaginando los objetos que se han ido, que aquí solo se ven desvanecidos.',
+    helpAtHome: [
+      'Usad las dos manos: mostrad ocho dedos, bajad tres y contad los que quedan arriba.',
+      'Jugad a «la bolsa»: sacad algunas piezas de un grupo y preguntad cuántas quedan sin volver a contar todas desde el principio.',
+      'Hablad de la vida diaria: «Teníamos diez uvas y te has comido cuatro, ¿cuántas hay en el plato?».',
+    ],
+    watchFor: 'Si se pierde con grupos de siete u ocho, volved a cantidades pequeñas y subid poco a poco. Contar bien los que quedan es más importante que ir rápido.',
+  },
 ];
 
 export const MATHS_GENERAL: readonly GeneralGuide[] = [

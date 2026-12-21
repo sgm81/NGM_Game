@@ -112,8 +112,9 @@ describe('series en la progresión', () => {
     const [first] = makeAttempts('series', 1, [true], { turn: 'series', startOrder: 1 });
     expect(first!.order).toBe(5);
     expect(turnSkillOf(first!)).toBe('series');
-    expect(turnSkillOf({ ...first!, order: 6 })).toBe('counting');
-    expect(SKILLS).toEqual(['counting', 'comparison', 'addition', 'shapes', 'series']);
+    expect(turnSkillOf({ ...first!, order: 6 })).toBe('subtraction');
+    expect(turnSkillOf({ ...first!, order: 7 })).toBe('counting');
+    expect(SKILLS).toEqual(['counting', 'comparison', 'addition', 'shapes', 'series', 'subtraction']);
   });
 
   it('las demás habilidades no cambian con las respuestas de series', () => {
@@ -123,10 +124,34 @@ describe('series en la progresión', () => {
   });
 });
 
+describe('restar en la progresión', () => {
+  it('restar empieza en el nivel 1 y se apoya en contar 1, no en sumar', () => {
+    const s = initialState();
+    expect(s.skills.subtraction.target).toBe('subtraction-1');
+    expect(nextObjective(s, 'subtraction')).toBe('subtraction-1');
+    expect(prerequisiteOf('subtraction-1')).toBe('counting-1');
+    expect(prerequisiteOf('subtraction-2')).toBe('subtraction-1');
+    expect(objectiveName('subtraction-2')).toBe('restar (nivel 2)');
+  });
+
+  it('consolida restar 1 y pasa a restar 2 con la misma regla', () => {
+    const s = apply(makeAttempts('subtraction', 1, window5(4)));
+    expect(s.decisions[0]).toMatchObject({ outcome: 'consolidate', next: 'subtraction-2', objective: 'subtraction-1' });
+    expect(nextObjective(s, 'subtraction')).toBe('subtraction-2');
+    expect(nextObjective(s, 'addition')).toBe('addition-1');
+  });
+
+  it('fallar restar 1 recupera contar 1 en el turno de restar', () => {
+    const s = apply(makeAttempts('subtraction', 1, window5(0)));
+    expect(s.decisions[0]).toMatchObject({ outcome: 'remediate', next: 'counting-1' });
+    expect(nextObjective(s, 'subtraction')).toBe('counting-1');
+  });
+});
+
 describe('objectives and prerequisites', () => {
-  it('defines ten objectives', () => {
+  it('defines twelve objectives', () => {
     expect(objectives).toEqual([
-      'counting-1', 'counting-2', 'comparison-1', 'comparison-2', 'addition-1', 'addition-2', 'shapes-1', 'shapes-2', 'series-1', 'series-2',
+      'counting-1', 'counting-2', 'comparison-1', 'comparison-2', 'addition-1', 'addition-2', 'shapes-1', 'shapes-2', 'series-1', 'series-2', 'subtraction-1', 'subtraction-2',
     ]);
   });
 
@@ -444,11 +469,11 @@ describe('progress', () => {
     expect(s.objectives['counting-1'].status).toBe('consolidated');
   });
 
-  it('Dos de diez', () => {
+  it('Dos de doce', () => {
     const p = progressOf(
       apply([...makeAttempts('counting', 1, window5(5)), ...makeAttempts('addition', 1, window5(4), { startSecond: 20 })]),
     );
-    expect(p).toMatchObject({ consolidated: 2, total: 10, percent: 20 });
+    expect(p).toMatchObject({ consolidated: 2, total: 12, percent: 17 });
   });
 
   it('Detalle tras practicar', () => {

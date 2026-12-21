@@ -63,8 +63,8 @@ test.describe('diplomas (RF16)', () => {
     await page.clock.runFor(500);
     await expect(page.getByTestId('diplomas')).toBeVisible();
     await expect(page.locator('[data-testid="gallery-item"][data-state="earned"]')).toHaveCount(1);
-    await expect(page.locator('[data-testid="gallery-item"][data-state="pending"]')).toHaveCount(14);
-    await expect(page.getByTestId('gallery-count')).toHaveText('1 de 15');
+    await expect(page.locator('[data-testid="gallery-item"][data-state="pending"]')).toHaveCount(16);
+    await expect(page.getByTestId('gallery-count')).toHaveText('1 de 17');
     await page.getByTestId('diplomas-back').click();
     await expect(page.getByTestId('finished')).toBeVisible();
   });
@@ -88,7 +88,7 @@ test.describe('diplomas (RF16)', () => {
     await openHash(page, '#/familia/diplomas');
     await page.getByTestId('gate').waitFor();
     await answerGate(page, true);
-    await expect(page.getByTestId('diplomas-summary')).toHaveText('Matemáticas: 1 de 15 diplomas');
+    await expect(page.getByTestId('diplomas-summary')).toHaveText('Matemáticas: 1 de 17 diplomas');
     await expect(page.getByTestId('subject-matematicas')).toHaveAttribute('aria-current', 'page');
     const first = page.locator('[data-testid="diploma-row"][data-milestone="actividades:1"]');
     await expect(first).toContainText('Conseguido el');

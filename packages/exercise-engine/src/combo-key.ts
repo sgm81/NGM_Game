@@ -11,7 +11,7 @@ export function comboKeyOf(exercise: Exercise): string {
       ? [p.count]
       : p.template === 'comparison'
         ? [p.left, p.right]
-        : p.template === 'addition'
+        : p.template === 'addition' || p.template === 'subtraction'
           ? [p.a, p.b]
           : p.template === 'series'
             ? [p.task, p.pattern, p.attribute, ...p.sequence.map((s) => `${s.kind}/${s.color}`)]

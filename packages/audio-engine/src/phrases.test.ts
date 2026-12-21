@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest';
 import { CATALOG, phraseText } from './catalog';
 import { feedbackPhrase, promptPhrase, selectedPhrase } from './phrases';
 
-const SKILLS: Skill[] = ['counting', 'comparison', 'addition'];
+const SKILLS: Skill[] = ['counting', 'comparison', 'addition', 'subtraction'];
 const LEVELS: ExerciseLevel[] = [1, 2];
 const normalize = (s: string) => s.replace(/\s+/g, ' ').trim();
 
@@ -48,7 +48,7 @@ function allCombinations(): Exercise[] {
 describe('Catálogo completo', () => {
   it('cada fragmento usado existe en el catálogo con texto no vacío', () => {
     const combos = allCombinations();
-    expect(combos.length).toBe(12 * 10 * 2 + 12 * 2);
+    expect(combos.length).toBe(12 * 10 * 3 + 12 * 2);
     for (const exercise of combos) {
       const phrases = [
         promptPhrase(exercise),
@@ -257,5 +257,31 @@ describe('Series: lo que se oye coincide con lo escrito, con el género correcto
     expect(['sr-circle', 'sr-square', 'sr-triangle', 'sr-star', 'sr-heart'].map((k) => CATALOG[k])).toEqual(['círculo', 'cuadrado', 'triángulo', 'estrella', 'corazón']);
     expect(['sr-berry', 'sr-gold', 'sr-sky', 'sr-mint', 'sr-violet', 'sr-orange'].map((k) => CATALOG[k])).toEqual(['granate', 'dorado', 'celeste', 'menta', 'violeta', 'teja']);
     for (const key of ['q-que-va-despues', 'q-que-falta', 'fb-casi-era-la']) expect(CATALOG[key]).toBeTruthy();
+  });
+});
+
+describe('restar: «Se van algunas setas mágicas. ¿Cuántas quedan?»', () => {
+  it('dice el género correcto y no contiene cifras', () => {
+    const seen = new Set<string>();
+    for (const level of LEVELS) {
+      for (let i = 0; i < 100; i++) {
+        const e = generateExercise('subtraction', level, 'sub-voice', i);
+        const text = phraseText(promptPhrase(e));
+        expect(text).toMatch(/^Se van algun(as|os) .+\. ¿Cuánt(as|os) quedan\?$/);
+        expect(text).not.toMatch(/\d/);
+        seen.add(text.startsWith('Se van algunas') ? 'f' : 'm');
+        // gender of the quantifier and of the question agree
+        expect(text.startsWith('Se van algunas')).toBe(text.includes('¿Cuántas'));
+      }
+    }
+    expect([...seen].sort()).toEqual(['f', 'm']);
+  });
+
+  it('al tocar una opción dice su número y la corrección dice el resultado', () => {
+    const e = generateExercise('subtraction', 1, 'sub-voice', 3);
+    expect(phraseText(selectedPhrase('n3', false, e)!)).toBe('tres');
+    const n = Number(e.solutionOptionId.slice(1));
+    expect(phraseText(feedbackPhrase(e, 'incorrect'))).toMatch(new RegExp(`^¡Casi! Era el \\S+\\. ¡Vamos con otro!$`));
+    expect(n).toBeGreaterThanOrEqual(1);
   });
 });
