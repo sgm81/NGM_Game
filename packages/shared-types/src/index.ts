@@ -4,7 +4,7 @@ export type ExercisePhase = 'presenting' | 'evaluating' | 'feedback';
 /** Lifecycle status of a persisted activity session. */
 export type SessionStatus = 'in_progress' | 'paused' | 'completed';
 
-export type Skill = 'counting' | 'comparison' | 'addition' | 'shapes' | 'series';
+export type Skill = 'counting' | 'comparison' | 'addition' | 'shapes' | 'series' | 'letters' | 'sounds';
 export type ExerciseLevel = 1 | 2;
 export type ThemeId = 'enchanted-forest' | 'floating-islands' | 'magic-sea' | 'ballet-stage';
 
@@ -46,6 +46,13 @@ export type SeriesTask = 'next' | 'missing';
 /** The one property that changes along a series. */
 export type SeriesAttribute = 'shape' | 'color';
 
+/** A letter of the reading skills, in capitals: the five vowels and the frequent consonants M P S L T. */
+export type LetterId = 'A' | 'E' | 'I' | 'O' | 'U' | 'M' | 'P' | 'S' | 'L' | 'T';
+/** A word of the closed vocabulary of the sounds skill (the word itself, without accents). */
+export type WordId = 'luna' | 'lupa' | 'casa' | 'cama' | 'pato' | 'pala' | 'sol' | 'sopa' | 'mano' | 'mapa' | 'oso' | 'ojo' | 'tomate';
+/** `initial`: which picture starts like the model. `syllable`: which syllable completes the word. */
+export type SoundsTask = 'initial' | 'syllable';
+
 /** Parameters of an exercise. Scene, prompt, options and solution all derive from them. */
 export type ExerciseParams =
   | { template: 'counting'; count: number; objects: ScenePoint[] }
@@ -85,13 +92,34 @@ export type ExerciseParams =
       gap: number;
       /** The figures to choose from, in the order of the options (`s0`, `s1`, `s2`). */
       choices: SeriesItem[];
+    }
+  | {
+      template: 'letters';
+      /** The letter whose name is said. */
+      target: LetterId;
+      /** The letters to choose from, in the order of the options (`l0`, `l1`…). */
+      letters: LetterId[];
+    }
+  | {
+      template: 'sounds';
+      task: SoundsTask;
+      /** `initial`: the model word. */
+      target?: WordId;
+      /** `initial`: the pictures to choose from, in the order of the options (`w0`, `w1`, `w2`). */
+      words?: WordId[];
+      /** `syllable`: the word drawn, whose first syllable is shown and second one is missing. */
+      word?: WordId;
+      /** `syllable`: the first syllable of the word, shown before the gap, in lower case. */
+      first?: string;
+      /** `syllable`: the second syllables to choose from, in lower case, in the order of the options (`y0`, `y1`, `y2`). */
+      syllables?: string[];
     };
 
 export interface ExerciseOption {
   id: string;
   label: string;
-  /** A digit to tap, a group of the scene to tap, a shape to tap (the label is the name of its kind), or a figure of a series to tap (the label names it). */
-  kind: 'number' | 'group' | 'shape' | 'item';
+  /** A digit to tap, a group of the scene to tap, a shape to tap (the label is the name of its kind), a figure of a series to tap (the label names it), or a letter, a word or a syllable to tap (the label is its name). */
+  kind: 'number' | 'group' | 'shape' | 'item' | 'letter' | 'word' | 'syllable';
 }
 
 /** How the child answers: tapping one of the options, or typing the number on an on-screen keypad. */

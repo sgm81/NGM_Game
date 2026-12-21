@@ -1,7 +1,7 @@
 import type { ExerciseLevel, ObjectiveId, Skill } from '@nubo/shared-types';
 
 /** Every skill, in the order its turns come in an activity (the rotation is by position). */
-export const SKILLS: readonly Skill[] = ['counting', 'comparison', 'addition', 'shapes', 'series'];
+export const SKILLS: readonly Skill[] = ['counting', 'comparison', 'addition', 'shapes', 'series', 'letters', 'sounds'];
 /** The skills of the initial assessment (RF04): shapes start at level 1 and are left to the practice. */
 export const ASSESSMENT_SKILLS: readonly Skill[] = ['counting', 'comparison', 'addition'];
 export const MAX_LEVEL: ExerciseLevel = 2;
@@ -18,6 +18,10 @@ export const objectives: readonly ObjectiveId[] = [
   'shapes-2',
   'series-1',
   'series-2',
+  'letters-1',
+  'letters-2',
+  'sounds-1',
+  'sounds-2',
 ];
 
 const PREREQUISITES: Record<ObjectiveId, ObjectiveId | null> = {
@@ -33,6 +37,11 @@ const PREREQUISITES: Record<ObjectiveId, ObjectiveId | null> = {
   // Continuing a pattern does not need counting either.
   'series-1': null,
   'series-2': 'series-1',
+  // Reading does not need counting: letters and sounds are their own ladder.
+  'letters-1': null,
+  'letters-2': 'letters-1',
+  'sounds-1': null,
+  'sounds-2': 'sounds-1',
 };
 
 export function objectiveId(skill: Skill, level: ExerciseLevel): ObjectiveId {
@@ -61,7 +70,26 @@ export const SKILL_NAMES: Record<Skill, string> = {
   addition: 'sumar',
   shapes: 'formas',
   series: 'series',
+  letters: 'letras',
+  sounds: 'sonidos',
 };
+
+/** The subject each skill belongs to. A subject is a milestones-engine entry with the objectives of its skills (RF16). */
+export type SubjectId = 'matematicas' | 'lectura';
+export const SKILL_SUBJECT: Record<Skill, SubjectId> = {
+  counting: 'matematicas',
+  comparison: 'matematicas',
+  addition: 'matematicas',
+  shapes: 'matematicas',
+  series: 'matematicas',
+  letters: 'lectura',
+  sounds: 'lectura',
+};
+
+/** Objectives of the skills of a subject, in display order. */
+export function objectivesOfSubject(subject: SubjectId): ObjectiveId[] {
+  return objectives.filter((o) => SKILL_SUBJECT[parseObjective(o).skill] === subject);
+}
 
 export function objectiveName(objective: ObjectiveId): string {
   const { skill, level } = parseObjective(objective);

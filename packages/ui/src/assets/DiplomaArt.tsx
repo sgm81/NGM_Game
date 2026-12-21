@@ -2,7 +2,7 @@ import { fill, stroke } from '../cn';
 import { ArtDetail, ArtLine, ArtPart, Glint, circlePath, ellipsePath } from './art';
 
 /** What a diploma shows. The art is the whole message: it carries no text to read. */
-export type DiplomaMotif = 'counting' | 'comparison' | 'addition' | 'shapes' | 'series' | 'activities' | 'streak';
+export type DiplomaMotif = 'counting' | 'comparison' | 'addition' | 'shapes' | 'series' | 'letters' | 'sounds' | 'activities' | 'streak';
 
 export interface DiplomaArtProps {
   motif: DiplomaMotif;
@@ -109,6 +109,53 @@ function Motif({ motif, tier }: Pick<DiplomaArtProps, 'motif' | 'tier'>) {
       return (
         <>
           {row.map((x, i) => figure(i, x))}
+        </>
+      );
+    }
+    case 'letters': {
+      // Cream tiles with capital letters drawn as strokes (the art carries no text). Level 1: A, E, I. Level 2: A, M, S and a star.
+      const STROKES: Record<string, string> = {
+        A: 'M-5.5 7 L0 -7 L5.5 7 M-3 2 H3',
+        E: 'M5 -7 H-4.5 V7 H5 M-4.5 0 H3',
+        I: 'M0 -7 V7 M-3.5 -7 H3.5 M-3.5 7 H3.5',
+        M: 'M-6 7 V-7 L0 2 L6 -7 V7',
+        S: 'M5 -4.5 Q4 -7 0 -7 Q-5 -7 -5 -3.5 Q-5 -0.5 0 0 Q5 0.5 5 3.5 Q5 7 0 7 Q-4 7 -5 4.5',
+      };
+      const letters = tier < 2 ? ['A', 'E', 'I'] : ['A', 'M', 'S'];
+      return (
+        <>
+          {letters.map((letter, i) => (
+            <g key={letter} transform={`translate(${26 + i * 24} ${tier < 2 ? 50 : 55})`}>
+              <ArtPart d="M-10 -11 H10 Q12 -11 12 -9 V9 Q12 11 10 11 H-10 Q-12 11 -12 9 V-9 Q-12 -11 -10 -11 Z" color="circus-cream" shade={['M-12 3 H12 V11 H-12 Z']} shadeColor="gold-deep" shadeOpacity={0.2} outline={O} />
+              <ArtLine d={STROKES[letter]!} color="circus-berry" width={2.6} outline={0.5} />
+            </g>
+          ))}
+          {tier >= 2 && <Star x={50} y={34} size={1.3} />}
+        </>
+      );
+    }
+    case 'sounds': {
+      // Two pictures that start alike (a sun and a moon, linked by a gold line); at level 2 the two halves of a word.
+      if (tier < 2) {
+        const ray = Array.from({ length: 8 }, (_, i) => {
+          const a = (i * Math.PI) / 4;
+          return `M${(31 + 9.5 * Math.cos(a)).toFixed(1)} ${(50 + 9.5 * Math.sin(a)).toFixed(1)} L${(31 + 14 * Math.cos(a)).toFixed(1)} ${(50 + 14 * Math.sin(a)).toFixed(1)}`;
+        }).join(' ');
+        return (
+          <>
+            <ArtDetail d={ray} color="gold-deep" width={1.6} />
+            <ArtPart d={circlePath(31, 50, 8.5)} color="star" light={[ellipsePath(28.5, 47, 3, 1.6)]} outline={O} outlineColor="gold-deep" />
+            <ArtPart d="M70 38 A15 15 0 1 0 70 66 A17 17 0 0 1 70 38 Z" color="gold" light={[ellipsePath(70, 44, 2.4, 1.2)]} outline={O} />
+            <ArtLine d="M47 50 H56" color="gold" width={1.8} outline={O} />
+          </>
+        );
+      }
+      // Level 2: the two halves of a word, each a tile with a notch that fits the other, and a star.
+      return (
+        <>
+          <ArtPart d="M16 42 H46 V50 Q40 50 40 56 Q40 62 46 62 V70 H16 Q14 70 14 68 V44 Q14 42 16 42 Z" color="circus-berry" shade={['M14 62 H46 V70 H14 Z']} light={[ellipsePath(24, 47, 6, 1.6)]} outline={O} />
+          <ArtPart d="M54 42 H84 Q86 42 86 44 V68 Q86 70 84 70 H54 V62 Q60 62 60 56 Q60 50 54 50 Z" color="sky" shade={['M54 62 H86 V70 H54 Z']} light={[ellipsePath(70, 47, 6, 1.6)]} outline={O} />
+          <Star x={50} y={30} size={1.2} />
         </>
       );
     }

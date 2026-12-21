@@ -8,7 +8,7 @@ const session = (id: string, completedAt: string | null): ActivitySession => ({
   startedAt: completedAt ?? '2026-01-01T00:00:00.000Z', updatedAt: completedAt ?? '2026-01-01T00:00:00.000Z', completedAt,
 });
 
-const round = (sessionId: string, id: string, hits: boolean[], at: string, skill: 'counting' | 'comparison' | 'addition' = 'counting', level: 1 | 2 = 1): Attempt[] =>
+const round = (sessionId: string, id: string, hits: boolean[], at: string, skill: 'counting' | 'comparison' | 'addition' | 'letters' | 'sounds' = 'counting', level: 1 | 2 = 1): Attempt[] =>
   hits.map((hit, i) => ({
     id: `${sessionId}-${id}-${i}`, learnerId: 'local', sessionId, exerciseId: `e${i}`, skill, level, template: skill, comboKey: `${i}`,
     answerOptionId: 'n1', result: hit ? 'correct' : 'incorrect', firstTryUnaided: hit, order: i + 1, activeMsAtSubmit: i * 1000,
@@ -76,6 +76,59 @@ describe('diplomas de series (RF16)', () => {
       expect(guide.watchFor.length).toBeGreaterThan(20);
       expect(JSON.stringify(guide)).not.toMatch(/https?:|<[a-z]/i);
     }
+  });
+});
+
+describe('Lectura como materia (RF16)', () => {
+  const reading = SUBJECTS.find((s) => s.id === 'lectura')!;
+  const readingRound = (skill: 'letters' | 'sounds', hits: boolean[], when: string, level: 1 | 2 = 1) => round('s1', `${skill}${level}`, hits, when, skill, level);
+
+  it('hay dos materias, con sus propios objetivos, hitos y guías', () => {
+    expect(SUBJECTS.map((s) => s.id)).toEqual(['matematicas', 'lectura']);
+    expect(reading.name).toBe('Lectura');
+    expect(reading.objectives).toEqual(['letters-1', 'letters-2', 'sounds-1', 'sounds-2']);
+    expect(maths.objectives).toHaveLength(10);
+    expect(maths.objectives.some((o) => reading.objectives.includes(o))).toBe(false);
+    // One milestone and one guide per objective of the subject; activities and streaks stay in maths.
+    expect(reading.milestones.map((m) => m.objective)).toEqual(reading.objectives);
+    expect(reading.milestones.every((m) => m.kind === 'objective')).toBe(true);
+    expect(reading.guides.map((g) => g.objective)).toEqual(reading.objectives);
+    expect(maths.milestones.filter((m) => m.kind === 'objective')).toHaveLength(10);
+    expect(maths.milestones).toHaveLength(15);
+    expect(maths.guides.map((g) => g.objective).some((o) => reading.objectives.includes(o))).toBe(false);
+  });
+
+  it('Consolidar letras 1: el diploma de Lectura con la fecha de la decisión, y Matemáticas no cambia', () => {
+    const attempts = readingRound('letters', [true, true, true, true, false], at('2026-03-02'));
+    const all = earnedDiplomas({ attempts, sessions: [] });
+    expect(all).toHaveLength(1);
+    expect(all[0]).toMatchObject({ id: 'lectura/objetivo:letters-1', subject: 'lectura', day: '2026-03-02', sessionId: 's1' });
+    expect(reading.milestones.find((m) => m.id === 'objetivo:letters-1')!.name).toBe('Objetivo consolidado: letras (nivel 1)');
+    expect(all.filter((d) => d.subject === 'matematicas')).toEqual([]);
+  });
+
+  it('sonidos 2 solo se consolida con su propia ronda', () => {
+    const attempts = readingRound('sounds', [true, true, true, true, true], at('2026-03-03'), 2);
+    expect(earnedDiplomas({ attempts, sessions: [] }).map((d) => d.id)).toEqual(['lectura/objetivo:sounds-2']);
+  });
+
+  it('las sesiones completadas no dan hitos de Lectura (siguen siendo de Matemáticas)', () => {
+    const sessions = [session('s0', at('2026-03-04'))];
+    const statuses = milestoneStatuses(reading, { attempts: [], sessions }, new Date(at('2026-03-04', 20)));
+    expect(statuses).toHaveLength(4);
+    expect(statuses.every((s) => s.diploma === null && s.progress === null)).toBe(true);
+    expect(earnedDiplomas({ attempts: [], sessions }).map((d) => d.subject)).toEqual(['matematicas']);
+  });
+
+  it('las guías de lectura son originales, sin enlaces ni etiquetas', () => {
+    for (const guide of reading.guides) {
+      expect(guide.title.length).toBeGreaterThan(5);
+      expect(guide.practises.length).toBeGreaterThan(20);
+      expect(guide.helpAtHome.length).toBeGreaterThanOrEqual(3);
+      expect(guide.watchFor.length).toBeGreaterThan(20);
+      expect(JSON.stringify(guide)).not.toMatch(/https?:|<[a-z]/i);
+    }
+    expect(reading.general.length).toBeGreaterThan(0);
   });
 });
 

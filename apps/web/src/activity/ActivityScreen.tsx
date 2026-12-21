@@ -118,6 +118,9 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
     params?.template === 'series' && exercise
       ? seriesWord(params.choices[Number(exercise.solutionOptionId.slice(1))]!, params.attribute)
       : null;
+  // Reading: a letter is «la eme»; a word or a syllable is said bare («Era sopa», «Era to»).
+  const readingFeminine: boolean | null | undefined =
+    params?.template === 'letters' ? true : params?.template === 'sounds' ? null : undefined;
   const solutionLabel = seriesAnswer
     ? seriesAnswer.text
     : solutionOption?.kind === 'group'
@@ -255,8 +258,8 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
                   <>
                     <CloudQuestionIcon className="size-10 shrink-0" />
                     <span data-testid="feedback-text">
-                      <span className="block">{strings.incorrectParts(solutionLabel, seriesAnswer?.feminine)[0]}</span>{' '}
-                      <span className="block text-body font-medium">{strings.incorrectParts(solutionLabel, seriesAnswer?.feminine)[1]}</span>
+                      <span className="block">{strings.incorrectParts(solutionLabel, readingFeminine !== undefined ? readingFeminine : seriesAnswer?.feminine)[0]}</span>{' '}
+                      <span className="block text-body font-medium">{strings.incorrectParts(solutionLabel, readingFeminine !== undefined ? readingFeminine : seriesAnswer?.feminine)[1]}</span>
                     </span>
                   </>
                 )}

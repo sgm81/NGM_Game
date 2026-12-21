@@ -11,14 +11,15 @@ async function run(sessionId: string, n: number, source = createGeneratedExercis
 
 describe('createGeneratedExerciseSource (D6, D7)', () => {
   it('Rotación de habilidades', async () => {
-    const ten = await run('rot', 10);
+    const ten = await run('rot', 14);
     expect(ten.map((e) => e.skill)).toEqual([
-      'counting', 'comparison', 'addition', 'shapes', 'series', 'counting', 'comparison', 'addition', 'shapes', 'series',
+      'counting', 'comparison', 'addition', 'shapes', 'series', 'letters', 'sounds',
+      'counting', 'comparison', 'addition', 'shapes', 'series', 'letters', 'sounds',
     ]);
     expect(ten.every((e) => e.level === 1)).toBe(true);
   });
 
-  it('el diagnóstico alterna solo tres habilidades (sin formas ni series)', async () => {
+  it('el diagnóstico alterna solo tres habilidades (sin formas, series ni lectura)', async () => {
     const source = createGeneratedExerciseSource({ rotation: ['counting', 'comparison', 'addition'] });
     const six = await run('dx', 6, source);
     expect(six.map((e) => e.skill)).toEqual(['counting', 'comparison', 'addition', 'counting', 'comparison', 'addition']);
@@ -27,7 +28,7 @@ describe('createGeneratedExerciseSource (D6, D7)', () => {
   it('uses the configured start level of each skill', async () => {
     const source = createGeneratedExerciseSource({ startLevel: { addition: 2 } });
     const ten = await run('lvl', 10, source);
-    expect(ten.map((e) => e.level)).toEqual([1, 1, 2, 1, 1, 1, 1, 2, 1, 1]);
+    expect(ten.map((e) => e.level)).toEqual([1, 1, 2, 1, 1, 1, 1, 1, 1, 2]);
   });
 
   it('Cinco ejercicios seguidos distintos sobre 300 ejercicios', async () => {
@@ -59,7 +60,7 @@ describe('createGeneratedExerciseSource (D6, D7)', () => {
 
   it('never fails to generate over many sessions', async () => {
     for (let s = 0; s < 40; s++) {
-      const list = await run(`stress-${s}`, 60, createGeneratedExerciseSource({ startLevel: { counting: 2, comparison: 2, addition: 2, shapes: 2, series: 2 } }));
+      const list = await run(`stress-${s}`, 60, createGeneratedExerciseSource({ startLevel: { counting: 2, comparison: 2, addition: 2, shapes: 2, series: 2, letters: 2, sounds: 2 } }));
       expect(list).toHaveLength(60);
     }
   });
@@ -68,9 +69,10 @@ describe('createGeneratedExerciseSource (D6, D7)', () => {
 describe('adaptive options (D5)', () => {
   it('uses the level given by selectLevel', async () => {
     const source = createGeneratedExerciseSource({ selectLevel: (skill) => (skill === 'counting' ? 2 : 1) });
-    const ten = await run('sel', 10, source);
+    const ten = await run('sel', 14, source);
     expect(ten.map((e) => `${e.skill}-${e.level}`)).toEqual([
-      'counting-2', 'comparison-1', 'addition-1', 'shapes-1', 'series-1', 'counting-2', 'comparison-1', 'addition-1', 'shapes-1', 'series-1',
+      'counting-2', 'comparison-1', 'addition-1', 'shapes-1', 'series-1', 'letters-1', 'sounds-1',
+      'counting-2', 'comparison-1', 'addition-1', 'shapes-1', 'series-1', 'letters-1', 'sounds-1',
     ]);
   });
 

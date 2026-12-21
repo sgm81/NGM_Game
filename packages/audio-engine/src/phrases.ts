@@ -10,6 +10,14 @@ export function promptPhrase(exercise: Exercise): Phrase {
     if (shapes.task === 'name') return [segment('q-donde-esta-el'), segment(`sh-${shapes.target}`, '?'), ask];
     return [segment(shapes.task === 'match' ? 'q-misma-forma' : 'q-forma-distinta'), ask];
   }
+  if (shapes.template === 'letters') {
+    return [segment('q-busca-la-letra'), segment(`lt-${shapes.target.toLowerCase()}`, '.'), segment('q-toca-la-letra')];
+  }
+  if (shapes.template === 'sounds') {
+    return shapes.task === 'initial'
+      ? [segment('q-cual-empieza-como'), segment(`wr-${shapes.target}`, '?'), segment('q-toca-el-dibujo')]
+      : [segment('q-que-silaba-falta'), segment(`wr-${shapes.word}`, '?'), segment('q-toca-la-silaba')];
+  }
   if (shapes.template === 'series') {
     return [segment(shapes.task === 'next' ? 'q-que-va-despues' : 'q-que-falta'), segment('q-toca-la-figura')];
   }
@@ -38,6 +46,8 @@ export function promptPhrase(exercise: Exercise): Phrase {
       ];
     case 'shapes':
     case 'series':
+    case 'letters':
+    case 'sounds':
       return []; // handled above
   }
 }
@@ -60,6 +70,30 @@ function seriesWordOf(exercise: Exercise, optionId: string): { key: string; femi
   return { key: `sr-${word.value}`, feminine: word.feminine };
 }
 
+/**
+ * What the child chooses in the reading skills, as the catalog key of its name: a letter («eme»), a word or a
+ * syllable. `feminine` is for «la» («¡Casi! Era la eme»); a word or a syllable is said bare.
+ */
+function readingWordOf(exercise: Exercise, optionId: string): { key: string; article: 'la' | null } | null {
+  const p = exercise.params;
+  const match = /^([lwy])(\d)$/.exec(optionId);
+  if (!match) return null;
+  const index = Number(match[2]);
+  if (p.template === 'letters' && match[1] === 'l') {
+    const letter = p.letters[index];
+    return letter ? { key: `lt-${letter.toLowerCase()}`, article: 'la' } : null;
+  }
+  if (p.template === 'sounds' && match[1] === 'w') {
+    const word = p.words?.[index];
+    return word ? { key: `wr-${word}`, article: null } : null;
+  }
+  if (p.template === 'sounds' && match[1] === 'y') {
+    const syllable = p.syllables?.[index];
+    return syllable ? { key: `sy-${syllable}`, article: null } : null;
+  }
+  return null;
+}
+
 /** What is said after an answer: «¡Magia!» or «¡Casi! Era el diez. ¡Vamos con otro!» / «…grupo de la izquierda. ¡Vamos con otro!». */
 export function feedbackPhrase(exercise: Exercise, result: AttemptResult): Phrase {
   if (result === 'correct') return [segment('fb-magia')];
@@ -67,6 +101,8 @@ export function feedbackPhrase(exercise: Exercise, result: AttemptResult): Phras
   const again = segment('fb-vamos-con-otro');
   if (solution === 'left') return [segment('fb-casi-era-el'), segment('fb-grupo-izquierda', '.'), again];
   if (solution === 'right') return [segment('fb-casi-era-el'), segment('fb-grupo-derecha', '.'), again];
+  const reading = readingWordOf(exercise, solution);
+  if (reading) return [segment(reading.article ? 'fb-casi-era-la' : 'fb-casi-era'), segment(reading.key, '.'), again];
   const word = seriesWordOf(exercise, solution);
   if (word) return [segment(word.feminine ? 'fb-casi-era-la' : 'fb-casi-era-el'), segment(word.key, '.'), again];
   const shape = shapeOf(exercise, solution);
@@ -97,6 +133,8 @@ export function assessmentDonePhrase(): Phrase {
  */
 export function selectedPhrase(selection: string, first: boolean, exercise?: Exercise): Phrase | null {
   const hint = first ? [segment('q-toca-listo')] : [];
+  const reading = exercise ? readingWordOf(exercise, selection) : null;
+  if (reading) return [segment(reading.key, first ? '.' : undefined), ...hint];
   const word = exercise ? seriesWordOf(exercise, selection) : null;
   if (word) return [segment(word.key, first ? '.' : undefined), ...hint];
   const shape = exercise ? shapeOf(exercise, selection) : null;

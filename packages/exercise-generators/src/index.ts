@@ -7,4 +7,7 @@ export * from './source';
 export * from './shapes';
 export { SHAPES_VERSION } from './templates/shapes';
 export * from './series';
+export * from './reading';
+export { LETTERS_VERSION, lettersPrompt } from './templates/letters';
+export { SOUNDS_VERSION, initialPrompt, syllablePrompt } from './templates/sounds';
 export { SERIES_PROMPTS, SERIES_VERSION } from './templates/series';

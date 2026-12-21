@@ -4,7 +4,7 @@ import { afterEach, describe, expect, it } from 'vitest';
 import { DiplomaArt, type DiplomaMotif } from './index';
 
 afterEach(cleanup);
-const motifs: DiplomaMotif[] = ['counting', 'comparison', 'addition', 'shapes', 'series', 'activities', 'streak'];
+const motifs: DiplomaMotif[] = ['counting', 'comparison', 'addition', 'shapes', 'series', 'letters', 'sounds', 'activities', 'streak'];
 
 describe('DiplomaArt', () => {
   it('draws every motif and tier with tokens only and no readable text', () => {

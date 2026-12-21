@@ -181,3 +181,67 @@
 @media (min-width: 64rem) {
   .nubo-exercise[data-template='series'] { --tile: min(calc(var(--scene-h) * 0.36), 7rem); --choice: min(calc(var(--scene-h) * 0.46), 8rem); gap: 1.25rem; }
 }
+
+/* Reading (D6). Letters: big capitals on cards. Sounds: the model picture and, under or beside it, the options
+   (pictures at level 1, syllables at level 2). Sizes follow --scene-h like the other templates, so the header
+   does not move and nothing reaches the ballerina. */
+.nubo-exercise[data-template='letters'] { --letter-card: min(calc(var(--scene-h) * 0.62), 11rem); }
+.nubo-letters {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 4), minmax(0, 1fr));
+  gap: 1.25rem;
+  width: min(100%, calc(var(--n, 4) * var(--letter-card) + (var(--n, 4) - 1) * 1.25rem));
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.nubo-exercise .nubo-letter-card,
+.nubo-exercise .nubo-syllable-card {
+  min-height: 0;
+  aspect-ratio: 1;
+  font-family: var(--font-sans);
+  font-size: calc(var(--letter-card, var(--syllable-card)) * 0.56);
+  font-weight: 600;
+  line-height: 1;
+  color: var(--color-ink);
+}
+.nubo-exercise[data-template='sounds'] { --pic: min(calc(var(--scene-h) * 0.5), 10rem); --syllable-card: min(calc(var(--scene-h) * 0.5), 9rem); gap: 1.25rem; }
+.nubo-sounds-model { display: flex; align-items: center; justify-content: center; gap: 1rem; }
+.nubo-sounds-picture {
+  width: var(--pic);
+  aspect-ratio: 1;
+  padding: 0.375rem;
+  border-radius: var(--radius-card);
+  background: var(--color-mist);
+  box-shadow: 0 0 0 4px var(--color-snow), var(--shadow-soft);
+}
+.nubo-syllable-strip { display: flex; gap: 0.5rem; }
+.nubo-syllable-tile {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: calc(var(--pic) * 0.62);
+  aspect-ratio: 1;
+  border-radius: var(--radius-control);
+  background: var(--color-circus-cream);
+  box-shadow: 0 0 0 3px var(--color-snow), var(--shadow-soft);
+  color: var(--color-ink);
+  font-family: var(--font-sans);
+  font-size: calc(var(--pic) * 0.3);
+  font-weight: 600;
+  line-height: 1;
+}
+.nubo-syllable-tile[data-gap='true'] { background: var(--color-mist); border: 3px dashed var(--color-ink-soft); color: var(--color-encourage); }
+.nubo-sounds-options {
+  display: grid;
+  grid-template-columns: repeat(var(--n, 3), minmax(0, 1fr));
+  gap: 1.25rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+  width: min(100%, calc(var(--n, 3) * var(--syllable-card) + (var(--n, 3) - 1) * 1.25rem));
+}
+.nubo-sounds-options [data-variant='group'] { padding: 0.375rem; }
+@media (min-width: 64rem) {
+  .nubo-exercise[data-template='sounds'] { --pic: min(calc(var(--scene-h) * 0.42), 9rem); --syllable-card: min(calc(var(--scene-h) * 0.46), 8rem); gap: 1rem; }
+}
