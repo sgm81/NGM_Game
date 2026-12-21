@@ -21,6 +21,7 @@ export const SKILL_TITLES: Record<Skill, string> = {
   counting: 'Contar',
   comparison: 'Comparar',
   addition: 'Sumar',
+  shapes: 'Formas',
 };
 
 export interface SkillGroup {

@@ -10,7 +10,7 @@ export interface Narrator {
    * The child chose an option or typed a number: says it (and «Toca ¡Listo!» the first time in the
    * exercise). Replaces the prompt and earlier choices being read; never accumulates.
    */
-  selected(selection: string, first: boolean): void;
+  selected(selection: string, first: boolean, exercise?: Exercise): void;
   /** The child asked to hear the prompt again. */
   replay(exercise: Exercise): void;
   /** The child answered: effect plus correction. */
@@ -76,9 +76,9 @@ export function createNarrator(deps: { speaker: Speaker; effects: Effects; enabl
       if (!enabled) return;
       enqueue({ kind: 'prompt', phrase: promptPhrase(exercise) });
     },
-    selected(selection, first) {
+    selected(selection, first, exercise) {
       if (!enabled) return;
-      const phrase = selectedPhrase(selection, first);
+      const phrase = selectedPhrase(selection, first, exercise);
       if (!phrase) return;
       dropPromptAndChoices();
       enqueue({ kind: 'selection', phrase });

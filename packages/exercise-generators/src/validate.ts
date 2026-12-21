@@ -1,4 +1,6 @@
 import type { Exercise, ExerciseLevel } from '@nubo/shared-types';
+import { MAX_RECT_ASPECT, MIN_RECT_ASPECT, MIN_TURN_DIFFERENCE, SHAPE_COLORS, SHAPE_KINDS, SHAPE_NAMES, SHAPE_SIZES, sameDrawing, turnDifference } from './shapes';
+import { isSquareRectanglePair, sizeBetraysOdd } from './templates/shapes';
 import { groupsOf, insideMargins, overlappingPairs, radiusFor } from './layout';
 
 /** Largest number an option or total may reach at a level. */
@@ -16,7 +18,86 @@ export function expectedAnswerId(exercise: Exercise): string {
       return p.left > p.right ? 'left' : 'right';
     case 'addition':
       return `n${p.a + p.b}`;
+    case 'shapes': {
+      const kinds = p.shapes.map((s) => s.kind);
+      const wanted =
+        p.task === 'name'
+          ? p.target
+          : p.task === 'match'
+            ? p.model?.kind
+            : kinds.find((k) => kinds.filter((x) => x === k).length === 1);
+      const index = kinds.indexOf(wanted!);
+      return index < 0 ? '' : `f${index}`;
+    }
   }
+}
+
+/** Problems of the shapes template (D2, D3). Always checked together with the generic option rules. */
+function validateShapes(exercise: Exercise): string[] {
+  const p = exercise.params;
+  if (p.template !== 'shapes') return [];
+  const errors: string[] = [];
+  const level = exercise.level;
+  const expectedTask = level === 1 ? ['name'] : ['match', 'odd'];
+  if (!expectedTask.includes(p.task)) errors.push(`task ${p.task} not allowed at level ${level}`);
+  if (p.task === 'name' ? p.shapes.length < 3 || p.shapes.length > 4 : p.shapes.length !== 4) {
+    errors.push('wrong number of shapes');
+  }
+  for (const s of p.shapes.concat(p.model ? [p.model] : [])) {
+    if (!SHAPE_KINDS.includes(s.kind)) errors.push('unknown shape');
+    if (!SHAPE_COLORS.includes(s.color)) errors.push('unknown colour');
+    if (!SHAPE_SIZES.includes(s.size)) errors.push('unknown size');
+    if (!Number.isInteger(s.rotation) || s.rotation < 0 || s.rotation > 359) errors.push('turn out of range');
+    if (level === 1 && s.rotation !== 0) errors.push('level 1 shapes are upright');
+    if (s.kind === 'circle' && s.rotation !== 0) errors.push('a circle has no turn');
+    if (s.kind === 'rectangle') {
+      if (s.aspect === undefined || s.aspect < MIN_RECT_ASPECT - 1e-9 || s.aspect > MAX_RECT_ASPECT + 1e-9) {
+        errors.push(`rectangle proportion out of ${MIN_RECT_ASPECT}..${MAX_RECT_ASPECT}`);
+      }
+    } else if (s.aspect !== undefined) errors.push('only rectangles have a proportion');
+  }
+  // Options are the shapes themselves, in order, named by their kind.
+  exercise.options.forEach((o, i) => {
+    const s = p.shapes[i];
+    if (!s || o.id !== `f${i}` || o.kind !== 'shape' || o.label !== SHAPE_NAMES[s.kind]) errors.push(`option ${i} does not match its shape`);
+  });
+  if (exercise.options.length !== p.shapes.length) errors.push('options do not match the shapes');
+  // No two options are drawn alike, and colour alone never tells them apart from the others by chance.
+  for (let i = 0; i < p.shapes.length; i++) {
+    for (let j = i + 1; j < p.shapes.length; j++) {
+      if (sameDrawing(p.shapes[i]!, p.shapes[j]!)) errors.push('two shapes are drawn the same');
+      if (p.shapes[i]!.color === p.shapes[j]!.color) errors.push('two shapes share a colour');
+    }
+  }
+  const kinds = p.shapes.map((s) => s.kind);
+  const solutionIndex = Number(exercise.solutionOptionId.slice(1));
+  const solution = p.shapes[solutionIndex];
+  if (p.task === 'name') {
+    if (!p.target || kinds.filter((k) => k === p.target).length !== 1) errors.push('the target must appear once');
+    if (new Set(kinds).size !== kinds.length) errors.push('shapes of one kind repeat');
+    if (exercise.prompt !== `¿Dónde está el ${p.target ? SHAPE_NAMES[p.target] : ''}? Toca la figura.`) errors.push('prompt does not match the target');
+  } else if (p.task === 'match') {
+    if (!p.model || !solution) errors.push('missing model');
+    else {
+      if (new Set(kinds).size !== 4) errors.push('match options must be one of each shape');
+      if (solution.color === p.model.color) errors.push('the right shape wears the model colour');
+      if (solution.size === p.model.size) errors.push('the right shape has the model size');
+      if (solution.kind !== 'circle' && turnDifference(solution.kind, solution.rotation, p.model.rotation) < MIN_TURN_DIFFERENCE) {
+        errors.push('the right shape is turned like the model');
+      }
+      if (!p.shapes.some((s, i) => i !== solutionIndex && s.color === p.model!.color)) errors.push('no distractor wears the model colour');
+      if (!p.shapes.some((s, i) => i !== solutionIndex && s.size === p.model!.size)) errors.push('no distractor has the model size');
+    }
+  } else {
+    const counts = SHAPE_KINDS.map((k) => kinds.filter((x) => x === k).length).filter(Boolean).sort();
+    if (counts.length !== 2 || counts[0] !== 1 || counts[1] !== 3) errors.push('odd needs three alike and one different');
+    else if (solution) {
+      const common = kinds.find((k) => k !== solution.kind)!;
+      if (isSquareRectanglePair(common, solution.kind)) errors.push('square with rectangle is ambiguous');
+      if (sizeBetraysOdd(p.shapes.map((s) => s.size), solutionIndex)) errors.push('size points at the different shape');
+    }
+  }
+  return errors;
 }
 
 /** Returns the list of problems of an exercise; empty means it is valid (D5). */
@@ -27,7 +108,7 @@ export function validateExercise(exercise: Exercise): string[] {
 
   // Answer mode: the keypad only exists for counting and addition at level 2.
   if (exercise.answerMode === 'keypad') {
-    if (p.template === 'comparison' || exercise.level !== 2) errors.push('keypad answer not allowed here');
+    if (p.template === 'comparison' || p.template === 'shapes' || exercise.level !== 2) errors.push('keypad answer not allowed here');
     else if (expectedAnswerId(exercise).length - 1 > 2) errors.push('solution does not fit the keypad');
   } else if (exercise.answerMode !== 'options') {
     errors.push('missing answer mode');
@@ -48,7 +129,8 @@ export function validateExercise(exercise: Exercise): string[] {
   const ids = exercise.options.map((o) => o.id);
   if (new Set(ids).size !== ids.length) errors.push('options are not distinct');
   const labels = exercise.options.map((o) => o.label);
-  if (new Set(labels).size !== labels.length) errors.push('option labels are not distinct');
+  // Several shapes may share a kind (three circles): their options are told apart by the shapes themselves.
+  if (p.template !== 'shapes' && new Set(labels).size !== labels.length) errors.push('option labels are not distinct');
   const expected = expectedAnswerId(exercise);
   if (exercise.solutionOptionId !== expected) errors.push('solution does not match the parameters');
   if (ids.filter((id) => id === exercise.solutionOptionId).length !== 1) {
@@ -59,6 +141,8 @@ export function validateExercise(exercise: Exercise): string[] {
       errors.push('comparison options must be left and right');
     }
     if (exercise.options.some((o) => o.kind !== 'group')) errors.push('comparison options must be groups');
+  } else if (p.template === 'shapes') {
+    errors.push(...validateShapes(exercise));
   } else {
     for (const option of exercise.options) {
       const value = Number(option.label);
@@ -88,6 +172,8 @@ export function validateExercise(exercise: Exercise): string[] {
       }
       break;
     }
+    case 'shapes':
+      break;
     case 'addition':
       if (p.a < 1 || p.b < 1) errors.push('addends must be at least 1');
       if (p.a + p.b > max) errors.push('total above the level maximum');

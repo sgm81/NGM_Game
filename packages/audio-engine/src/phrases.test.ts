@@ -2,7 +2,7 @@ import { THEME_OBJECTS, generateExercise } from '@nubo/exercise-generators';
 import type { Exercise, ExerciseLevel, Skill, ThemeId } from '@nubo/shared-types';
 import { describe, expect, it } from 'vitest';
 import { CATALOG, phraseText } from './catalog';
-import { feedbackPhrase, promptPhrase } from './phrases';
+import { feedbackPhrase, promptPhrase, selectedPhrase } from './phrases';
 
 const SKILLS: Skill[] = ['counting', 'comparison', 'addition'];
 const LEVELS: ExerciseLevel[] = [1, 2];
@@ -134,5 +134,61 @@ describe('diploma phrase (RF16)', () => {
   it('says the new diploma sentence from catalog segments', async () => {
     const { diplomaPhrase } = await import('./phrases');
     expect(diplomaPhrase().map((s) => s.text).join(' ')).toBe('¡Tienes un diploma nuevo!');
+  });
+});
+
+describe('Formas: lo que se oye coincide con lo escrito, con el género correcto', () => {
+  for (const level of [1, 2] as const) {
+    it(`nivel ${level}: 100 variantes reales`, () => {
+      const prompts = new Set<string>();
+      for (let i = 0; i < 100; i++) {
+        const exercise = generateExercise('shapes', level, 'phrases-shapes', i);
+        expect(normalize(phraseText(promptPhrase(exercise))), exercise.prompt).toBe(normalize(exercise.prompt));
+        for (const s of promptPhrase(exercise)) expect(CATALOG[s.key], s.key).toBe(s.text);
+        prompts.add(exercise.prompt);
+      }
+      expect(prompts.size).toBeGreaterThanOrEqual(level === 1 ? 4 : 2);
+    });
+  }
+
+  it('«¿Dónde está el círculo? Toca la figura.» y las frases de nivel 2', () => {
+    const named = (kind: string) => {
+      for (let i = 0; i < 500; i++) {
+        const e = generateExercise('shapes', 1, 'named', i);
+        if (e.params.template === 'shapes' && e.params.target === kind) return e;
+      }
+      throw new Error(kind);
+    };
+    expect(phraseText(promptPhrase(named('circle')))).toBe('¿Dónde está el círculo? Toca la figura.');
+    expect(phraseText(promptPhrase(named('rectangle')))).toBe('¿Dónde está el rectángulo? Toca la figura.');
+    const prompts = new Set(Array.from({ length: 40 }, (_, i) => phraseText(promptPhrase(generateExercise('shapes', 2, 'lvl2', i)))));
+    expect([...prompts].sort()).toEqual([
+      '¿Cuál tiene la misma forma que el modelo? Toca la figura.',
+      '¿Cuál tiene una forma distinta? Toca la figura.',
+    ]);
+  });
+
+  it('la corrección dice la forma: «¡Casi! Era el cuadrado. ¡Vamos con otro!»', () => {
+    let found: Exercise | null = null;
+    for (let i = 0; i < 500 && !found; i++) {
+      const e = generateExercise('shapes', 1, 'fbshape', i);
+      if (e.params.template === 'shapes' && e.params.target === 'square') found = e;
+    }
+    expect(phraseText(feedbackPhrase(found!, 'incorrect'))).toBe('¡Casi! Era el cuadrado. ¡Vamos con otro!');
+    expect(phraseText(feedbackPhrase(found!, 'correct'))).toBe('¡Magia!');
+  });
+
+  it('al tocar una figura se dice su nombre, y «Toca ¡Listo!» la primera vez', () => {
+    const e = generateExercise('shapes', 1, 'sel', 3);
+    if (e.params.template !== 'shapes') throw new Error('template');
+    const name = (i: number) => ({ circle: 'círculo', square: 'cuadrado', triangle: 'triángulo', rectangle: 'rectángulo' })[e.params.template === 'shapes' ? e.params.shapes[i]!.kind : 'circle'];
+    expect(phraseText(selectedPhrase('f0', true, e)!)).toBe(`${name(0)}. Toca ¡Listo!`);
+    expect(phraseText(selectedPhrase('f1', false, e)!)).toBe(name(1));
+    expect(selectedPhrase('f0', true)).toBeNull();
+  });
+
+  it('el catálogo tiene las cuatro formas y sus fragmentos de pregunta', () => {
+    expect(['sh-circle', 'sh-square', 'sh-triangle', 'sh-rectangle'].map((k) => CATALOG[k])).toEqual(['círculo', 'cuadrado', 'triángulo', 'rectángulo']);
+    for (const key of ['q-donde-esta-el', 'q-misma-forma', 'q-forma-distinta', 'q-toca-la-figura']) expect(CATALOG[key]).toBeTruthy();
   });
 });

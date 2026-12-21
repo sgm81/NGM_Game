@@ -1,6 +1,9 @@
 import type { ExerciseLevel, ObjectiveId, Skill } from '@nubo/shared-types';
 
-export const SKILLS: readonly Skill[] = ['counting', 'comparison', 'addition'];
+/** Every skill, in the order its turns come in an activity (the rotation is by position). */
+export const SKILLS: readonly Skill[] = ['counting', 'comparison', 'addition', 'shapes'];
+/** The skills of the initial assessment (RF04): shapes start at level 1 and are left to the practice. */
+export const ASSESSMENT_SKILLS: readonly Skill[] = ['counting', 'comparison', 'addition'];
 export const MAX_LEVEL: ExerciseLevel = 2;
 
 /** Every objective, in display order: contar 1, contar 2, comparar 1, … (RF06). */
@@ -11,6 +14,8 @@ export const objectives: readonly ObjectiveId[] = [
   'comparison-2',
   'addition-1',
   'addition-2',
+  'shapes-1',
+  'shapes-2',
 ];
 
 const PREREQUISITES: Record<ObjectiveId, ObjectiveId | null> = {
@@ -20,6 +25,9 @@ const PREREQUISITES: Record<ObjectiveId, ObjectiveId | null> = {
   'comparison-2': 'comparison-1',
   'addition-1': 'counting-1',
   'addition-2': 'addition-1',
+  // Recognising shapes does not need counting.
+  'shapes-1': null,
+  'shapes-2': 'shapes-1',
 };
 
 export function objectiveId(skill: Skill, level: ExerciseLevel): ObjectiveId {
@@ -46,6 +54,7 @@ export const SKILL_NAMES: Record<Skill, string> = {
   counting: 'contar',
   comparison: 'comparar',
   addition: 'sumar',
+  shapes: 'formas',
 };
 
 export function objectiveName(objective: ObjectiveId): string {

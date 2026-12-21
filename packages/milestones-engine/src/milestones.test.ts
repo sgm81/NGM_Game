@@ -20,6 +20,35 @@ const at = (day: string, hour = 12) => new Date(`${day}T${String(hour).padStart(
 const maths = SUBJECTS[0]!;
 const ids = (input: Parameters<typeof earnedDiplomas>[0]) => earnedDiplomas(input).map((d) => d.milestone);
 
+describe('diplomas de formas (RF16)', () => {
+  const shapesRound = (id: string, hits: boolean[], when: string, level: 1 | 2 = 1) =>
+    round('s1', id, hits, when, 'shapes' as never, level);
+
+  it('Consolidar formas 1: el diploma «Objetivo consolidado: formas (nivel 1)» con la fecha de la decisión', () => {
+    const attempts = shapesRound('a', [true, true, true, true, false], at('2026-03-02'));
+    const [d] = earnedDiplomas({ attempts, sessions: [] });
+    expect(d).toMatchObject({ id: 'matematicas/objetivo:shapes-1', day: '2026-03-02', sessionId: 's1' });
+    const def = maths.milestones.find((m) => m.id === 'objetivo:shapes-1')!;
+    expect(def.name).toBe('Objetivo consolidado: formas (nivel 1)');
+  });
+
+  it('formas 2 solo se consolida con su propia ronda y no da el de formas 1', () => {
+    const attempts = shapesRound('b', [true, true, true, true, true], at('2026-03-03'), 2);
+    expect(ids({ attempts, sessions: [] })).toEqual(['objetivo:shapes-2']);
+  });
+
+  it('hay un hito y una guía por cada objetivo de formas, sin enlaces', () => {
+    for (const objective of ['shapes-1', 'shapes-2'] as ObjectiveId[]) {
+      expect(maths.milestones.filter((m) => m.objective === objective)).toHaveLength(1);
+      const guide = maths.guides.find((g) => g.objective === objective)!;
+      expect(guide.title.length).toBeGreaterThan(5);
+      expect(guide.practises.length).toBeGreaterThan(20);
+      expect(guide.helpAtHome.length).toBeGreaterThanOrEqual(3);
+      expect(JSON.stringify(guide)).not.toMatch(/https?:|<[a-z]/i);
+    }
+  });
+});
+
 describe('milestones (RF16)', () => {
   it('has no diplomas without practice', () => {
     expect(earnedDiplomas({ attempts: [], sessions: [] })).toEqual([]);
