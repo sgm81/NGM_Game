@@ -46,7 +46,7 @@ test.describe('adaptation (RF06)', () => {
 
     // Reload with the window already closed: the decision is recomputed from the stored attempts.
     const exercise17 = await currentExercise(page, 17);
-    expect(exercise17).toMatchObject({ skill: 'shapes', level: 1 });
+    expect(exercise17).toMatchObject({ skill: 'comparison', level: 1 });
     await page.reload();
     await expect(state(page)).toHaveAttribute('data-state', 'paused');
     await page.getByTestId('resume').click();
