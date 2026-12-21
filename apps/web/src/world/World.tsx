@@ -17,7 +17,8 @@ import {
 import { addUsage, visitLengthMs, visitState, type DayKey, type WorldClosedReason } from '@nubo/world-engine';
 import { useCallback, useEffect, useRef, useState } from 'react';
 import { createBrowserAudio, type AudioRuntime } from '../audio/browser-audio';
-import { SOUND_EVENT, loadSoundPreference, saveSoundPreference } from '../audio/sound-preference';
+import { saveSoundPreference } from '../audio/sound-preference';
+import { useSoundOn } from '../audio/useSoundOn';
 import { leaveFamily } from '../family/route';
 import { strings } from '../strings';
 import { world } from './strings';
@@ -59,19 +60,14 @@ export interface WorldProps {
  * scored, bought or linked. The visit has an end (a goodbye) that cannot be extended.
  */
 export default function World({ audio: injected, soundStorage }: WorldProps) {
-  const { ready, evaluate, usage, now } = useWorld();
+  const { ready, evaluate, usage, now, config } = useWorld();
   const [audio] = useState<AudioRuntime>(() => injected ?? createBrowserAudio());
   const narrator = audio.narrator;
-  const [soundOn, setSoundOn] = useState(() => loadSoundPreference(soundStorage));
+  const [soundOn, setSoundOn] = useSoundOn(soundStorage);
   const [entry, setEntry] = useState<Entry | null>(null);
   const [, setTick] = useState(0);
 
   useEffect(() => narrator.setEnabled(soundOn), [narrator, soundOn]);
-  useEffect(() => {
-    const sync = () => setSoundOn(loadSoundPreference(soundStorage));
-    window.addEventListener(SOUND_EVENT, sync);
-    return () => window.removeEventListener(SOUND_EVENT, sync);
-  }, [soundStorage]);
 
   // Decide once whether to open or to explain, with the clock and the usage of this very moment.
   useEffect(() => {
@@ -79,10 +75,10 @@ export default function World({ audio: injected, soundStorage }: WorldProps) {
     const result = evaluate();
     setEntry(
       result.access.open
-        ? { kind: 'visit', visit: { startedAt: now().getTime(), lengthMs: visitLengthMs(result.usedMs), day: result.today } }
+        ? { kind: 'visit', visit: { startedAt: now().getTime(), lengthMs: visitLengthMs(result.usedMs, config), day: result.today } }
         : { kind: 'closed', reason: result.access.reason },
     );
-  }, [ready, entry, evaluate, now]);
+  }, [ready, entry, evaluate, now, config]);
 
   const visit = entry?.kind === 'visit' ? entry.visit : null;
   const state = visit ? visitState(visit.startedAt, visit.lengthMs, now().getTime()) : null;
@@ -106,8 +102,8 @@ export default function World({ audio: injected, soundStorage }: WorldProps) {
     const delta = spent - charged.current;
     if (delta <= 0) return;
     charged.current = spent;
-    usage.save(addUsage(usage.load(), visit.day, delta, visit.lengthMs));
-  }, [visit, now, usage]);
+    usage.save(addUsage(usage.load(), visit.day, delta, visit.lengthMs, config));
+  }, [visit, now, usage, config]);
   const chargeRef = useRef(charge);
   chargeRef.current = charge;
   useEffect(() => {

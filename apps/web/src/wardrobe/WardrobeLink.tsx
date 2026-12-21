@@ -1,5 +1,6 @@
 import { StarShape } from '@nubo/ui';
 import { useEffect } from 'react';
+import { useFeature } from '../settings/SettingsProvider';
 import { WARDROBE_HASH } from '../family/route';
 import { useWardrobe } from './WardrobeProvider';
 import { wardrobe } from './strings';
@@ -11,6 +12,8 @@ import { wardrobe } from './strings';
 export function WardrobeLink() {
   const { refresh, balance, ready } = useWardrobe();
   useEffect(refresh, [refresh]);
+  // Closed by the family (RF11): no button, the data stays.
+  if (!useFeature('wardrobe')) return null;
   return (
     <a
       href={WARDROBE_HASH}

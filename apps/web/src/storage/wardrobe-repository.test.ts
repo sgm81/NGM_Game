@@ -45,7 +45,7 @@ describe('IndexedDB upgrade from version 3 to 4 (Datos anteriores al cambio)', (
   it('keeps every store as it was, adds the empty shop stores and the old practice already earns stars', async () => {
     await createV3('shop-migrate');
     const db = await openNuboDb('shop-migrate');
-    expect(db.version).toBe(5);
+    expect(db.version).toBe(6);
     expect([...db.objectStoreNames]).toEqual(expect.arrayContaining(['purchases', 'wardrobe']));
     const practice = new IndexedDbRepository(db);
     expect((await practice.loadSessions()).map((s) => s.id)).toEqual(['practice-1']);

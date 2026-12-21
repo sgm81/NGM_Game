@@ -14,6 +14,7 @@ import {
   summarize,
   type BackupFile,
 } from './backup';
+import { DEFAULT_SETTINGS, normalizeSettings } from '../settings/settings';
 import { DB_VERSION, openNuboDb, type NuboDatabase } from './db';
 
 let n = 0;
@@ -62,6 +63,8 @@ const SAMPLE: Record<string, unknown[]> = {
   wardrobe: [{ learnerId: 'local', worn: { head: 'tiara' } }],
   challenges: [{ id: 'c1', learnerId: 'local', title: 'Reto' }],
   messages: [{ id: 'm1', learnerId: 'local', text: 'Muy bien' }],
+  // Family settings (RF11) must travel with the rest: changed from their defaults so a lost field would show.
+  settings: [{ ...DEFAULT_SETTINGS, world: { enabled: false, days: [0, 2, 4], visitMinutes: 8 }, features: { wardrobe: false, diplomas: true, forYou: false }, sound: { defaultOn: false, autoVoice: false }, results: { weeklySummary: true } }],
 };
 
 async function fill(db: NuboDatabase, data: Record<string, unknown[]> = SAMPLE) {
@@ -221,17 +224,32 @@ describe('older backups go through the real upgrade path', () => {
     expect(await live.getAllFromIndex('attempts', 'by-learner', 'local')).toEqual([]);
   });
 
-  it.each([2, 3, 4])('restores a version %i file with the stores of that version', async (version) => {
+  it.each([2, 3, 4, 5])('restores a version %i file with the stores of that version', async (version) => {
     const stores: Record<string, unknown[]> = { sessions: [session('s')], attempts: [attempt('a', 's', 1)] };
     if (version >= 2) stores.progress = [];
     if (version >= 3) Object.assign(stores, { 'assessment-sessions': [], 'assessment-attempts': [] });
     if (version >= 4) Object.assign(stores, { purchases: [], wardrobe: [{ learnerId: 'local', worn: {} }] });
+    if (version >= 5) Object.assign(stores, { challenges: [], messages: [] });
     const live = await fresh();
     const service = createBackupService(live);
     const { staged } = await service.prepare(fileOf({ dbVersion: version, stores }));
     await service.apply(staged);
     expect((await dump(live)).sessions).toHaveLength(1);
     expect(live.version).toBe(DB_VERSION);
+    // Older copies know no settings: the store is there, empty, and the app reads the defaults from it.
+    expect((await dump(live)).settings).toEqual([]);
+    expect(normalizeSettings(await live.get('settings', 'local'))).toEqual(DEFAULT_SETTINGS);
+  });
+
+  it('family settings round-trip through a backup, field by field (RF11)', async () => {
+    const from = await fresh();
+    await fill(from);
+    const text = serializeBackup(await exportBackup(from));
+    const to = await fresh();
+    const service = createBackupService(to);
+    await service.apply((await service.prepare(text)).staged);
+    expect(await to.get('settings', 'local')).toEqual(SAMPLE.settings![0]);
+    expect(normalizeSettings(await to.get('settings', 'local')).world.days).toEqual([0, 2, 4]);
   });
 });
 

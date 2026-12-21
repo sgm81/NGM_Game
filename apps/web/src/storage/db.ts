@@ -1,10 +1,11 @@
 import type { Challenge, Message } from '@nubo/challenges-engine';
+import type { FamilySettings } from '../settings/settings';
 import type { Purchase, Wardrobe } from '@nubo/points-engine';
 import type { ActivitySession, Attempt, LearnerProgress } from '@nubo/shared-types';
 import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction, type StoreNames } from 'idb';
 
 export const DB_NAME = 'nubo';
-export const DB_VERSION = 5;
+export const DB_VERSION = 6;
 
 export interface NuboDB extends DBSchema {
   sessions: {
@@ -58,6 +59,11 @@ export interface NuboDB extends DBSchema {
     value: Message;
     indexes: { 'by-learner': string };
   };
+  /** What the family decided for the child, one record per learner (version 6). */
+  settings: {
+    key: string;
+    value: FamilySettings;
+  };
 }
 
 export type NuboDatabase = IDBPDatabase<NuboDB>;
@@ -99,6 +105,10 @@ const MIGRATIONS: readonly Migration[] = [
   (db) => {
     db.createObjectStore('challenges', { keyPath: 'id' }).createIndex('by-learner', 'learnerId');
     db.createObjectStore('messages', { keyPath: 'id' }).createIndex('by-learner', 'learnerId');
+  },
+  (db) => {
+    // Only adds a store: nothing stored before is read, moved or changed.
+    db.createObjectStore('settings', { keyPath: 'learnerId' });
   },
 ];
 

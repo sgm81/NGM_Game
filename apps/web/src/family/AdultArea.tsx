@@ -20,6 +20,9 @@ import { EMPTY_DATA, loadChallengesData, type ChallengesData } from '../challeng
 import { ChallengesView } from './ChallengesView';
 import { MessagesView } from './MessagesView';
 import { BackupView } from './BackupView';
+import { SettingsView } from './SettingsView';
+import { WeeklySummaryCard } from './WeeklySummaryCard';
+import { settingsText } from './settings-strings';
 import { backupText } from './backup-strings';
 import type { BackupEnv } from './backup-env';
 
@@ -35,13 +38,15 @@ export interface AdultAreaProps {
   random?: () => number;
   /** Browser features of the backup section, replaced in tests. */
   backupEnv?: BackupEnv;
+  /** Where the child's sound choice lives (injected in tests). */
+  soundStorage?: Pick<Storage, 'getItem' | 'setItem'>;
 }
 
 /**
  * The family panel (RF09, RF10). It is a full-screen layer over the child's screen, with the sober adult
  * look. Whether the gate was passed lives only here: leaving the panel or reloading asks again.
  */
-export default function AdultArea({ storage, section, subject, subjects = SUBJECTS, now, random, backupEnv }: AdultAreaProps) {
+export default function AdultArea({ storage, section, subject, subjects = SUBJECTS, now, random, backupEnv, soundStorage }: AdultAreaProps) {
   const [unlocked, setUnlocked] = useState(false);
   return (
     <div className="fixed inset-0 z-50 overflow-auto bg-mist text-ink" data-testid="family-area">
@@ -57,14 +62,14 @@ export default function AdultArea({ storage, section, subject, subjects = SUBJEC
         {!unlocked ? (
           <AdultGate onPassed={() => setUnlocked(true)} onBack={leaveFamily} random={random} />
         ) : (
-          <Unlocked storage={storage} section={section} subject={subject} subjects={subjects} now={now} backupEnv={backupEnv} />
+          <Unlocked storage={storage} section={section} subject={subject} subjects={subjects} now={now} backupEnv={backupEnv} soundStorage={soundStorage} />
         )}
       </main>
     </div>
   );
 }
 
-function Unlocked({ storage, section, subject, subjects, now, backupEnv }: { storage: StorageHandle; section: Section; subject?: string; subjects: readonly Subject[]; now?: () => Date; backupEnv?: BackupEnv }) {
+function Unlocked({ storage, section, subject, subjects, now, backupEnv, soundStorage }: { storage: StorageHandle; section: Section; subject?: string; subjects: readonly Subject[]; now?: () => Date; backupEnv?: BackupEnv; soundStorage?: Pick<Storage, 'getItem' | 'setItem'> }) {
   const current = subjects.find((s) => s.id === subject) ?? subjects[0];
   const [data, setData] = useState<PanelData | null>(null);
   const [challenges, setChallenges] = useState<ChallengesData>(EMPTY_DATA);
@@ -91,7 +96,7 @@ function Unlocked({ storage, section, subject, subjects, now, backupEnv }: { sto
   return (
     <>
       <nav aria-label={family.nav} className="flex flex-wrap gap-2">
-        {(['progreso', 'calendario', 'estrellas', 'retos', 'mensajes', 'diplomas', 'recursos', 'copia'] as const).map((s) => (
+        {(['progreso', 'calendario', 'estrellas', 'retos', 'mensajes', 'diplomas', 'recursos', 'copia', 'ajustes'] as const).map((s) => (
           <a
             key={s}
             href={familyHref(s)}
@@ -116,13 +121,22 @@ function Unlocked({ storage, section, subject, subjects, now, backupEnv }: { sto
                         ? diplomasPanel.titleDiplomas
                         : s === 'copia'
                           ? backupText.title
+                          : s === 'ajustes'
+                            ? settingsText.title
                           : diplomasPanel.titleResources}
           </a>
         ))}
       </nav>
+      {data && <WeeklySummaryCard data={data} now={now} />}
       {!storage.persistent && <Notice tone="caution">{family.notPersistent}</Notice>}
       <Panel variant="adult" className="grid gap-4" data-testid="family-content">
-        {failed ? (
+        {section === 'ajustes' ? (
+          // The settings need no practice data: they open even while it loads or if it cannot be read.
+          <>
+            <h2 className="m-0 text-prompt font-semibold">{settingsText.title}</h2>
+            <SettingsView soundStorage={soundStorage as Pick<Storage, 'getItem' | 'setItem' | 'removeItem'> | undefined} />
+          </>
+        ) : failed ? (
           <p role="alert" className="m-0 text-body">{family.loadFailed}</p>
         ) : !data ? (
           <p role="status" className="m-0 text-body">{family.loading}</p>
