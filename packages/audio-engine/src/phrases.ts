@@ -1,4 +1,4 @@
-import { objectInfo } from '@nubo/exercise-generators';
+import { objectInfo, seriesWord } from '@nubo/exercise-generators';
 import type { AttemptResult, Exercise } from '@nubo/shared-types';
 import { segment, type Phrase, type Segment } from './catalog';
 
@@ -9,6 +9,9 @@ export function promptPhrase(exercise: Exercise): Phrase {
     const ask = segment('q-toca-la-figura');
     if (shapes.task === 'name') return [segment('q-donde-esta-el'), segment(`sh-${shapes.target}`, '?'), ask];
     return [segment(shapes.task === 'match' ? 'q-misma-forma' : 'q-forma-distinta'), ask];
+  }
+  if (shapes.template === 'series') {
+    return [segment(shapes.task === 'next' ? 'q-que-va-despues' : 'q-que-falta'), segment('q-toca-la-figura')];
   }
   const info = objectInfo(exercise.theme, exercise.objectKind);
   const objectKey = `obj-${exercise.objectKind}`;
@@ -34,6 +37,7 @@ export function promptPhrase(exercise: Exercise): Phrase {
         segment('q-hay-en-total'),
       ];
     case 'shapes':
+    case 'series':
       return []; // handled above
   }
 }
@@ -46,6 +50,16 @@ function shapeOf(exercise: Exercise, optionId: string): string | null {
   return p.shapes[Number(index)]?.kind ?? null;
 }
 
+/** What the child chooses in a series, as a word: the figure or the colour that changes. «Era la estrella», «Era el celeste». */
+function seriesWordOf(exercise: Exercise, optionId: string): { key: string; feminine: boolean } | null {
+  const p = exercise.params;
+  const index = /^s(\d)$/.exec(optionId)?.[1];
+  const choice = p.template === 'series' && index !== undefined ? p.choices[Number(index)] : undefined;
+  if (p.template !== 'series' || !choice) return null;
+  const word = seriesWord(choice, p.attribute);
+  return { key: `sr-${word.value}`, feminine: word.feminine };
+}
+
 /** What is said after an answer: «¡Magia!» or «¡Casi! Era el diez. ¡Vamos con otro!» / «…grupo de la izquierda. ¡Vamos con otro!». */
 export function feedbackPhrase(exercise: Exercise, result: AttemptResult): Phrase {
   if (result === 'correct') return [segment('fb-magia')];
@@ -53,6 +67,8 @@ export function feedbackPhrase(exercise: Exercise, result: AttemptResult): Phras
   const again = segment('fb-vamos-con-otro');
   if (solution === 'left') return [segment('fb-casi-era-el'), segment('fb-grupo-izquierda', '.'), again];
   if (solution === 'right') return [segment('fb-casi-era-el'), segment('fb-grupo-derecha', '.'), again];
+  const word = seriesWordOf(exercise, solution);
+  if (word) return [segment(word.feminine ? 'fb-casi-era-la' : 'fb-casi-era-el'), segment(word.key, '.'), again];
   const shape = shapeOf(exercise, solution);
   if (shape) return [segment('fb-casi-era-el'), segment(`sh-${shape}`, '.'), again];
   const number = /^n(\d+)$/.exec(solution)?.[1];
@@ -81,6 +97,8 @@ export function assessmentDonePhrase(): Phrase {
  */
 export function selectedPhrase(selection: string, first: boolean, exercise?: Exercise): Phrase | null {
   const hint = first ? [segment('q-toca-listo')] : [];
+  const word = exercise ? seriesWordOf(exercise, selection) : null;
+  if (word) return [segment(word.key, first ? '.' : undefined), ...hint];
   const shape = exercise ? shapeOf(exercise, selection) : null;
   if (shape) return [segment(`sh-${shape}`, first ? '.' : undefined), ...hint];
   if (selection === 'left' || selection === 'right') {

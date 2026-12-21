@@ -57,15 +57,15 @@ function setup(initial: AdaptiveState = initialState()) {
 describe('adaptation with the engine and the generated source (D8)', () => {
   it('Rotación de habilidades: a learner without history starts at level 1 in all skills', async () => {
     const { play } = setup();
-    const eight = await play(8, () => true);
-    expect(eight.map((e) => `${e.skill}-${e.level}`)).toEqual([
-      'counting-1', 'comparison-1', 'addition-1', 'shapes-1', 'counting-1', 'comparison-1', 'addition-1', 'shapes-1',
+    const ten = await play(10, () => true);
+    expect(ten.map((e) => `${e.skill}-${e.level}`)).toEqual([
+      'counting-1', 'comparison-1', 'addition-1', 'shapes-1', 'series-1', 'counting-1', 'comparison-1', 'addition-1', 'shapes-1', 'series-1',
     ]);
   });
 
   it('a child who gets everything right goes counting 1 → counting 2 on the sixth counting exercise', async () => {
     const { play, getState } = setup();
-    const shown = await play(24, () => true);
+    const shown = await play(30, () => true);
     const counting = shown.filter((e) => e.skill === 'counting');
     expect(counting.map((e) => e.level)).toEqual([1, 1, 1, 1, 1, 2]);
     expect(getState().objectives['counting-1'].status).toBe('consolidated');
@@ -73,18 +73,18 @@ describe('adaptation with the engine and the generated source (D8)', () => {
 
   it('El nivel sigue a la adaptación: counting 1 consolidated gives counting level 2', async () => {
     const { play } = setup();
-    await play(17, () => true);
-    // counting window closed on exercise index 16; exercise 20 is a counting turn
+    await play(21, () => true);
+    // counting window closed on exercise index 20; exercise 25 is a counting turn
     const next = createGeneratedExerciseSource({
       selectObjective: (turn) => ({ skill: turn, level: turn === 'counting' ? 2 : 1 }),
     });
-    expect((await next.next({ sessionId: 'x', index: 20 })).level).toBe(2);
+    expect((await next.next({ sessionId: 'x', index: 25 })).level).toBe(2);
   });
 
   it('a child who fails every sum gets counting 1 in the addition turn', async () => {
     const { play, getState } = setup();
-    const shown = await play(24, (e) => e.skill !== 'addition');
-    const additionTurns = shown.filter((_, i) => i % 4 === 2);
+    const shown = await play(30, (e) => e.skill !== 'addition');
+    const additionTurns = shown.filter((_, i) => i % 5 === 2);
     // five sum answers fail, then the addition turn recovers counting 1
     expect(additionTurns.slice(0, 5).map((e) => `${e.skill}-${e.level}`)).toEqual(Array(5).fill('addition-1'));
     expect(additionTurns[5]).toMatchObject({ skill: 'counting', level: 1 });
@@ -96,8 +96,8 @@ describe('adaptation with the engine and the generated source (D8)', () => {
 
   it('the recovery lasts exactly five addition turns, then addition 1 comes back', async () => {
     const { play } = setup();
-    const shown = await play(44, (e) => e.skill !== 'addition');
-    const turns = shown.filter((_, i) => i % 4 === 2).map((e) => `${e.skill}-${e.level}`);
+    const shown = await play(55, (e) => e.skill !== 'addition');
+    const turns = shown.filter((_, i) => i % 5 === 2).map((e) => `${e.skill}-${e.level}`);
     expect(turns.slice(0, 11)).toEqual([
       ...Array(5).fill('addition-1'),
       ...Array(5).fill('counting-1'),
@@ -113,9 +113,9 @@ describe('adaptation with the engine and the generated source (D8)', () => {
 
   it('a reload (state derived from stored attempts) chooses the same next objective', async () => {
     const first = setup();
-    await first.play(17, () => true);
+    await first.play(21, () => true);
     const reloaded = deriveState(first.attempts);
-    for (const skill of ['counting', 'comparison', 'addition', 'shapes'] as const) {
+    for (const skill of ['counting', 'comparison', 'addition', 'shapes', 'series'] as const) {
       expect(nextObjective(reloaded, skill)).toBe(nextObjective(first.getState(), skill));
     }
     const second = setup(reloaded);

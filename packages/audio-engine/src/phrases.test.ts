@@ -192,3 +192,70 @@ describe('Formas: lo que se oye coincide con lo escrito, con el género correcto
     for (const key of ['q-donde-esta-el', 'q-misma-forma', 'q-forma-distinta', 'q-toca-la-figura']) expect(CATALOG[key]).toBeTruthy();
   });
 });
+
+describe('Series: lo que se oye coincide con lo escrito, con el género correcto', () => {
+  const seriesParams = (e: Exercise) => {
+    if (e.params.template !== 'series') throw new Error('template');
+    return e.params;
+  };
+
+  for (const level of [1, 2] as const) {
+    it(`nivel ${level}: 100 variantes reales`, () => {
+      const prompts = new Set<string>();
+      for (let i = 0; i < 100; i++) {
+        const exercise = generateExercise('series', level, 'phrases-series', i);
+        expect(normalize(phraseText(promptPhrase(exercise))), exercise.prompt).toBe(normalize(exercise.prompt));
+        for (const s of promptPhrase(exercise)) expect(CATALOG[s.key], s.key).toBe(s.text);
+        // Every option and the correction use only catalog words.
+        for (const o of exercise.options) {
+          for (const s of selectedPhrase(o.id, true, exercise)!) expect(CATALOG[s.key], s.key).toBe(s.text);
+        }
+        for (const s of feedbackPhrase(exercise, 'incorrect')) expect(CATALOG[s.key], s.key).toBe(s.text);
+        prompts.add(exercise.prompt);
+      }
+      expect(prompts.size).toBe(level === 1 ? 1 : 2);
+    });
+  }
+
+  it('«¿Qué va después? Toca la figura.» y «¿Qué falta? Toca la figura.»', () => {
+    const texts = new Set<string>();
+    for (let i = 0; i < 60; i++) texts.add(phraseText(promptPhrase(generateExercise('series', 2, 'prompts', i))));
+    expect([...texts].sort()).toEqual(['¿Qué falta? Toca la figura.', '¿Qué va después? Toca la figura.']);
+  });
+
+  it('la corrección concuerda en género: «la estrella», «el corazón», «el celeste»', () => {
+    const seen = new Map<string, string>();
+    for (const level of [1, 2] as const) {
+      for (let i = 0; i < 400; i++) {
+        const e = generateExercise('series', level, 'fbseries', i);
+        const p = seriesParams(e);
+        const right = p.choices[Number(e.solutionOptionId.slice(1))]!;
+        const word = p.attribute === 'shape' ? right.kind : right.color;
+        seen.set(word, phraseText(feedbackPhrase(e, 'incorrect')));
+      }
+    }
+    expect(seen.get('star')).toBe('¡Casi! Era la estrella. ¡Vamos con otro!');
+    expect(seen.get('heart')).toBe('¡Casi! Era el corazón. ¡Vamos con otro!');
+    expect(seen.get('circle')).toBe('¡Casi! Era el círculo. ¡Vamos con otro!');
+    expect(seen.get('sky')).toBe('¡Casi! Era el celeste. ¡Vamos con otro!');
+    expect(seen.get('orange')).toBe('¡Casi! Era el teja. ¡Vamos con otro!');
+  });
+
+  it('al tocar una opción se dice su figura o su color, y «Toca ¡Listo!» la primera vez', () => {
+    const e = generateExercise('series', 1, 'sel', 3);
+    const p = seriesParams(e);
+    const word = (i: number) =>
+      p.attribute === 'shape'
+        ? { circle: 'círculo', square: 'cuadrado', triangle: 'triángulo', star: 'estrella', heart: 'corazón' }[p.choices[i]!.kind]
+        : { berry: 'granate', gold: 'dorado', sky: 'celeste', mint: 'menta', violet: 'violeta', orange: 'teja' }[p.choices[i]!.color];
+    expect(phraseText(selectedPhrase('s0', true, e)!)).toBe(`${word(0)}. Toca ¡Listo!`);
+    expect(phraseText(selectedPhrase('s1', false, e)!)).toBe(word(1));
+    expect(selectedPhrase('s0', true)).toBeNull();
+  });
+
+  it('el catálogo tiene las figuras, los colores y los fragmentos nuevos', () => {
+    expect(['sr-circle', 'sr-square', 'sr-triangle', 'sr-star', 'sr-heart'].map((k) => CATALOG[k])).toEqual(['círculo', 'cuadrado', 'triángulo', 'estrella', 'corazón']);
+    expect(['sr-berry', 'sr-gold', 'sr-sky', 'sr-mint', 'sr-violet', 'sr-orange'].map((k) => CATALOG[k])).toEqual(['granate', 'dorado', 'celeste', 'menta', 'violeta', 'teja']);
+    for (const key of ['q-que-va-despues', 'q-que-falta', 'fb-casi-era-la']) expect(CATALOG[key]).toBeTruthy();
+  });
+});

@@ -19,9 +19,9 @@ export const strings = {
   remaining: 'Quedan',
   correct: '¡Magia!',
   /** Gentle encouragement that also tells the right answer (RF07: never punishment). */
-  incorrect: (answer: string) => `¡Casi! Era el ${answer}. ¡Vamos con otro!`,
+  incorrect: (answer: string, feminine = false) => `¡Casi! Era ${feminine ? 'la' : 'el'} ${answer}. ¡Vamos con otro!`,
   /** The two sentences of `incorrect`, so the screen can put each on its own line. */
-  incorrectParts: (answer: string) => [`¡Casi! Era el ${answer}.`, '¡Vamos con otro!'] as const,
+  incorrectParts: (answer: string, feminine = false) => [`¡Casi! Era ${feminine ? 'la' : 'el'} ${answer}.`, '¡Vamos con otro!'] as const,
   groupName: { left: 'grupo de la izquierda', right: 'grupo de la derecha' },
   listenAgain: 'Escuchar otra vez',
   soundOn: 'Sonido: sí',

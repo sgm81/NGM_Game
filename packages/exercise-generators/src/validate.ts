@@ -1,6 +1,8 @@
 import type { Exercise, ExerciseLevel } from '@nubo/shared-types';
 import { MAX_RECT_ASPECT, MIN_RECT_ASPECT, MIN_TURN_DIFFERENCE, SHAPE_COLORS, SHAPE_KINDS, SHAPE_NAMES, SHAPE_SIZES, sameDrawing, turnDifference } from './shapes';
 import { isSquareRectanglePair, sizeBetraysOdd } from './templates/shapes';
+import { MAX_SEQUENCE, MIN_SEQUENCE, SERIES_COLOR_NAMES, SERIES_KINDS, isUnambiguous, letters, seriesItemLabel, valueOf } from './series';
+import { SERIES_PROMPTS } from './templates/series';
 import { groupsOf, insideMargins, overlappingPairs, radiusFor } from './layout';
 
 /** Largest number an option or total may reach at a level. */
@@ -18,6 +20,8 @@ export function expectedAnswerId(exercise: Exercise): string {
       return p.left > p.right ? 'left' : 'right';
     case 'addition':
       return `n${p.a + p.b}`;
+    case 'series':
+      return `s${p.choices.findIndex((c) => valueOf(c, p.attribute) === valueOf(p.sequence[p.gap]!, p.attribute))}`;
     case 'shapes': {
       const kinds = p.shapes.map((s) => s.kind);
       const wanted =
@@ -100,6 +104,58 @@ function validateShapes(exercise: Exercise): string[] {
   return errors;
 }
 
+/** Problems of the series template (D2, D3). Always checked together with the generic option rules. */
+function validateSeries(exercise: Exercise): string[] {
+  const p = exercise.params;
+  if (p.template !== 'series') return [];
+  const errors: string[] = [];
+  const level = exercise.level;
+  const allowed = level === 1 ? ['AB'] : ['ABB', 'ABC', 'AAB'];
+  if (!allowed.includes(p.pattern)) errors.push(`pattern ${p.pattern} not allowed at level ${level}`);
+  if (!(level === 1 ? ['next'] : ['next', 'missing']).includes(p.task)) errors.push(`task ${p.task} not allowed at level ${level}`);
+  const length = p.sequence.length;
+  if (length < MIN_SEQUENCE || length > MAX_SEQUENCE) errors.push(`series of ${length} figures, expected ${MIN_SEQUENCE}..${MAX_SEQUENCE}`);
+  if (level === 2 && length !== MAX_SEQUENCE) errors.push('level 2 series need room for two units and a gap');
+  if (!Number.isInteger(p.gap) || p.gap < 0 || p.gap >= length) {
+    errors.push('gap out of the series');
+    return errors;
+  }
+  if (p.task === 'next' ? p.gap !== length - 1 : p.gap < p.pattern.length || p.gap > length - 2) errors.push('gap in the wrong place for the task');
+  if (exercise.prompt !== SERIES_PROMPTS[p.task]) errors.push('prompt does not match the task');
+
+  // One property changes; the other is the same in every figure (and in every option).
+  const figures = p.sequence.concat(p.choices);
+  for (const f of figures) {
+    if (!SERIES_KINDS.includes(f.kind)) errors.push('unknown figure');
+    if (!(f.color in SERIES_COLOR_NAMES)) errors.push('unknown colour');
+  }
+  const fixed = (f: (typeof figures)[number]) => (p.attribute === 'shape' ? f.color : f.kind);
+  if (new Set(figures.map(fixed)).size !== 1) errors.push('the series changes more than one property');
+
+  // The series is the pattern, with distinct values for distinct letters.
+  const values = p.sequence.map((f) => valueOf(f, p.attribute));
+  const unit = p.pattern.length;
+  const expectedLetters = Array.from({ length }, (_, i) => p.pattern[i % unit]).join('');
+  if (letters(values) !== expectedLetters) errors.push('the series does not follow its pattern');
+  if (new Set(values).size !== new Set(p.pattern).size) errors.push('two letters of the pattern share a value');
+
+  // Options: 3 distinct values of the property, one of them right.
+  if (p.choices.length !== 3) errors.push('expected 3 options');
+  const choiceValues = p.choices.map((c) => valueOf(c, p.attribute));
+  if (new Set(choiceValues).size !== choiceValues.length) errors.push('options are not distinct figures');
+  exercise.options.forEach((o, i) => {
+    const c = p.choices[i];
+    if (!c || o.id !== `s${i}` || o.kind !== 'item' || o.label !== seriesItemLabel(c, p.attribute)) errors.push(`option ${i} does not match its figure`);
+  });
+  if (exercise.options.length !== p.choices.length) errors.push('options do not match the figures');
+  const right = valueOf(p.sequence[p.gap]!, p.attribute);
+  if (choiceValues.filter((v) => v === right).length !== 1) errors.push('exactly one option must fill the gap');
+
+  // No other reading of the series gives another figure for the gap.
+  if (!isUnambiguous(values, p.gap, right)) errors.push('the pattern can be read in another way');
+  return errors;
+}
+
 /** Returns the list of problems of an exercise; empty means it is valid (D5). */
 export function validateExercise(exercise: Exercise): string[] {
   const errors: string[] = [];
@@ -108,7 +164,7 @@ export function validateExercise(exercise: Exercise): string[] {
 
   // Answer mode: the keypad only exists for counting and addition at level 2.
   if (exercise.answerMode === 'keypad') {
-    if (p.template === 'comparison' || p.template === 'shapes' || exercise.level !== 2) errors.push('keypad answer not allowed here');
+    if (p.template === 'comparison' || p.template === 'shapes' || p.template === 'series' || exercise.level !== 2) errors.push('keypad answer not allowed here');
     else if (expectedAnswerId(exercise).length - 1 > 2) errors.push('solution does not fit the keypad');
   } else if (exercise.answerMode !== 'options') {
     errors.push('missing answer mode');
@@ -143,6 +199,8 @@ export function validateExercise(exercise: Exercise): string[] {
     if (exercise.options.some((o) => o.kind !== 'group')) errors.push('comparison options must be groups');
   } else if (p.template === 'shapes') {
     errors.push(...validateShapes(exercise));
+  } else if (p.template === 'series') {
+    errors.push(...validateSeries(exercise));
   } else {
     for (const option of exercise.options) {
       const value = Number(option.label);
@@ -173,6 +231,7 @@ export function validateExercise(exercise: Exercise): string[] {
       break;
     }
     case 'shapes':
+    case 'series':
       break;
     case 'addition':
       if (p.a < 1 || p.b < 1) errors.push('addends must be at least 1');

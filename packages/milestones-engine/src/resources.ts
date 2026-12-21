@@ -90,6 +90,28 @@ export const MATHS_GUIDES: readonly ObjectiveGuide[] = [
     ],
     watchFor: 'Un cuadrado muy girado se parece a un rombo y puede despistar. No es un error de comprensión: enseñadle a girar la pieza para verlo derecho.',
   },
+  {
+    objective: 'series-1',
+    title: 'Series: ¿qué va después?',
+    practises: 'Descubrir qué se repite en una fila de figuras que alternan (estrella, corazón, estrella, corazón…) y decir cuál viene a continuación.',
+    helpAtHome: [
+      'Montad filas con lo que tengáis a mano (garbanzos y lentejas, calcetines de dos colores, cubos) y dejad que ella adivine qué pieza sigue.',
+      'Cread ritmos con el cuerpo: palmada, golpe en la rodilla, palmada, golpe en la rodilla… y que continúe la serie sin dejar de moverse.',
+      'Pedidle que invente una serie para vosotros. Inventarla con una regla propia vale más que adivinar la nuestra.',
+    ],
+    watchFor: 'Si repite siempre la última pieza en vez de alternar, mirad la serie en voz alta con ella («una roja, una azul, una roja…») hasta que oiga el ritmo.',
+  },
+  {
+    objective: 'series-2',
+    title: 'Series más largas y piezas que faltan',
+    practises: 'Reconocer patrones de tres piezas (dos iguales y una distinta, o tres distintas) y encontrar la pieza que falta en medio de la fila.',
+    helpAtHome: [
+      'Jugad a «la pieza escondida»: tapad una pieza de la fila con la mano y que adivine cuál hay debajo.',
+      'Cantad el patrón al leerlo («rojo, azul, azul, rojo, azul, azul…»): oírlo ayuda a ver dónde empieza cada vuelta.',
+      'Buscad patrones en la vida diaria: baldosas, rayas de una camiseta, collares, el orden de los días de la semana.',
+    ],
+    watchFor: 'Si falla al completar un hueco en medio pero acierta al continuar la fila, es normal: tiene que mirar a los dos lados. Animadla a leer la serie de izquierda a derecha, de principio a fin.',
+  },
 ];
 
 export const MATHS_GENERAL: readonly GeneralGuide[] = [

@@ -151,7 +151,7 @@ describe('progress', () => {
       ...makeAnswers('comparison', 1, [true, false, false, false, false], { startOrder: 11 }),
     ];
     await openPanel(await handle({ attempts }));
-    expect(screen.getByTestId('summary').textContent).toBe('2 de 8 objetivos consolidados · 25 %');
+    expect(screen.getByTestId('summary').textContent).toBe('2 de 10 objetivos consolidados · 20 %');
     const status = (id: string) => within(screen.getByTestId(`objective-${id}`)).getByTestId('status');
     expect(status('counting-1').textContent).toContain('Consolidado');
     expect(status('comparison-1').textContent).toContain('Rendimiento bajo');
@@ -171,16 +171,16 @@ describe('progress', () => {
     expect(row.textContent).toContain('Sin práctica todavía');
     expect(within(row).getByTestId('decision').textContent).toContain('Aún no hay decisión');
     expect(screen.getByTestId('placement').textContent).toContain('Todavía no se ha hecho el diagnóstico inicial');
-    expect(screen.getByTestId('summary').textContent).toContain('0 de 8');
+    expect(screen.getByTestId('summary').textContent).toContain('0 de 10');
   });
 
   it('uses real tables with a caption and column headers per skill, and is read only', async () => {
     await openPanel(await handle());
-    // Four skill tables and the one with and without visual support (RF21).
+    // Five skill tables and the one with and without visual support (RF21).
     const tables = within(screen.getByTestId('progress-view'))
       .getAllByRole('table')
       .filter((t) => !screen.getByTestId('support-report').contains(t));
-    expect(tables).toHaveLength(4);
+    expect(tables).toHaveLength(5);
     expect(within(screen.getByTestId('support-report')).getAllByRole('table')).toHaveLength(1);
     for (const t of tables) {
       expect(within(t).getByRole('rowheader', { name: /nivel 1/ })).toBeTruthy();

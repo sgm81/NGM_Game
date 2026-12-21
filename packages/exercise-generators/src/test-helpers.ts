@@ -1,7 +1,7 @@
 import type { Exercise, ExerciseLevel, Skill } from '@nubo/shared-types';
 import { generateExercise } from './generate';
 
-export const SKILLS: Skill[] = ['counting', 'comparison', 'addition', 'shapes'];
+export const SKILLS: Skill[] = ['counting', 'comparison', 'addition', 'shapes', 'series'];
 export const LEVELS: ExerciseLevel[] = [1, 2];
 
 /** 100 variants of one template and level, from distinct session positions. */

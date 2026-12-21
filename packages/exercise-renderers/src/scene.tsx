@@ -44,6 +44,9 @@ export interface SceneLabels {
   covered: string;
   /** Accessible name of the model shown in shape exercises. Defaults to «Modelo». */
   model?: string;
+  /** Accessible names of the series (the list, and the figure that is missing). Default «Serie» and «hueco». */
+  series?: string;
+  gap?: string;
   keypad: KeypadLabels;
 }
 

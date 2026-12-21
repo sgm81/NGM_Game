@@ -85,7 +85,7 @@ test.describe('data backup', () => {
     await expect(page.getByTestId('backup-restore-result')).toContainText('La copia se ha restaurado');
     expect(await balance(page)).toBe(starsBefore);
     await page.getByTestId('tab-diplomas').click();
-    await expect(page.getByTestId('diplomas-summary')).toHaveText('Matemáticas: 1 de 13 diplomas');
+    await expect(page.getByTestId('diplomas-summary')).toHaveText('Matemáticas: 1 de 15 diplomas');
     await page.getByTestId('tab-progreso').click();
     await expect(page.getByTestId('progress-view')).toBeVisible();
   });

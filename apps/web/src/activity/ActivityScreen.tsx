@@ -16,6 +16,7 @@ import {
   type MascotState,
   type OptionCardState,
 } from '@nubo/ui';
+import { seriesWord } from '@nubo/exercise-generators';
 import { ExerciseScene } from '@nubo/exercise-renderers';
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createBrowserAudio, type AudioRuntime } from '../audio/browser-audio';
@@ -116,8 +117,15 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
   else if (feedback && result) ballerina = result === 'correct' ? 'pirouette' : 'encourage';
 
   const solutionOption = exercise?.options.find((o) => o.id === exercise.solutionOptionId);
-  const solutionLabel =
-    solutionOption?.kind === 'group'
+  // A series says the figure or the colour that changes («la estrella», «el celeste»), as the voice does.
+  const params = exercise?.params;
+  const seriesAnswer =
+    params?.template === 'series' && exercise
+      ? seriesWord(params.choices[Number(exercise.solutionOptionId.slice(1))]!, params.attribute)
+      : null;
+  const solutionLabel = seriesAnswer
+    ? seriesAnswer.text
+    : solutionOption?.kind === 'group'
       ? strings.groupName[solutionOption.id === 'left' ? 'left' : 'right']
       : (solutionOption?.label ?? '');
 
@@ -252,8 +260,8 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
                   <>
                     <CloudQuestionIcon className="size-10 shrink-0" />
                     <span data-testid="feedback-text">
-                      <span className="block">{strings.incorrectParts(solutionLabel)[0]}</span>{' '}
-                      <span className="block text-body font-medium">{strings.incorrectParts(solutionLabel)[1]}</span>
+                      <span className="block">{strings.incorrectParts(solutionLabel, seriesAnswer?.feminine)[0]}</span>{' '}
+                      <span className="block text-body font-medium">{strings.incorrectParts(solutionLabel, seriesAnswer?.feminine)[1]}</span>
                     </span>
                   </>
                 )}

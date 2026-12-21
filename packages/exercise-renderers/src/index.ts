@@ -3,6 +3,8 @@ export { CountingScene } from './CountingScene';
 export { ComparisonScene } from './ComparisonScene';
 export { AdditionScene } from './AdditionScene';
 export { ShapesScene } from './ShapesScene';
+export { SeriesScene } from './SeriesScene';
+export { SeriesTile } from './assets/SeriesArt';
 export { ShapeFlag, SHAPE_COLOR_TOKEN, SHAPE_COLOR_NAMES } from './assets/ShapeArt';
 export type { SceneProps, SceneLabels, OptionView } from './scene';
 export { NumberKeypad, type KeypadKey, type KeypadLabels, type NumberKeypadProps } from './NumberKeypad';

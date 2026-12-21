@@ -20,7 +20,7 @@ export const MIN_DISTANCE_RADII = 2.2;
 export const MARGIN_RADII = 1.25;
 
 /** Radius of the objects of a template. */
-export function radiusFor(template: 'counting' | 'comparison' | 'addition' | 'shapes'): number {
+export function radiusFor(template: 'counting' | 'comparison' | 'addition' | 'shapes' | 'series'): number {
   return template === 'comparison' ? COMPARISON_OBJECT_RADIUS : OBJECT_RADIUS;
 }
 
@@ -153,6 +153,7 @@ export function groupsOf(exercise: Exercise): Array<{ points: ScenePoint[]; area
         { points: p.bObjects, area: RIGHT_AREA },
       ];
     case 'shapes':
+    case 'series':
       // Shapes sit on their own cards: there is no scene layout to check.
       return [];
   }
