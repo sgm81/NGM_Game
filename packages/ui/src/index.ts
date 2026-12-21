@@ -17,4 +17,5 @@ export { UiProvider } from './components/UiProvider';
 export { CheckIcon, CloudQuestionIcon, EyeIcon, SpeakerIcon, StarShape } from './assets/icons';
 export { ArtDetail, ArtLine, ArtPart, Glint, OUTLINE, circlePath, ellipsePath, type ArtPartProps } from './assets/art';
 export { ItemArt, OutfitProvider, OUTFIT_ART_IDS, useOutfit, type Outfit } from './assets/outfit';
+export { LockIcon, PropArt, TentIcon, WORLD_PROP_IDS, type WorldPropId } from './assets/WorldArt';
 export { DiplomaArt, type DiplomaArtProps, type DiplomaMotif } from './assets/DiplomaArt';

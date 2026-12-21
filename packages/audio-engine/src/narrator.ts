@@ -1,6 +1,6 @@
 import type { AttemptResult, Exercise } from '@nubo/shared-types';
 import type { Phrase } from './catalog';
-import type { Effects, Speaker } from './ports';
+import type { EffectName, Effects, Speaker } from './ports';
 import { acknowledgePhrase, feedbackPhrase, promptPhrase, selectedPhrase } from './phrases';
 
 export interface Narrator {
@@ -22,6 +22,8 @@ export interface Narrator {
   acknowledged(): void;
   /** Reads a phrase after anything already being read (welcome and end of the assessment). */
   say(phrase: Phrase): void;
+  /** Plays a sound effect on its own (the virtual world's props). Silent when sound is off. */
+  play(name: EffectName): void;
   /** Paused or hidden: silence now and forget what was pending. */
   stopped(): void;
   /** The activity finished: silence, then the completion effect once. */
@@ -103,6 +105,10 @@ export function createNarrator(deps: { speaker: Speaker; effects: Effects; enabl
     say(phrase) {
       if (!enabled) return;
       enqueue({ kind: 'feedback', phrase });
+    },
+    play(name) {
+      if (!enabled) return;
+      effects.play(name);
     },
     stopped() {
       silence();

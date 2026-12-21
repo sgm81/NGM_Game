@@ -111,6 +111,73 @@ export function challengeLeftPhrase(kind: 'days' | 'stars', remaining: number): 
   return [segment('ch-te-faltan'), amount, segment(kind === 'days' ? 'ch-dias' : 'ch-estrellas')];
 }
 
+/** What the virtual world says (RF17). Only fragments of the catalog, so a recording can replace the voice. */
+export type WorldPhraseName =
+  | 'welcome'
+  | 'spin'
+  | 'arms-up'
+  | 'wave'
+  | 'curtsy'
+  | 'cloud'
+  | 'drum'
+  | 'bell'
+  | 'balloons'
+  | 'winding-down'
+  | 'goodbye'
+  | 'needs-activity'
+  | 'day-closed'
+  | 'rested';
+
+export const WORLD_PHRASE_NAMES: readonly WorldPhraseName[] = [
+  'welcome',
+  'spin',
+  'arms-up',
+  'wave',
+  'curtsy',
+  'cloud',
+  'drum',
+  'bell',
+  'balloons',
+  'winding-down',
+  'goodbye',
+  'needs-activity',
+  'day-closed',
+  'rested',
+];
+
+export function worldPhrase(name: WorldPhraseName): Phrase {
+  switch (name) {
+    case 'welcome':
+      return [segment('wd-este-es'), segment('wd-toca-lo-que')];
+    case 'spin':
+      return [segment('wd-vuelta')];
+    case 'arms-up':
+      return [segment('wd-brazos-arriba')];
+    case 'wave':
+      return [segment('wd-hola-hola')];
+    case 'curtsy':
+      return [segment('wd-reverencia')];
+    case 'cloud':
+      return [segment('wd-nubo-flota')];
+    case 'drum':
+      return [segment('wd-tambor')];
+    case 'bell':
+      return [segment('wd-campana')];
+    case 'balloons':
+      return [segment('wd-globos')];
+    case 'winding-down':
+      return [segment('wd-nubo-sueno')];
+    case 'goodbye':
+      return [segment('wd-que-rato'), segment('wd-hasta-pronto')];
+    case 'needs-activity':
+      return [segment('wd-abre-al-terminar')];
+    case 'day-closed':
+      return [segment('wd-hoy-descansa')];
+    case 'rested':
+      return [segment('wd-ya-jugaste')];
+  }
+}
+
 /** A diploma was earned at the end of the activity (RF16). */
 export function diplomaPhrase(): Phrase {
   return [segment('dp-diploma-nuevo')];
