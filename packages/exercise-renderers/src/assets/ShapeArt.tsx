@@ -28,7 +28,7 @@ export const SHAPE_COLOR_NAMES: Record<ShapeColor, string> = {
 };
 
 /** Scale of each size: the largest shape (a turned triangle, 44 from its center) stays inside the cloth. */
-const SIZE_SCALE: Record<ShapeSize, number> = { small: 0.58, medium: 0.7, large: 0.82 };
+const SIZE_SCALE: Record<ShapeSize, number> = { small: 0.62, medium: 0.78, large: 0.92 };
 
 /** The four shapes around the origin, each with about the same area (2 500 units²). */
 function outline(shape: ShapeSpec): string {
@@ -57,7 +57,7 @@ const KIND_SHADE: Record<ShapeKind, string> = {
 
 /** The cloth of the flag: rounded top, a fringe of little points at the bottom. */
 const CLOTH =
-  'M10 12 Q10 9 13 9 H87 Q90 9 90 12 V82 L82 90 L74 82 L66 90 L58 82 L50 90 L42 82 L34 90 L26 82 L18 90 L10 82 Z';
+  'M4 11 Q4 8 7 8 H93 Q96 8 96 11 V86 L88 95 L80 86 L72 95 L64 86 L56 95 L48 86 L40 95 L32 86 L24 95 L16 86 L8 95 L4 91 Z';
 
 export interface ShapeFlagProps {
   shape: ShapeSpec;
@@ -78,12 +78,12 @@ export function ShapeFlag({ shape, className }: ShapeFlagProps) {
       data-shape-size={shape.size}
       data-shape-turn={shape.rotation}
     >
-      <ArtLine d="M4 6 Q50 -1 96 6" color="gold-deep" width={1.8} outline={0.6} />
-      <circle cx="15" cy="7.2" r="2.1" style={fill('gold')} />
-      <circle cx="85" cy="7.2" r="2.1" style={fill('gold')} />
-      <ArtPart d={CLOTH} color="circus-cream" shade={['M10 70 H90 V92 H10 Z']} shadeColor="gold-deep" shadeOpacity={0.16} light={[ellipsePath(30, 18, 16, 3)]} lightOpacity={0.5} outline={0.9} />
-      <ArtDetail d="M15 14 H85 V76 H15 Z" color="gold" width={0.9} opacity={0.9} />
-      <g transform={`translate(50 47) rotate(${shape.rotation}) scale(${scale})`}>
+      <ArtLine d="M2 5 Q50 -2 98 5" color="gold-deep" width={1.8} outline={0.6} />
+      <circle cx="9" cy="6.4" r="2.1" style={fill('gold')} />
+      <circle cx="91" cy="6.4" r="2.1" style={fill('gold')} />
+      <ArtPart d={CLOTH} color="circus-cream" shade={['M4 78 H96 V96 H4 Z']} shadeColor="gold-deep" shadeOpacity={0.16} light={[ellipsePath(30, 15, 18, 3)]} lightOpacity={0.5} outline={0.9} />
+      <ArtDetail d="M4.6 12.5 V85 M95.4 12.5 V85" color="gold" width={1.2} opacity={0.9} />
+      <g transform={`translate(50 46) rotate(${shape.rotation}) scale(${scale})`}>
         <ArtPart
           d={outline(shape)}
           color={SHAPE_COLOR_TOKEN[shape.color]}

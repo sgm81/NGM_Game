@@ -39,7 +39,7 @@ Cada vez que la CI pasa en `main`, el flujo `Deploy` publica la app en **https:/
 | `packages/ui/` | Sistema de diseño de Nubo: tokens, componentes, mascota y fondos (ver «Identidad visual») |
 | `assets/REGISTRO.md` | Registro de origen, autor y licencia de cada recurso gráfico o tipográfico |
 | `scripts/` | Utilidades de CI, como `check-bundle-size.mjs` |
-| `packages/exercise-generators/` | Generadores de ejercicios (contar, comparar, sumar): puros, deterministas por semilla y validados. Sin React, DOM ni almacenamiento |
+| `packages/exercise-generators/` | Generadores de ejercicios (contar, comparar, sumar, formas): puros, deterministas por semilla y validados. Sin React, DOM ni almacenamiento |
 | `packages/exercise-renderers/` | Escenas SVG de cada plantilla y los objetos y fondos de los cuatro temas. Dibuja un ejercicio solo a partir de sus parámetros |
 | `packages/adaptive-engine/` | Regla de adaptación de dificultad y progreso por objetivo: puros y deterministas. Sin React, DOM ni almacenamiento |
 | `packages/points-engine/` | Estrellas: reglas de ganancia, libro de movimientos y saldo, catálogo del Camerino y compra: puros y deterministas. Sin React, DOM ni almacenamiento |
@@ -72,11 +72,11 @@ Reglas automáticas (`pnpm test` y `pnpm e2e`): contraste WCAG de los pares decl
 ## Notas
 
 - El progreso se guarda en el navegador (IndexedDB). Borrar los datos del sitio lo elimina. Si IndexedDB no está disponible, la aplicación sigue funcionando pero avisa de que una recarga perderá el progreso.
-- La habilidad de cada ejercicio rota (contar, comparar, sumar) y el nivel lo decide la adaptación de dificultad (ver más abajo).
+- La habilidad de cada ejercicio rota (contar, comparar, sumar, formas) y el nivel lo decide la adaptación de dificultad (ver más abajo).
 
 ## Adaptación de dificultad
 
-`packages/adaptive-engine` decide qué practicar a partir de los intentos guardados, sin LLM y sin estado oculto: `deriveState(intentos)` da siempre el mismo resultado, así que una recarga no cambia las decisiones. Cada habilidad y nivel es un objetivo (contar 1 y 2, comparar 1 y 2, sumar 1 y 2). Prerrequisitos: contar 2 ← contar 1; comparar 1 ← contar 1; comparar 2 ← comparar 1; sumar 1 ← contar 1; sumar 2 ← sumar 1.
+`packages/adaptive-engine` decide qué practicar a partir de los intentos guardados, sin LLM y sin estado oculto: `deriveState(intentos)` da siempre el mismo resultado, así que una recarga no cambia las decisiones. Cada habilidad y nivel es un objetivo (contar 1 y 2, comparar 1 y 2, sumar 1 y 2, formas 1 y 2). Prerrequisitos: contar 2 ← contar 1; comparar 1 ← contar 1; comparar 2 ← comparar 1; sumar 1 ← contar 1; sumar 2 ← sumar 1; formas 2 ← formas 1 (formas 1 no tiene prerrequisito: reconocer formas no necesita contar). Las cuatro habilidades se turnan por posición (contar, comparar, sumar, formas), así que cada una recibe un ejercicio de cada cuatro.
 
 La regla (`RULE_V1`, versión 1) evalúa cada objetivo en ventanas de **cinco respuestas** (solo cuentan los aciertos al primer intento y sin ayuda; un ejercicio sin contestar no cuenta):
 
@@ -90,7 +90,7 @@ Al cerrarse la ventana de recuperación, con 2 o más aciertos en el prerrequisi
 
 ## Primer arranque: diagnóstico inicial
 
-La primera vez (sin intentos ni actividad de práctica guardados) la bienvenida ofrece «Vamos a conocernos», un diagnóstico de **9 ejercicios** (3 de contar, 3 de comparar y 3 de sumar, alternados) con las mismas escenas y voz que la práctica. Cada habilidad sigue una escalera determinista (`ASSESSMENT_RULE_V1` en `packages/adaptive-engine/src/assessment.ts`): la primera pregunta es de nivel 1; la segunda es de nivel 2 si se acertó la primera; la tercera es de nivel 2 si se acertaron las dos. Una habilidad se coloca en el **nivel 2 solo si las dos preguntas de nivel 2 se acertaron**; en cualquier otro caso, en el nivel 1. Cada colocación se guarda como una decisión explicada (`outcome: 'place'`, con su motivo en castellano) y la primera actividad de práctica empieza en esos objetivos. Las respuestas del diagnóstico no cuentan como práctica: no entran en las ventanas de cinco ni cambian el estado «sin evaluar».
+La primera vez (sin intentos ni actividad de práctica guardados) la bienvenida ofrece «Vamos a conocernos», un diagnóstico de **9 ejercicios** (3 de contar, 3 de comparar y 3 de sumar, alternados; **no incluye formas**, que empiezan en el nivel 1 y quedan a cargo de la adaptación de la práctica) con las mismas escenas y voz que la práctica. Cada habilidad sigue una escalera determinista (`ASSESSMENT_RULE_V1` en `packages/adaptive-engine/src/assessment.ts`): la primera pregunta es de nivel 1; la segunda es de nivel 2 si se acertó la primera; la tercera es de nivel 2 si se acertaron las dos. Una habilidad se coloca en el **nivel 2 solo si las dos preguntas de nivel 2 se acertaron**; en cualquier otro caso, en el nivel 1. Cada colocación se guarda como una decisión explicada (`outcome: 'place'`, con su motivo en castellano) y la primera actividad de práctica empieza en esos objetivos. Las respuestas del diagnóstico no cuentan como práctica: no entran en las ventanas de cinco ni cambian el estado «sin evaluar».
 
 Durante el diagnóstico la corrección es siempre «¡Gracias! ¡Vamos con otro!», tanto si acierta como si falla (sin marcar errores ni decir la solución). No se rige por los 10 minutos: se puede pausar, sobrevive a una recarga (se reanuda a mitad) y se cierra tras la novena respuesta. Sus sesiones y respuestas viven en dos almacenes propios de IndexedDB (`assessment-sessions` y `assessment-attempts`), aparte de la práctica. Quien ya tiene intentos o una actividad guardada lo salta. Repetir el diagnóstico desde un panel adulto queda para un cambio posterior.
 
@@ -100,7 +100,7 @@ Durante el diagnóstico la corrección es siempre «¡Gracias! ¡Vamos con otro!
 
 Un enlace pequeño «Familia» en las pantallas de bienvenida y de pausa lleva al panel (`#/familia`). Antes de ver nada hay que contestar una multiplicación para adultos (p. ej. 7 × 8) en un campo numérico: sin PIN ni contraseña, otra pregunta distinta tras cada fallo y sin bloqueo. Es una barrera para que una niña de 5 años no entre sin querer, **no seguridad real**. Cualquier ruta directa (`#/familia/progreso`, `#/familia/calendario`) también pregunta, el acceso dura solo mientras el panel está abierto y, si se llega a él en pleno ejercicio, la actividad se pausa sin perder tiempo ni respuestas.
 
-- **Progreso** (RF10): objetivos por habilidad con su estado (Sin evaluar, En práctica, Rendimiento bajo, Consolidado; cada uno con su icono y texto), «N de 6 objetivos consolidados», y por objetivo las respuestas, los aciertos al primer intento, la última práctica y la última decisión con su motivo; además, la colocación del diagnóstico inicial.
+- **Progreso** (RF10): objetivos por habilidad con su estado (Sin evaluar, En práctica, Rendimiento bajo, Consolidado; cada uno con su icono y texto), «N de 8 objetivos consolidados», y por objetivo las respuestas, los aciertos al primer intento, la última práctica y la última decisión con su motivo; además, la colocación del diagnóstico inicial.
 - **Estrellas** (RF15): el saldo y cada movimiento (día, concepto, variación y saldo resultante), del más reciente al más antiguo. Solo lectura.
 - **Calendario** (RF09): mes y semana de lunes a domingo en hora local, con días «Hecho» y «Pendiente» y, al elegir un día, programa (Matemáticas), duración activa, intentos y aciertos, o «Ese día no hubo sesiones». «Pendiente» es un día pasado o de hoy, desde el primer uso, sin ninguna actividad completada (la configuración de días llegará con RF11).
 
@@ -135,6 +135,9 @@ Cada ejercicio sale de `createGeneratedExerciseSource()` (`packages/exercise-gen
 | Contar | 1–5 objetos | 1–10 objetos | Elige la cifra (4 opciones); en el nivel 2, a veces la escribe con el teclado en pantalla |
 | Comparar | 1–5, diferencia de al menos 2 | 1–10, diferencia de al menos 1 | Elige el grupo con más objetos |
 | Sumar | dos grupos, total hasta 5 | dos grupos, total hasta 10 | Elige la cifra del total (4 opciones); en el nivel 2, a veces la escribe |
+| Formas | «¿Dónde está el círculo?» entre 3 o 4 figuras derechas (círculo, cuadrado, triángulo, rectángulo) | «¿Cuál tiene la misma forma que el modelo?» o «¿Cuál tiene una forma distinta?», con figuras giradas | Toca una figura (una bandera de circo con la forma) y «¡Listo!» |
+
+**Formas (plantilla `shapes`, v1).** Tamaño, color y giro varían para que la niña generalice (un cuadrado girado sigue siendo un cuadrado), pero nunca delatan la respuesta: los colores de las opciones son distintos, el rectángulo tiene siempre una proporción de al menos 1,7 a 1 (nunca un «casi cuadrado»), en «la forma distinta» no se mezclan cuadrado y rectángulo y en «el modelo» la correcta cambia de color, tamaño y giro respecto al modelo. Las constantes y los nombres están en `packages/exercise-generators/src/shapes.ts`; el dibujo (`ShapeArt.tsx`) usa solo tokens. No admite teclado ni exposición breve. Contar figuras de una clase queda para un cambio posterior.
 
 **Elegir y confirmar (RF20).** Tocar una opción solo la **elige** (borde grueso, estrella y la palabra «Elegida» para lectores de pantalla, no solo color); se puede cambiar tantas veces como se quiera y no se registra nada hasta pulsar «¡Listo!», que está deshabilitado mientras no hay nada elegido. Una doble pulsación registra un único intento. La máquina de actividad tiene los eventos `SELECT`, `CLEAR_SELECTION`, `TYPE_DIGIT`, `DELETE_DIGIT` y `CONFIRM` (`SUBMIT` queda como atajo de elegir y confirmar para pruebas y simuladores). La selección forma parte de la sesión guardada (`selection`): tras una recarga o una pausa se recupera la elección o el número escrito, y nunca se crea un intento por ello.
 

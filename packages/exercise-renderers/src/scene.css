@@ -130,7 +130,7 @@
 }
 .nubo-shapes [data-variant='group'] { padding: 0.375rem; }
 .nubo-shape-model {
-  width: min(calc(var(--scene-h) * 0.5), 10rem);
+  width: min(calc(var(--scene-h) * 0.5), 11rem);
   aspect-ratio: 1;
   padding: 0.375rem;
   border-radius: var(--radius-card);
@@ -140,7 +140,7 @@
 
 @media (min-width: 64rem) {
   .nubo-exercise[data-template='shapes'][data-task='match'] {
-    --shape-card: calc(var(--scene-h) * 0.46);
+    --shape-card: calc((var(--scene-h) - 1rem) / 2);
     grid-template-columns: auto auto;
     justify-content: center;
     align-items: center;
