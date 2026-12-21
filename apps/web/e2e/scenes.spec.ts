@@ -164,12 +164,12 @@ const intersects = (a: Box, b: Box) => {
 
 for (const [name, size] of [['1280×800', DESKTOP], ['820×1180', TABLET]] as const) {
   test(`nothing leaves the screen or overlaps in 20 exercises of each template at ${name}`, async ({ page }) => {
-    test.setTimeout(240_000);
+    test.setTimeout(360_000);
     await page.setViewportSize(size);
     await installFakeVoice(page); // the speaker button is part of the layout
     await startActivity(page);
     const seen: Record<string, number> = {};
-    for (let i = 0; i < 100; i++) {
+    for (let i = 0; i < 140; i++) {
       const kind = (await template(page))!;
       seen[kind] = (seen[kind] ?? 0) + 1;
       const where = `${kind} #${i}`;
@@ -253,6 +253,6 @@ for (const [name, size] of [['1280×800', DESKTOP], ['820×1180', TABLET]] as co
       await page.clock.runFor(2 * SECOND);
       await expect(page.getByTestId('feedback')).toHaveCount(0);
     }
-    expect(seen).toEqual({ counting: 20, comparison: 20, addition: 20, shapes: 20, series: 20 });
+    expect(seen).toEqual({ counting: 20, comparison: 20, addition: 20, shapes: 20, series: 20, letters: 20, sounds: 20 });
   });
 }
