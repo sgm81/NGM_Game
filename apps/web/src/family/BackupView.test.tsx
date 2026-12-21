@@ -27,17 +27,16 @@ async function liveStorage(): Promise<{ storage: StorageHandle; db: NuboDatabase
 
 function envWith(over: Partial<BackupEnv> = {}) {
   let last: string | null = null;
-  const env = {
-    share: vi.fn(async () => 'unsupported' as const),
-    download: vi.fn(),
-    reload: vi.fn(),
+  const base = {
+    share: vi.fn<BackupEnv['share']>(async () => 'unsupported'),
+    download: vi.fn<BackupEnv['download']>(),
+    reload: vi.fn<BackupEnv['reload']>(),
     lastBackupAt: () => last,
     setLastBackupAt: (iso: string) => void (last = iso),
-    setRestoredNote: vi.fn(),
+    setRestoredNote: vi.fn<BackupEnv['setRestoredNote']>(),
     restoredNote: () => false,
-    ...over,
-  } satisfies BackupEnv;
-  return env;
+  };
+  return { ...base, ...over } as typeof base;
 }
 
 const readBlob = (b: Blob) =>
@@ -89,7 +88,7 @@ describe('Guardar copia', () => {
 
   it('shares the file instead of downloading when the device can', async () => {
     const { storage } = await liveStorage();
-    const env = envWith({ share: vi.fn(async () => 'shared' as const) });
+    const env = envWith({ share: vi.fn<BackupEnv['share']>(async () => 'shared') });
     view(storage, env);
     fireEvent.click(screen.getByTestId('backup-save-button'));
     await screen.findByText('Copia compartida: nubo-copia-2026-03-06.json.');
@@ -98,7 +97,7 @@ describe('Guardar copia', () => {
 
   it('records nothing and shows no error when the share sheet is cancelled', async () => {
     const { storage } = await liveStorage();
-    const env = envWith({ share: vi.fn(async () => 'cancelled' as const) });
+    const env = envWith({ share: vi.fn<BackupEnv['share']>(async () => 'cancelled') });
     view(storage, env);
     fireEvent.click(screen.getByTestId('backup-save-button'));
     await waitFor(() => expect((screen.getByTestId('backup-save-button') as HTMLButtonElement).disabled).toBe(false));
