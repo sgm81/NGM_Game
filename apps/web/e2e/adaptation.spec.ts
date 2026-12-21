@@ -36,34 +36,34 @@ test.describe('adaptation (RF06)', () => {
     page,
   }) => {
     await startActivity(page);
-    // Exercises rotate counting, comparison, addition, shapes, series: counting answers are 0, 5, 10, 15 and 20.
-    for (let index = 0; index < 21; index++) {
+    // Exercises rotate counting, comparison, addition, shapes, series, subtraction: counting answers are 0, 6, 12, 18 and 24.
+    for (let index = 0; index < 25; index++) {
       const shown = await currentExercise(page, index);
-      expect(shown.skill).toBe(['counting', 'comparison', 'addition', 'shapes', 'series'][index % 5]);
+      expect(shown.skill).toBe(['counting', 'comparison', 'addition', 'shapes', 'series', 'subtraction'][index % 6]);
       expect(shown.level).toBe(1);
       await answerAndContinue(page);
     }
 
     // Reload with the window already closed: the decision is recomputed from the stored attempts.
-    const exercise21 = await currentExercise(page, 21);
-    expect(exercise21).toMatchObject({ skill: 'comparison', level: 1 });
+    const exercise25 = await currentExercise(page, 25);
+    expect(exercise25).toMatchObject({ skill: 'comparison', level: 1 });
     await page.reload();
     await expect(state(page)).toHaveAttribute('data-state', 'paused');
     await page.getByTestId('resume').click();
     await expect(page.getByTestId('prompt')).toBeVisible();
     await answerAndContinue(page);
-    for (const index of [22, 23, 24]) {
+    for (const index of [26, 27, 28, 29]) {
       await currentExercise(page, index);
       await answerAndContinue(page);
     }
 
-    const next = await currentExercise(page, 25);
+    const next = await currentExercise(page, 30);
     expect(next).toMatchObject({ skill: 'counting', level: 2 });
 
     const store = (await readStore(page)) as unknown as {
       attempts: Array<{ skill: string; level: number; firstTryUnaided: boolean; learnerId: string }>;
     };
-    expect(store.attempts).toHaveLength(25);
+    expect(store.attempts).toHaveLength(30);
     expect(store.attempts.every((a) => a.learnerId === 'local' && a.firstTryUnaided)).toBe(true);
   });
 });

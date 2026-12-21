@@ -37,7 +37,7 @@ describe('adaptive runtime (D6)', () => {
     const history = await loadAdaptiveHistory(store);
     const runtime = createAdaptiveRuntime(store, history);
     for (let i = 1; i <= 5; i++) await runtime.repository.recordAttempt(attempt('counting', 1, true, i));
-    const next = await runtime.exerciseSource.next({ sessionId: 's1', index: 20 });
+    const next = await runtime.exerciseSource.next({ sessionId: 's1', index: 24 });
     expect(next).toMatchObject({ skill: 'counting', level: 2 });
   });
 
@@ -82,7 +82,7 @@ describe('adaptive runtime (D6)', () => {
     for (let i = 1; i <= 5; i++) await runtime.repository.recordAttempt(attempt('counting', 1, true, i));
     for (let i = 6; i <= 10; i++) await runtime.repository.recordAttempt(attempt('addition', 1, i === 6, i));
     const reloaded = await loadAdaptiveHistory(store);
-    for (const skill of ['counting', 'comparison', 'addition', 'shapes', 'series'] as const) {
+    for (const skill of ['counting', 'comparison', 'addition', 'shapes', 'series', 'subtraction'] as const) {
       expect(nextObjective(reloaded.state, skill)).toBe(nextObjective(runtime.getState(), skill));
     }
     expect(nextObjective(reloaded.state, 'counting')).toBe('counting-2');
@@ -96,7 +96,7 @@ describe('Práctica con «mira y cuenta» (RF21)', () => {
     const attempts = Array.from({ length: 5 }, (_, i) => attempt('counting', 1, true, i + 1));
     const runtime = createAdaptiveRuntime(store, { attempts, state: deriveState(attempts) });
     const seen = [];
-    for (let i = 0; i < 125; i += 5) seen.push(await runtime.exerciseSource.next({ sessionId: 'brief', index: i }));
+    for (let i = 0; i < 150; i += 6) seen.push(await runtime.exerciseSource.next({ sessionId: 'brief', index: i }));
     expect(seen.every((e) => e.level === 2 && e.skill === 'counting')).toBe(true);
     expect(seen.some((e) => e.exposure.mode === 'brief')).toBe(true);
   });

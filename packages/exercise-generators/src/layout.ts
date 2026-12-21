@@ -4,7 +4,7 @@ import type { Rng } from './prng';
 /** Scene width divided by its height. Normalized x and y both go from 0 to 1. */
 export const SCENE_ASPECT = 2;
 /**
- * Radius of one object in counting and addition, relative to the scene height. The drawing fills
+ * Radius of one object in counting, addition and subtraction, relative to the scene height. The drawing fills
  * this circle (the art is 20 units across in a scene 100 units tall), so on screen an object is
  * `2 × radius × scene height` wide: 56 px or more in both supported window sizes.
  */
@@ -20,7 +20,7 @@ export const MIN_DISTANCE_RADII = 2.2;
 export const MARGIN_RADII = 1.25;
 
 /** Radius of the objects of a template. */
-export function radiusFor(template: 'counting' | 'comparison' | 'addition' | 'shapes' | 'series'): number {
+export function radiusFor(template: 'counting' | 'comparison' | 'addition' | 'subtraction' | 'shapes' | 'series'): number {
   return template === 'comparison' ? COMPARISON_OBJECT_RADIUS : OBJECT_RADIUS;
 }
 
@@ -152,6 +152,9 @@ export function groupsOf(exercise: Exercise): Array<{ points: ScenePoint[]; area
         { points: p.aObjects, area: LEFT_AREA },
         { points: p.bObjects, area: RIGHT_AREA },
       ];
+    case 'subtraction':
+      // Every object is drawn, the ones that go away included.
+      return [{ points: p.objects, area: FULL_AREA }];
     case 'shapes':
     case 'series':
       // Shapes sit on their own cards: there is no scene layout to check.

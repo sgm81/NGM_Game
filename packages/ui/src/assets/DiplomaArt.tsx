@@ -2,7 +2,7 @@ import { fill, stroke } from '../cn';
 import { ArtDetail, ArtLine, ArtPart, Glint, circlePath, ellipsePath } from './art';
 
 /** What a diploma shows. The art is the whole message: it carries no text to read. */
-export type DiplomaMotif = 'counting' | 'comparison' | 'addition' | 'shapes' | 'series' | 'activities' | 'streak';
+export type DiplomaMotif = 'counting' | 'comparison' | 'addition' | 'shapes' | 'series' | 'subtraction' | 'activities' | 'streak';
 
 export interface DiplomaArtProps {
   motif: DiplomaMotif;
@@ -67,6 +67,26 @@ function Motif({ motif, tier }: Pick<DiplomaArtProps, 'motif' | 'tier'>) {
           <Dots points={a} r={3} />
           <ArtLine d="M45 46 H55 M50 41 V51" color="gold" width={2.4} outline={O} />
           <Dots points={b} r={3} color="magic" />
+        </>
+      );
+    }
+    case 'subtraction': {
+      // Level 1: three dots, the last one crossed out. Level 2: two rows of three, the last two of each row go.
+      const pts = tier >= 2 ? grid(3, 2, 33, 40, 17) : grid(3, 1, 33, 50, 17);
+      const gone = (i: number) => (tier >= 2 ? i % 3 === 2 : i === 2);
+      return (
+        <>
+          <Dots points={pts.filter((_, i) => !gone(i))} r={5.2} />
+          {pts.map(([x, y], i) =>
+            gone(i) ? (
+              <g key={`${x}-${y}`}>
+                <g opacity="0.35">
+                  <Dots points={[[x, y]]} r={5.2} />
+                </g>
+                <ArtLine d={`M${x - 6} ${y - 6} L${x + 6} ${y + 6} M${x + 6} ${y - 6} L${x - 6} ${y + 6}`} color="gold-deep" width={2.2} outline={O} />
+              </g>
+            ) : null,
+          )}
         </>
       );
     }

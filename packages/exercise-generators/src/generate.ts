@@ -7,6 +7,7 @@ import { comparisonTemplate } from './templates/comparison';
 import { countingTemplate } from './templates/counting';
 import { seriesTemplate } from './templates/series';
 import { shapesTemplate } from './templates/shapes';
+import { subtractionTemplate } from './templates/subtraction';
 import { validateExercise } from './validate';
 
 export const TEMPLATES: Record<Skill, Template> = {
@@ -15,6 +16,7 @@ export const TEMPLATES: Record<Skill, Template> = {
   addition: additionTemplate,
   shapes: shapesTemplate,
   series: seriesTemplate,
+  subtraction: subtractionTemplate,
 };
 
 /** Maximum generation attempts for one exercise (D5). */

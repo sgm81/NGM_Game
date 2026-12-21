@@ -4,7 +4,7 @@ export type ExercisePhase = 'presenting' | 'evaluating' | 'feedback';
 /** Lifecycle status of a persisted activity session. */
 export type SessionStatus = 'in_progress' | 'paused' | 'completed';
 
-export type Skill = 'counting' | 'comparison' | 'addition' | 'shapes' | 'series';
+export type Skill = 'counting' | 'comparison' | 'addition' | 'shapes' | 'series' | 'subtraction';
 export type ExerciseLevel = 1 | 2;
 export type ThemeId = 'enchanted-forest' | 'floating-islands' | 'magic-sea' | 'ballet-stage';
 
@@ -63,6 +63,17 @@ export type ExerciseParams =
       b: number;
       aObjects: ScenePoint[];
       bObjects: ScenePoint[];
+    }
+  | {
+      template: 'subtraction';
+      /** Minuend: the objects drawn. */
+      a: number;
+      /** Subtrahend: how many of them go away. */
+      b: number;
+      /** All `a` objects, in the order they are drawn. */
+      objects: ScenePoint[];
+      /** Indexes (distinct, ascending) of the `b` objects that go away; `a − b` stay. */
+      removed: number[];
     }
   | {
       template: 'shapes';

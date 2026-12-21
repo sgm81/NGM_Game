@@ -20,6 +20,8 @@ export function expectedAnswerId(exercise: Exercise): string {
       return p.left > p.right ? 'left' : 'right';
     case 'addition':
       return `n${p.a + p.b}`;
+    case 'subtraction':
+      return `n${p.a - p.b}`;
     case 'series':
       return `s${p.choices.findIndex((c) => valueOf(c, p.attribute) === valueOf(p.sequence[p.gap]!, p.attribute))}`;
     case 'shapes': {
@@ -233,6 +235,18 @@ export function validateExercise(exercise: Exercise): string[] {
     case 'shapes':
     case 'series':
       break;
+    case 'subtraction': {
+      if (!Number.isInteger(p.a) || !Number.isInteger(p.b)) errors.push('quantities must be whole numbers');
+      if (p.a < 2 || p.a > max) errors.push('minuend out of range');
+      if (p.b < 1) errors.push('at least one object must go away');
+      // Never negative, and never zero: at least one object stays (see the design, D2).
+      if (p.a - p.b < 1) errors.push('at least one object must stay');
+      if (p.objects.length !== p.a) errors.push('object count does not match the minuend');
+      if (p.removed.length !== p.b) errors.push('removed count does not match the subtrahend');
+      const sorted = p.removed.every((r, i) => Number.isInteger(r) && r >= 0 && r < p.a && (i === 0 || r > p.removed[i - 1]!));
+      if (!sorted) errors.push('removed objects must be distinct, ascending and among the drawn ones');
+      break;
+    }
     case 'addition':
       if (p.a < 1 || p.b < 1) errors.push('addends must be at least 1');
       if (p.a + p.b > max) errors.push('total above the level maximum');

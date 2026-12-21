@@ -115,9 +115,9 @@ describe('every template and level', () => {
     expect(new Set(list.map((e) => e.objectKind)).size).toBe(12);
   });
 
-  it('versions counting as 4 (brief exposure), shapes and series as 1 and the other templates as 3', () => {
+  it('versions counting as 4 (brief exposure), shapes, series and subtraction as 1 and the other templates as 3', () => {
     for (const skill of SKILLS) {
-      expect(generateExercise(skill, 1, 'version', 0).version).toBe(skill === 'counting' ? 4 : skill === 'shapes' || skill === 'series' ? 1 : 3);
+      expect(generateExercise(skill, 1, 'version', 0).version).toBe(skill === 'counting' ? 4 : skill === 'shapes' || skill === 'series' || skill === 'subtraction' ? 1 : 3);
     }
   });
 });

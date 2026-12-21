@@ -26,19 +26,20 @@ function storageWith(parts: { attempts?: ReturnType<typeof makeAnswers>; session
 }
 
 describe('progress of the family panel', () => {
-  it('two of ten: contar 1 and sumar 1 consolidated', async () => {
+  it('two of twelve: contar 1 and sumar 1 consolidated', async () => {
     const attempts = [
       ...makeAnswers('counting', 1, [true, true, true, true, false], { startOrder: 1 }),
       ...makeAnswers('addition', 1, [true, true, true, true, true], { startOrder: 6, at: '2026-03-02T10:01:00.000Z' }),
     ];
     const view = progressView((await loadPanelData(await storageWith({ attempts }))).state);
-    expect([view.consolidated, view.total, view.percent]).toEqual([2, 10, 20]);
+    expect([view.consolidated, view.total, view.percent]).toEqual([2, 12, 17]);
     expect(view.groups.map((g) => [g.skill, g.objectives.map((o) => o.objective)])).toEqual([
       ['counting', ['counting-1', 'counting-2']],
       ['comparison', ['comparison-1', 'comparison-2']],
       ['addition', ['addition-1', 'addition-2']],
       ['shapes', ['shapes-1', 'shapes-2']],
       ['series', ['series-1', 'series-2']],
+      ['subtraction', ['subtraction-1', 'subtraction-2']],
     ]);
   });
 

@@ -3,7 +3,7 @@ import type { Exercise, ExerciseLevel, Skill } from '@nubo/shared-types';
 import { combinationKey, generateExercise } from './generate';
 
 /** Order in which the skills take turns. The adaptation decides the level of each turn. */
-export const SKILL_ROTATION: readonly Skill[] = ['counting', 'comparison', 'addition', 'shapes', 'series'];
+export const SKILL_ROTATION: readonly Skill[] = ['counting', 'comparison', 'addition', 'shapes', 'series', 'subtraction'];
 
 /** Number of previous exercises whose combinations must not repeat (D6). */
 export const NON_REPETITION_WINDOW = 5;
@@ -41,6 +41,7 @@ export function createGeneratedExerciseSource(
     addition: 1,
     shapes: 1,
     series: 1,
+    subtraction: 1,
     ...options.startLevel,
   };
   const rotation = options.rotation ?? SKILL_ROTATION;

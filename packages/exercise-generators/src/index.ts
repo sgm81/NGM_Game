@@ -7,4 +7,5 @@ export * from './source';
 export * from './shapes';
 export { SHAPES_VERSION } from './templates/shapes';
 export * from './series';
+export { SUBTRACTION_VERSION, subtractionPrompt } from './templates/subtraction';
 export { SERIES_PROMPTS, SERIES_VERSION } from './templates/series';
