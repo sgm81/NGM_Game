@@ -1,13 +1,16 @@
 import { LOCAL_LEARNER_ID } from "@nubo/exercise-engine";
 import { Panel } from "@nubo/ui";
-import { Suspense, lazy, useEffect, useState } from "react";
+import { Suspense, lazy, useEffect, useMemo, useState, type ReactNode } from "react";
 import {
   ActivityScreen,
   type ActivityScreenProps,
 } from "./activity/ActivityScreen";
 import { AssessmentScreen } from "./activity/AssessmentScreen";
 import { Shell } from "./activity/Shell";
-import { useRoute } from "./family/route";
+import { useRoute, type Route } from "./family/route";
+import { SettingsProvider, useSettings } from "./settings/SettingsProvider";
+import { worldConfigOf } from "./settings/settings";
+import FeatureClosed from "./settings/FeatureClosed";
 import { ChallengesProvider } from "./challenges/ChallengesProvider";
 import { DiplomasProvider } from "./diplomas/DiplomasProvider";
 import { WardrobeProvider } from "./wardrobe/WardrobeProvider";
@@ -47,7 +50,7 @@ export type EntryProps = Omit<ActivityScreenProps, "storage"> & {
   storage?: StorageHandle;
   /** The device's clock, injected in tests: the day a message or a challenge is judged on. */
   now?: () => Date;
-  /** How the circus corner opens (RF17). Defaults to every day once the day's activity is done; the family settings will supply it (RF11). */
+  /** How the circus corner opens (RF17). Injected in tests; otherwise it comes from the family settings (RF11), whose defaults open it every day once the day's activity is done. */
   worldAccess?: WorldAccessConfig;
   /** Where the time used in the circus corner today is kept (injected in tests). */
   worldUsage?: WorldUsageStore;
@@ -117,50 +120,81 @@ export function Entry(props: EntryProps) {
   // The child's screen stays mounted under the panel or the dressing room (so nothing in progress is
   // lost) but cannot be reached while one is open: the layer covers it and it is inert (RF01).
   return (
-    <WardrobeProvider storage={state.storage}>
-      <ChallengesProvider storage={state.storage} now={now}>
-        <DiplomasProvider storage={state.storage}>
-          <WorldProvider
-            storage={state.storage}
-            now={now}
-            config={worldAccess}
-            usage={worldUsage}
-          >
-            <div
-              className="contents"
-              inert={covered}
-              aria-hidden={covered || undefined}
-            >
-              {screen}
+    <SettingsProvider storage={state.storage}>
+      <Layers
+        storage={state.storage}
+        route={route}
+        covered={covered}
+        now={now}
+        worldAccess={worldAccess}
+        worldUsage={worldUsage}
+        audio={screenProps.audio}
+        soundStorage={screenProps.soundStorage}
+      >
+        {screen}
+      </Layers>
+    </SettingsProvider>
+  );
+}
+
+interface LayersProps {
+  storage: StorageHandle;
+  route: Route;
+  covered: boolean;
+  now?: () => Date;
+  worldAccess?: WorldAccessConfig;
+  worldUsage?: WorldUsageStore;
+  audio?: ActivityScreenProps['audio'];
+  soundStorage?: ActivityScreenProps['soundStorage'];
+  children: ReactNode;
+}
+
+/** The child's screen and the layers over it. A function the family closed (RF11) shows a gentle message instead of its screen. */
+function Layers({ storage, route, covered, now, worldAccess, worldUsage, audio, soundStorage, children }: LayersProps) {
+  const { settings, ready } = useSettings();
+  // An injected rule (tests) wins; otherwise the circus opens by what the family decided.
+  const derived = useMemo(() => worldConfigOf(settings), [settings]);
+  const config = worldAccess ?? derived;
+  return (
+    <WardrobeProvider storage={storage}>
+      <ChallengesProvider storage={storage} now={now}>
+        <DiplomasProvider storage={storage}>
+          <WorldProvider storage={storage} now={now} config={config} usage={worldUsage}>
+            <div className="contents" inert={covered} aria-hidden={covered || undefined}>
+              {children}
             </div>
-            {route.kind === "family" && (
+            {route.kind === 'family' && (
               <Suspense fallback={null}>
-                <AdultArea
-                  storage={state.storage}
-                  section={route.section}
-                  subject={route.subject}
-                  now={now}
-                />
+                <AdultArea storage={storage} section={route.section} subject={route.subject} now={now} soundStorage={soundStorage} />
               </Suspense>
             )}
-            {route.kind === "wardrobe" && (
-              <Suspense fallback={null}>
-                <Camerino />
-              </Suspense>
-            )}
-            {route.kind === "world" && (
-              <Suspense fallback={null}>
-                <World
-                  audio={screenProps.audio}
-                  soundStorage={screenProps.soundStorage}
-                />
-              </Suspense>
-            )}
-            {route.kind === "diplomas" && (
-              <Suspense fallback={null}>
-                <DiplomasGallery />
-              </Suspense>
-            )}
+            {route.kind === 'wardrobe' &&
+              ready &&
+              (settings.features.wardrobe ? (
+                <Suspense fallback={null}>
+                  <Camerino />
+                </Suspense>
+              ) : (
+                <FeatureClosed feature="wardrobe" />
+              ))}
+            {route.kind === 'world' &&
+              ready &&
+              (settings.world.enabled ? (
+                <Suspense fallback={null}>
+                  <World audio={audio} soundStorage={soundStorage} />
+                </Suspense>
+              ) : (
+                <FeatureClosed feature="world" />
+              ))}
+            {route.kind === 'diplomas' &&
+              ready &&
+              (settings.features.diplomas ? (
+                <Suspense fallback={null}>
+                  <DiplomasGallery />
+                </Suspense>
+              ) : (
+                <FeatureClosed feature="diplomas" />
+              ))}
           </WorldProvider>
         </DiplomasProvider>
       </ChallengesProvider>

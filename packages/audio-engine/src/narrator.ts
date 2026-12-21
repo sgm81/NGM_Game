@@ -29,6 +29,11 @@ export interface Narrator {
   /** The activity finished: silence, then the completion effect once. */
   completed(): void;
   setEnabled(enabled: boolean): void;
+  /**
+   * Family setting «Lectura automática» (RF11). Off: the prompt, the choices and the correction are not read by
+   * themselves (the effects still sound); `replay` and `say`, which answer a tap, still speak.
+   */
+  setAutoVoice(auto: boolean): void;
   /** Call inside a tap or click. */
   unlock(): void;
 }
@@ -42,6 +47,7 @@ interface Item {
 export function createNarrator(deps: { speaker: Speaker; effects: Effects; enabled?: boolean }): Narrator {
   const { speaker, effects } = deps;
   let enabled = deps.enabled ?? true;
+  let autoVoice = true;
   let queue: Item[] = [];
   let current: Item | null = null;
 
@@ -75,11 +81,11 @@ export function createNarrator(deps: { speaker: Speaker; effects: Effects; enabl
 
   return {
     presented(exercise) {
-      if (!enabled) return;
+      if (!enabled || !autoVoice) return;
       enqueue({ kind: 'prompt', phrase: promptPhrase(exercise) });
     },
     selected(selection, first) {
-      if (!enabled) return;
+      if (!enabled || !autoVoice) return;
       const phrase = selectedPhrase(selection, first);
       if (!phrase) return;
       dropPromptAndChoices();
@@ -95,10 +101,11 @@ export function createNarrator(deps: { speaker: Speaker; effects: Effects; enabl
       if (!enabled) return;
       dropPromptAndChoices();
       effects.play(result === 'correct' ? 'correct' : 'incorrect');
+      if (!autoVoice) return;
       enqueue({ kind: 'feedback', phrase: feedbackPhrase(exercise, result) });
     },
     acknowledged() {
-      if (!enabled) return;
+      if (!enabled || !autoVoice) return;
       dropPromptAndChoices();
       enqueue({ kind: 'feedback', phrase: acknowledgePhrase() });
     },
@@ -121,6 +128,9 @@ export function createNarrator(deps: { speaker: Speaker; effects: Effects; enabl
       if (value === enabled) return;
       enabled = value;
       if (!enabled) silence();
+    },
+    setAutoVoice(auto) {
+      autoVoice = auto;
     },
     unlock() {
       speaker.unlock();

@@ -5,6 +5,7 @@ import { openNuboDb } from './db';
 import { IndexedDbRepository } from './indexeddb-repository';
 import { InMemoryRepository } from './memory-fallback';
 import { IndexedDbWardrobeRepository, InMemoryWardrobeRepository, type WardrobeRepository } from './wardrobe-repository';
+import { IndexedDbSettingsRepository, InMemorySettingsRepository, type SettingsRepository } from './settings-repository';
 import { ResilientRepository, type ResilientOptions } from './resilient-repository';
 
 export { ResilientRepository, type SyncState } from './resilient-repository';
@@ -17,6 +18,8 @@ export {
 } from './assessment-repository';
 
 export { IndexedDbWardrobeRepository, InMemoryWardrobeRepository, type WardrobeRepository } from './wardrobe-repository';
+
+export { IndexedDbSettingsRepository, InMemorySettingsRepository, type SettingsRepository } from './settings-repository';
 
 export {
   IndexedDbChallengesRepository,
@@ -43,6 +46,8 @@ export interface StorageHandle {
   wardrobe?: WardrobeRepository;
   /** Challenges and messages the adult set. Absent in tests that do not use them. */
   challenges?: ChallengesRepository;
+  /** What the family decided for the child (RF11). Absent in tests that do not use it: the defaults apply. */
+  settings?: SettingsRepository;
   /** Export and restore of everything on the device. Absent without IndexedDB and in tests that do not use it. */
   backup?: BackupService;
   /** False when IndexedDB is unavailable and data will not survive a reload. */
@@ -59,6 +64,7 @@ export async function createStorage(options: ResilientOptions = {}): Promise<Sto
       assessment: new ResilientRepository(new IndexedDbAssessmentRepository(db), options),
       wardrobe: new IndexedDbWardrobeRepository(db),
       challenges: new IndexedDbChallengesRepository(db),
+      settings: new IndexedDbSettingsRepository(db),
       backup: createBackupService(db),
       persistent: true,
     };
@@ -69,6 +75,7 @@ export async function createStorage(options: ResilientOptions = {}): Promise<Sto
       assessment: new ResilientRepository(new InMemoryAssessmentRepository(memory), options),
       wardrobe: new InMemoryWardrobeRepository(),
       challenges: new InMemoryChallengesRepository(),
+      settings: new InMemorySettingsRepository(),
       persistent: false,
     };
   }

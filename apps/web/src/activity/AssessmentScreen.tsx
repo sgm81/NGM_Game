@@ -14,7 +14,8 @@ import {
 } from '@nubo/ui';
 import { useState, useSyncExternalStore } from 'react';
 import { createBrowserAudio, type AudioRuntime } from '../audio/browser-audio';
-import { loadSoundPreference, saveSoundPreference } from '../audio/sound-preference';
+import { saveSoundPreference } from '../audio/sound-preference';
+import { useSoundOn } from '../audio/useSoundOn';
 import { useNarration } from '../audio/useNarration';
 import { strings } from '../strings';
 import { stateName } from './format';
@@ -38,7 +39,7 @@ export function AssessmentScreen(props: AssessmentScreenProps) {
   const { audio: injectedAudio, soundStorage, onFinished, ...activityOptions } = props;
   const { ready, snapshot, unsaved, persistent, send } = useActivity({ ...activityOptions, variant: 'assessment' });
   const [audio] = useState<AudioRuntime>(() => injectedAudio ?? createBrowserAudio());
-  const [soundOn, setSoundOn] = useState(() => loadSoundPreference(soundStorage));
+  const [soundOn, setSoundOn] = useSoundOn(soundStorage);
   const voiceAvailable = useSyncExternalStore(
     audio.speaker.subscribe,
     () => audio.speaker.available,
