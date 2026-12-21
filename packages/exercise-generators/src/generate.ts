@@ -5,8 +5,10 @@ import { additionTemplate } from './templates/addition';
 import type { Template, TemplateInput } from './templates/common';
 import { comparisonTemplate } from './templates/comparison';
 import { countingTemplate } from './templates/counting';
+import { lettersTemplate } from './templates/letters';
 import { seriesTemplate } from './templates/series';
 import { shapesTemplate } from './templates/shapes';
+import { soundsTemplate } from './templates/sounds';
 import { validateExercise } from './validate';
 
 export const TEMPLATES: Record<Skill, Template> = {
@@ -15,6 +17,8 @@ export const TEMPLATES: Record<Skill, Template> = {
   addition: additionTemplate,
   shapes: shapesTemplate,
   series: seriesTemplate,
+  letters: lettersTemplate,
+  sounds: soundsTemplate,
 };
 
 /** Maximum generation attempts for one exercise (D5). */

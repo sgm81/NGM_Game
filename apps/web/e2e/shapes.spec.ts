@@ -90,13 +90,16 @@ test.describe('shapes by touch alone (RF07, RF19)', () => {
   test('a normal activity brings shapes in the fourth turn and the panel shows them', async ({ page }) => {
     await startActivity(page);
     const skills: string[] = [];
-    for (let i = 0; i < 10; i++) {
+    for (let i = 0; i < 14; i++) {
       skills.push((await page.getByTestId('prompt').getAttribute('data-template'))!);
       await answerCorrectly(page, true);
       await expect(page.getByTestId('feedback')).toBeVisible();
       await page.clock.runFor(2 * SECOND);
     }
-    expect(skills).toEqual(['counting', 'comparison', 'addition', 'shapes', 'series', 'counting', 'comparison', 'addition', 'shapes', 'series']);
+    expect(skills).toEqual([
+      'counting', 'comparison', 'addition', 'shapes', 'series', 'letters', 'sounds',
+      'counting', 'comparison', 'addition', 'shapes', 'series', 'letters', 'sounds',
+    ]);
     await expect.poll(async () => (await readStore(page)).attempts.filter((a) => (a as unknown as { skill: string }).skill === 'shapes').length).toBe(2);
 
     await page.evaluate(() => {
@@ -105,7 +108,7 @@ test.describe('shapes by touch alone (RF07, RF19)', () => {
     await page.clock.runFor(500);
     await page.getByTestId('gate').waitFor();
     await answerGate(page, true);
-    await expect(page.getByTestId('summary')).toContainText('de 10 objetivos consolidados');
+    await expect(page.getByTestId('summary')).toContainText('de 14 objetivos consolidados');
     await expect(page.getByTestId('objective-shapes-1').getByTestId('answered')).toHaveText('2');
     await expect(page.getByTestId('objective-shapes-1').getByTestId('hits')).toHaveText('2');
     await expect(page.getByTestId('objective-shapes-2').getByTestId('status')).toHaveAttribute('data-status', 'unassessed');
@@ -128,7 +131,7 @@ test.describe('shapes in the family panel, diplomas and resources (RF10, RF16)',
     });
     await page.getByTestId('gate').waitFor();
     await answerGate(page, true);
-    await expect(page.getByTestId('summary')).toHaveText('1 de 10 objetivos consolidados · 10 %');
+    await expect(page.getByTestId('summary')).toHaveText('1 de 14 objetivos consolidados · 7 %');
     await expect(page.getByTestId('objective-shapes-1').getByTestId('status')).toContainText('Consolidado');
     await expect(page.getByTestId('objective-shapes-1')).toContainText('formas');
 

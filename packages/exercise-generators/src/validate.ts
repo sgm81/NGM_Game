@@ -3,6 +3,9 @@ import { MAX_RECT_ASPECT, MIN_RECT_ASPECT, MIN_TURN_DIFFERENCE, SHAPE_COLORS, SH
 import { isSquareRectanglePair, sizeBetraysOdd } from './templates/shapes';
 import { MAX_SEQUENCE, MIN_SEQUENCE, SERIES_COLOR_NAMES, SERIES_KINDS, isUnambiguous, letters, seriesItemLabel, valueOf } from './series';
 import { SERIES_PROMPTS } from './templates/series';
+import { LETTERS, LETTER_NAMES, VOWELS, WORDS, areConfusable, initialLetter, partnersOf, TWO_SYLLABLE_WORDS, wordOfSyllables } from './reading';
+import { lettersPrompt } from './templates/letters';
+import { initialPrompt, syllablePrompt } from './templates/sounds';
 import { groupsOf, insideMargins, overlappingPairs, radiusFor } from './layout';
 
 /** Largest number an option or total may reach at a level. */
@@ -20,6 +23,12 @@ export function expectedAnswerId(exercise: Exercise): string {
       return p.left > p.right ? 'left' : 'right';
     case 'addition':
       return `n${p.a + p.b}`;
+    case 'letters':
+      return `l${p.letters.indexOf(p.target)}`;
+    case 'sounds':
+      return p.task === 'initial'
+        ? `w${(p.words ?? []).findIndex((w) => w !== p.target && WORDS[w].start === WORDS[p.target!].start)}`
+        : `y${(p.syllables ?? []).indexOf(WORDS[p.word!].syllables[1]!)}`;
     case 'series':
       return `s${p.choices.findIndex((c) => valueOf(c, p.attribute) === valueOf(p.sequence[p.gap]!, p.attribute))}`;
     case 'shapes': {
@@ -156,6 +165,84 @@ function validateSeries(exercise: Exercise): string[] {
   return errors;
 }
 
+/** Problems of the letters template (D5). Always checked together with the generic option rules. */
+function validateLetters(exercise: Exercise): string[] {
+  const p = exercise.params;
+  if (p.template !== 'letters') return [];
+  const errors: string[] = [];
+  const count = exercise.level === 1 ? 3 : 4;
+  if (p.letters.length !== count) errors.push(`expected ${count} letters at level ${exercise.level}`);
+  if (new Set(p.letters).size !== p.letters.length) errors.push('letters are not distinct');
+  if (p.letters.some((l) => !LETTERS.includes(l))) errors.push('unknown letter');
+  if (exercise.level === 1 && p.letters.some((l) => !VOWELS.includes(l))) errors.push('level 1 uses vowels only');
+  if (exercise.level === 2 && !p.letters.some((l) => !VOWELS.includes(l))) errors.push('level 2 needs a consonant among the options');
+  if (!p.letters.includes(p.target)) errors.push('the target is not among the letters');
+  for (let i = 0; i < p.letters.length; i++)
+    for (let j = i + 1; j < p.letters.length; j++) if (areConfusable(p.letters[i]!, p.letters[j]!)) errors.push(`letters ${p.letters[i]} and ${p.letters[j]} look alike`);
+  if (exercise.prompt !== lettersPrompt(p.target)) errors.push('prompt does not match the letter');
+  if (exercise.options.length !== p.letters.length) errors.push('options do not match the letters');
+  exercise.options.forEach((o, i) => {
+    const l = p.letters[i];
+    if (!l || o.id !== `l${i}` || o.kind !== 'letter' || o.label !== LETTER_NAMES[l]) errors.push(`option ${i} does not match its letter`);
+  });
+  return errors;
+}
+
+/** Problems of the sounds template (D5). Always checked together with the generic option rules. */
+function validateSounds(exercise: Exercise): string[] {
+  const p = exercise.params;
+  if (p.template !== 'sounds') return [];
+  const errors: string[] = [];
+  if (p.task !== (exercise.level === 1 ? 'initial' : 'syllable')) errors.push(`task ${p.task} not allowed at level ${exercise.level}`);
+  if (p.task === 'initial') {
+    const { target, words } = p;
+    if (!target || !words || words.length !== 3) {
+      errors.push('expected a model and 3 pictures');
+      return errors;
+    }
+    if (words.some((w) => !(w in WORDS))) errors.push('unknown word');
+    if (new Set(words).size !== 3) errors.push('pictures are not distinct');
+    if (words.includes(target)) errors.push('the model is among the pictures');
+    if (partnersOf(target).length === 0) errors.push('the model has no partner');
+    const same = words.filter((w) => WORDS[w].start === WORDS[target].start);
+    if (same.length !== 1) errors.push('exactly one picture must start like the model');
+    // The pictures start with different letters, and none but the right one with the model's.
+    const initials = words.map(initialLetter);
+    if (new Set(initials).size !== initials.length) errors.push('two pictures start with the same letter');
+    if (words.some((w) => !same.includes(w) && initialLetter(w) === initialLetter(target))) errors.push('a wrong picture starts with the model letter');
+    if (exercise.prompt !== initialPrompt(target)) errors.push('prompt does not match the model');
+    if (exercise.options.length !== 3) errors.push('expected 3 options');
+    exercise.options.forEach((o, i) => {
+      const w = words[i];
+      if (!w || o.id !== `w${i}` || o.kind !== 'word' || o.label !== WORDS[w].text) errors.push(`option ${i} does not match its picture`);
+    });
+  } else {
+    const { word, syllables } = p;
+    if (!word || !syllables || syllables.length !== 3) {
+      errors.push('expected a word and 3 syllables');
+      return errors;
+    }
+    if (!TWO_SYLLABLE_WORDS.includes(word)) errors.push('the word must have two syllables');
+    else {
+      const [first, second] = WORDS[word].syllables as [string, string];
+      if (p.first !== first) errors.push('the first syllable shown is not the one of the word');
+      if (new Set(syllables).size !== 3) errors.push('syllables are not distinct');
+      if (!syllables.includes(second)) errors.push('the missing syllable is not among the options');
+      if (new Set(syllables.map((s) => s[0])).size !== 3) errors.push('two syllables start with the same letter');
+      // Only the right syllable makes a word of the vocabulary with the first one.
+      const makingWords = syllables.filter((s) => wordOfSyllables(first, s) !== null);
+      if (makingWords.length !== 1) errors.push('a wrong syllable makes another word');
+      if (exercise.prompt !== syllablePrompt(word)) errors.push('prompt does not match the word');
+    }
+    if (exercise.options.length !== 3) errors.push('expected 3 options');
+    exercise.options.forEach((o, i) => {
+      const s = syllables[i];
+      if (!s || o.id !== `y${i}` || o.kind !== 'syllable' || o.label !== s) errors.push(`option ${i} does not match its syllable`);
+    });
+  }
+  return errors;
+}
+
 /** Returns the list of problems of an exercise; empty means it is valid (D5). */
 export function validateExercise(exercise: Exercise): string[] {
   const errors: string[] = [];
@@ -164,7 +251,7 @@ export function validateExercise(exercise: Exercise): string[] {
 
   // Answer mode: the keypad only exists for counting and addition at level 2.
   if (exercise.answerMode === 'keypad') {
-    if (p.template === 'comparison' || p.template === 'shapes' || p.template === 'series' || exercise.level !== 2) errors.push('keypad answer not allowed here');
+    if (p.template === 'comparison' || p.template === 'shapes' || p.template === 'series' || p.template === 'letters' || p.template === 'sounds' || exercise.level !== 2) errors.push('keypad answer not allowed here');
     else if (expectedAnswerId(exercise).length - 1 > 2) errors.push('solution does not fit the keypad');
   } else if (exercise.answerMode !== 'options') {
     errors.push('missing answer mode');
@@ -201,6 +288,10 @@ export function validateExercise(exercise: Exercise): string[] {
     errors.push(...validateShapes(exercise));
   } else if (p.template === 'series') {
     errors.push(...validateSeries(exercise));
+  } else if (p.template === 'letters') {
+    errors.push(...validateLetters(exercise));
+  } else if (p.template === 'sounds') {
+    errors.push(...validateSounds(exercise));
   } else {
     for (const option of exercise.options) {
       const value = Number(option.label);
@@ -232,6 +323,8 @@ export function validateExercise(exercise: Exercise): string[] {
     }
     case 'shapes':
     case 'series':
+    case 'letters':
+    case 'sounds':
       break;
     case 'addition':
       if (p.a < 1 || p.b < 1) errors.push('addends must be at least 1');

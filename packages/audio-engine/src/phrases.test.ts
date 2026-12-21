@@ -259,3 +259,71 @@ describe('Series: lo que se oye coincide con lo escrito, con el género correcto
     for (const key of ['q-que-va-despues', 'q-que-falta', 'fb-casi-era-la']) expect(CATALOG[key]).toBeTruthy();
   });
 });
+
+describe('Lectura: lo que se oye coincide con lo escrito y nunca es un fonema suelto', () => {
+  const cases: Array<['letters' | 'sounds', ExerciseLevel]> = [['letters', 1], ['letters', 2], ['sounds', 1], ['sounds', 2]];
+  /** Everything the voice may say in the reading skills: a letter name, a word, a syllable, or a fixed sentence. */
+  const keysOf = (exercise: Exercise) => {
+    const keys = new Set<string>();
+    for (const s of promptPhrase(exercise)) keys.add(s.key);
+    for (const o of exercise.options) for (const s of selectedPhrase(o.id, true, exercise)!) keys.add(s.key);
+    for (const s of feedbackPhrase(exercise, 'incorrect')) keys.add(s.key);
+    return keys;
+  };
+
+  for (const [skill, level] of cases) {
+    it(`${skill} nivel ${level}: 100 variantes reales`, () => {
+      for (let i = 0; i < 100; i++) {
+        const exercise = generateExercise(skill, level, 'phrases-reading', i);
+        expect(normalize(phraseText(promptPhrase(exercise))), exercise.prompt).toBe(normalize(exercise.prompt));
+        for (const key of keysOf(exercise)) expect(CATALOG[key], key).toBeTruthy();
+        for (const s of promptPhrase(exercise)) expect(CATALOG[s.key], s.key).toBe(s.text);
+      }
+    });
+  }
+
+  it('ningún fragmento de lectura es un sonido suelto: solo letras con su nombre, palabras y sílabas', () => {
+    // A phoneme would be a single consonant letter or a «mmm»; the names of the consonants are whole words.
+    for (const [key, text] of Object.entries(CATALOG)) {
+      if (!/^(lt|wr|sy)-/.test(key)) continue;
+      expect(text, key).not.toMatch(/^[bcdfghjklmnñpqrstvwxyz]$|^\/|(.)\1\1/i);
+    }
+    expect(['lt-a', 'lt-m', 'lt-s', 'lt-l', 'lt-p', 'lt-t'].map((k) => CATALOG[k])).toEqual(['a', 'eme', 'ese', 'ele', 'pe', 'te']);
+  });
+
+  it('el enunciado de letras dice el nombre y el de sonidos dice la palabra entera', () => {
+    const letters = generateExercise('letters', 2, 'say', 0);
+    const target = letters.params.template === 'letters' ? letters.params.target : 'A';
+    expect(phraseText(promptPhrase(letters))).toBe(`Busca la letra ${CATALOG[`lt-${target.toLowerCase()}`]}. Toca la letra.`);
+    const initial = generateExercise('sounds', 1, 'say', 0);
+    expect(phraseText(promptPhrase(initial))).toMatch(/^¿Cuál empieza como \w+\? Toca el dibujo\.$/);
+    const syllable = generateExercise('sounds', 2, 'say', 0);
+    expect(phraseText(promptPhrase(syllable))).toMatch(/^¿Qué sílaba falta en \w+\? Toca la sílaba\.$/);
+  });
+
+  it('al tocar una opción se dice su letra, su palabra o su sílaba, y «Toca ¡Listo!» la primera vez', () => {
+    const letters = generateExercise('letters', 2, 'sel', 1);
+    const p = letters.params.template === 'letters' ? letters.params : null!;
+    expect(phraseText(selectedPhrase('l0', true, letters)!)).toBe(`${CATALOG[`lt-${p.letters[0]!.toLowerCase()}`]}. Toca ¡Listo!`);
+    const words = generateExercise('sounds', 1, 'sel', 1);
+    const w = words.params.template === 'sounds' ? words.params.words![1]! : null!;
+    expect(phraseText(selectedPhrase('w1', false, words)!)).toBe(w);
+    const syllables = generateExercise('sounds', 2, 'sel', 1);
+    const y = syllables.params.template === 'sounds' ? syllables.params.syllables![2]! : null!;
+    expect(phraseText(selectedPhrase('y2', false, syllables)!)).toBe(y);
+  });
+
+  it('la corrección dice la solución: «la eme» con artículo, la palabra y la sílaba sin él', () => {
+    const seen = new Map<string, string>();
+    for (const [skill, level] of cases) {
+      for (let i = 0; i < 200; i++) {
+        const e = generateExercise(skill, level, 'fbreading', i);
+        seen.set(`${skill}${level}`, phraseText(feedbackPhrase(e, 'incorrect')));
+        if (skill === 'letters' && e.params.template === 'letters' && e.params.target === 'M') seen.set('M', phraseText(feedbackPhrase(e, 'incorrect')));
+      }
+    }
+    expect(seen.get('M')).toBe('¡Casi! Era la eme. ¡Vamos con otro!');
+    expect(seen.get('sounds1')).toMatch(/^¡Casi! Era \w+\. ¡Vamos con otro!$/);
+    expect(seen.get('sounds2')).toMatch(/^¡Casi! Era \w{2}\. ¡Vamos con otro!$/);
+  });
+});

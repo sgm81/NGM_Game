@@ -120,9 +120,10 @@ describe('child side: finish screen, link and gallery (RF16)', () => {
       expect(found.filter((i) => i.getAttribute('data-state') === 'earned')).toHaveLength(2);
       return found;
     });
-    expect(items).toHaveLength(SUBJECTS[0]!.milestones.length);
+    expect(items).toHaveLength(SUBJECTS.flatMap((s) => s.milestones).length);
     expect(items.filter((i) => i.getAttribute('data-state') === 'pending')[0]!.getAttribute('aria-label')).toBe('Un diploma por conseguir.');
-    expect(screen.getByTestId('gallery-count').textContent).toBe(`2 de ${items.length}`);
+    expect(screen.getAllByTestId('gallery-count').map((c) => c.textContent)).toEqual([`2 de ${SUBJECTS[0]!.milestones.length}`, '0 de 4']);
+    expect(screen.getByTestId('gallery-lectura').querySelectorAll('[data-testid="gallery-item"]')).toHaveLength(4);
     expect(screen.getByTestId('diplomas-area').querySelectorAll('a[href^="http"], form, input, iframe')).toHaveLength(0);
   });
 
@@ -133,16 +134,6 @@ describe('child side: finish screen, link and gallery (RF16)', () => {
     expect(screen.queryByTestId('diplomas-link-count')).toBeNull();
   });
 });
-
-const other: Subject = {
-  id: 'lectura',
-  name: 'Lectura',
-  objectives: [],
-  countsSessions: false,
-  milestones: [{ id: 'actividades:1', kind: 'activities', count: 1, name: 'Primera lectura', rule: 'Leer una vez.' }],
-  guides: [],
-  general: [{ id: 'g', title: 'Guía de lectura', paragraphs: ['Leed juntos cada noche un rato.'] }],
-};
 
 async function openPanel(section: 'diplomas' | 'recursos', subject?: string, subjects?: readonly Subject[]) {
   const handle = await device(10);
@@ -172,9 +163,12 @@ describe('family panel: diplomas and resources by subject (RF16)', () => {
   });
 
   it('switches subject: the other subject has its own milestones and not the first one’s', async () => {
-    await openPanel('diplomas', 'lectura', [...SUBJECTS, other]);
-    expect((await screen.findByTestId('diplomas-summary')).textContent).toBe('Lectura: 0 de 1 diplomas');
-    expect(screen.getAllByTestId('diploma-row')).toHaveLength(1);
+    await openPanel('diplomas', 'lectura');
+    expect((await screen.findByTestId('diplomas-summary')).textContent).toBe('Lectura: 0 de 4 diplomas');
+    expect(screen.getAllByTestId('diploma-row')).toHaveLength(4);
+    expect(screen.getAllByTestId('diploma-row').map((r) => r.getAttribute('data-milestone'))).toEqual([
+      'objetivo:letters-1', 'objetivo:letters-2', 'objetivo:sounds-1', 'objetivo:sounds-2',
+    ]);
     expect(screen.getByTestId('subject-lectura').getAttribute('aria-current')).toBe('page');
     expect(screen.getByTestId('subject-matematicas').getAttribute('href')).toBe('#/familia/diplomas/matematicas');
     expect(screen.getByTestId('subject-matematicas').getAttribute('aria-current')).toBeNull();
@@ -189,9 +183,13 @@ describe('family panel: diplomas and resources by subject (RF16)', () => {
     expect(screen.getAllByTestId('general-guide')).toHaveLength(2);
     expect(screen.getByTestId('resources-view').querySelectorAll('a[href^="http"], iframe, video, audio, img, form')).toHaveLength(0);
     cleanup();
-    await openPanel('recursos', 'lectura', [...SUBJECTS, other]);
-    expect((await screen.findByTestId('general-guide')).textContent).toContain('Guía de lectura');
-    expect(screen.queryAllByTestId('guide')).toHaveLength(0);
+    await openPanel('recursos', 'lectura');
+    const reading = await screen.findAllByTestId('guide');
+    expect(reading).toHaveLength(4);
+    expect(reading[0]!.textContent).toContain('Las vocales');
+    expect(screen.getByTestId('general-guide').textContent).toContain('Cómo acompañar la lectura inicial');
+    expect(screen.getByTestId('resources-view').textContent).not.toContain('Contar hasta 5');
+    expect(screen.getByTestId('resources-view').querySelectorAll('a[href^="http"], iframe, video, audio, img, form')).toHaveLength(0);
   });
 });
 

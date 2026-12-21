@@ -1,4 +1,4 @@
-import { SERIES_COLOR_NAMES, SERIES_KINDS, SERIES_KIND_NAMES, SHAPE_KINDS, SHAPE_NAMES, THEME_OBJECTS } from '@nubo/exercise-generators';
+import { LETTERS, LETTER_NAMES, SECOND_SYLLABLES, SERIES_COLOR_NAMES, SERIES_KINDS, SERIES_KIND_NAMES, SHAPE_KINDS, SHAPE_NAMES, THEME_OBJECTS, WORDS, WORD_IDS } from '@nubo/exercise-generators';
 
 /** Stable key of a piece of speech. A recorded clip will be one audio per key. */
 export type SegmentKey = string;
@@ -17,8 +17,8 @@ export interface Segment {
 /** A sentence is a sequence of segments. */
 export type Phrase = readonly Segment[];
 
-/** Prefixes: q- questions and connectors, obj- objects (plural), num- numbers in words, fb- corrections, dx- initial assessment, ch- challenges, wd- virtual world, msg- free text written by the adult, dp- diplomas, sh- shapes, sr- series (figures and colours). */
-export const KEY_PATTERN = /^(q|obj|num|fb|dx|ch|wd|msg|dp|sh|sr)(-[a-z0-9]+)+$/;
+/** Prefixes: q- questions and connectors, obj- objects (plural), num- numbers in words, fb- corrections, dx- initial assessment, ch- challenges, wd- virtual world, msg- free text written by the adult, dp- diplomas, sh- shapes, sr- series (figures and colours), lt- letters (the name of the letter), wr- words of the sounds skill, sy- syllables. */
+export const KEY_PATTERN = /^(q|obj|num|fb|dx|ch|wd|msg|dp|sh|sr|lt|wr|sy)(-[a-z0-9]+)+$/;
 
 export const NUMBER_WORDS = [
   'cero',
@@ -70,9 +70,16 @@ const STATIC_ENTRIES = {
   'q-toca-la-figura': 'Toca la figura.',
   'q-que-va-despues': '¿Qué va después?',
   'q-que-falta': '¿Qué falta?',
+  'q-busca-la-letra': 'Busca la letra',
+  'q-toca-la-letra': 'Toca la letra.',
+  'q-cual-empieza-como': '¿Cuál empieza como',
+  'q-toca-el-dibujo': 'Toca el dibujo.',
+  'q-que-silaba-falta': '¿Qué sílaba falta en',
+  'q-toca-la-silaba': 'Toca la sílaba.',
   'fb-magia': '¡Magia!',
   'fb-casi-era-el': '¡Casi! Era el',
   'fb-casi-era-la': '¡Casi! Era la',
+  'fb-casi-era': '¡Casi! Era',
   'fb-grupo-izquierda': 'grupo de la izquierda',
   'fb-grupo-derecha': 'grupo de la derecha',
   'fb-vamos-con-otro': '¡Vamos con otro!',
@@ -118,6 +125,16 @@ const seriesEntries = [
   ...Object.entries(SERIES_COLOR_NAMES).map(([color, name]) => [`sr-${color}`, name] as const),
 ];
 
+/**
+ * Reading (D7): the voice only says whole words, syllables and the NAME of a letter («eme»); never an isolated
+ * phoneme. Each of these is one key a recording can replace.
+ */
+const readingEntries = [
+  ...LETTERS.map((l) => [`lt-${l.toLowerCase()}`, LETTER_NAMES[l]] as const),
+  ...WORD_IDS.map((w) => [`wr-${w}`, WORDS[w].text] as const),
+  ...SECOND_SYLLABLES.map((s) => [`sy-${s}`, s] as const),
+];
+
 const numberEntries = Array.from({ length: 100 }, (_, i) => [`num-${i}`, numberWord(i)] as const);
 
 /** The only place that says what is said. Objects come from the generators' themes (one source for plural and gender). */
@@ -126,6 +143,7 @@ export const CATALOG: Readonly<Record<SegmentKey, string>> = Object.freeze({
   ...Object.fromEntries(objectEntries),
   ...Object.fromEntries(shapeEntries),
   ...Object.fromEntries(seriesEntries),
+  ...Object.fromEntries(readingEntries),
   ...Object.fromEntries(numberEntries),
 });
 

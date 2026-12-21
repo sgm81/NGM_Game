@@ -23,7 +23,7 @@ function setup(repository = new MemoryRepository(), clock = new FakeClock(), res
 }
 
 describe('generated source with the activity engine', () => {
-  it('a simulated 600 s activity presents exercises of the five skills', async () => {
+  it('a simulated 600 s activity presents exercises of the seven skills', async () => {
     const { clock, actor } = setup();
     const skills = new Set<string>();
     const seen: string[] = [];
@@ -44,7 +44,7 @@ describe('generated source with the activity engine', () => {
       await flush();
     }
     expect(actor.getSnapshot().status).toBe('done');
-    expect([...skills].sort()).toEqual(['addition', 'comparison', 'counting', 'series', 'shapes']);
+    expect([...skills].sort()).toEqual(['addition', 'comparison', 'counting', 'letters', 'series', 'shapes', 'sounds']);
     expect(new Set(seen).size).toBe(seen.length);
     expect(seen.length).toBeGreaterThan(10);
   });

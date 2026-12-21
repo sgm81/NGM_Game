@@ -114,6 +114,65 @@ export const MATHS_GUIDES: readonly ObjectiveGuide[] = [
   },
 ];
 
+export const READING_GUIDES: readonly ObjectiveGuide[] = [
+  {
+    objective: 'letters-1',
+    title: 'Las vocales: A, E, I, O, U',
+    practises: 'Oír el nombre de una vocal y encontrarla entre otras letras mayúsculas. Es el primer paso para leer: saber qué letra es cuál.',
+    helpAtHome: [
+      'Buscad vocales en cosas de casa: la inicial de su nombre, un cartel, la portada de un cuento. Dejad que señale y diga cuál es.',
+      'Cantad las cinco vocales despacio, «a, e, i, o, u», y haced un gesto distinto para cada una con la boca o con las manos.',
+      'Formad letras con plastilina, cuerda o arena; tocar la forma ayuda a recordarla.',
+    ],
+    watchFor: 'Es muy habitual confundir la E con la U o la A con la O al principio. Si pasa, dejad solo dos letras a la vista y añadid la tercera cuando acierte con seguridad.',
+  },
+  {
+    objective: 'letters-2',
+    title: 'Vocales y consonantes frecuentes: M, P, S, L, T',
+    practises: 'Reconocer, entre cuatro letras mayúsculas, la que se nombra, ahora también con las consonantes M (eme), P (pe), S (ese), L (ele) y T (te).',
+    helpAtHome: [
+      'Jugad a «la letra de hoy»: elegid una consonante y buscadla en el desayuno, en el paseo y en los carteles de la calle.',
+      'Empezad por las letras de su nombre y el de la familia: son las que más le importan y las que antes recuerda.',
+      'Decid el nombre de la letra («eme», «pe») y dejad que ella la dibuje con el dedo en el aire o en la espalda de quien juegue.',
+    ],
+    watchFor: 'La I, la L y la T se parecen por tener palos rectos. Si las confunde, dibujadlas juntas y fijaos en qué las distingue: la L tiene un pie, la T un sombrero y la I es solo un palito.',
+  },
+  {
+    objective: 'sounds-1',
+    title: 'Con qué sonido empieza una palabra',
+    practises: 'Notar que dos palabras empiezan igual («sol» y «sopa») sin necesidad de leerlas. Es la conciencia fonológica, la base de leer y escribir.',
+    helpAtHome: [
+      'Jugad al «veo, veo» con el comienzo de las palabras: «veo una cosa que empieza como mesa».',
+      'Buscad parejas de objetos de casa que empiecen igual: la luna y la lupa, la casa y la cama.',
+      'Decid la palabra entera y alargad solo el principio: «sooool», «sooopa». No hace falta pronunciar sonidos sueltos.',
+    ],
+    watchFor: 'Si elige la palabra que rima o la que más le gusta en vez de la que empieza igual, decid las dos palabras despacio, una detrás de otra, y fijaos solo en el principio.',
+  },
+  {
+    objective: 'sounds-2',
+    title: 'Sílabas: qué trozo falta',
+    practises: 'Partir una palabra en sílabas y encontrar la que falta («PA – TO»). Es un paso hacia leer palabras completas.',
+    helpAtHome: [
+      'Dad palmadas por sílabas: pa-to, lu-na, ca-sa. Que cuente con las manos cuántas tiene cada palabra.',
+      'Decid una palabra dejando un hueco: «pa…» y que ella ponga el final.',
+      'Escribid la palabra en un papel partida en sílabas, con una línea entre cada una, y leedla juntas con el dedo.',
+    ],
+    watchFor: 'Si completa con una sílaba que forma otra palabra que conoce, es buena señal de que está atenta al sonido. Decid despacio la palabra del dibujo para que la compare.',
+  },
+];
+
+export const READING_GENERAL: readonly GeneralGuide[] = [
+  {
+    id: 'lectura-acompanar',
+    title: 'Cómo acompañar la lectura inicial',
+    paragraphs: [
+      'A esta edad no se espera que lea palabras. Se trabaja lo de antes: conocer las letras mayúsculas por su nombre y oír cómo empiezan y cómo se parten las palabras.',
+      'Leed cada día juntos un cuento en voz alta y señalad con el dedo lo que leéis. Hablar de las letras que aparecen en el día a día hace más que cualquier ejercicio.',
+      'La voz de la aplicación solo dice palabras, sílabas y nombres de letra, nunca sonidos sueltos. Si queréis ayudar, hacedlo igual: decid la palabra entera y alargad el principio.',
+    ],
+  },
+];
+
 export const MATHS_GENERAL: readonly GeneralGuide[] = [
   {
     id: 'acompanar',

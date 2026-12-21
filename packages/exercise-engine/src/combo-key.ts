@@ -15,6 +15,10 @@ export function comboKeyOf(exercise: Exercise): string {
           ? [p.a, p.b]
           : p.template === 'series'
             ? [p.task, p.pattern, p.attribute, ...p.sequence.map((s) => `${s.kind}/${s.color}`)]
-            : [p.task, p.model?.kind ?? p.target ?? '', ...p.shapes.map((s) => s.kind)];
+            : p.template === 'letters'
+              ? [p.target, ...p.letters]
+              : p.template === 'sounds'
+                ? [p.task, p.target ?? p.word ?? '', ...(p.words ?? p.syllables ?? [])]
+                : [p.task, p.model?.kind ?? p.target ?? '', ...p.shapes.map((s) => s.kind)];
   return `${p.template}:${exercise.level}:${values.join(',')}`;
 }

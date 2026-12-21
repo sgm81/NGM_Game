@@ -107,16 +107,16 @@ for (const [sizeName, size] of SIZES) {
  * The fullest variant of each template (ten objects), so the screenshots show the hardest scene.
  * Each template rotates the object of the theme, so the nine objects all appear.
  */
-const FULLEST: Record<Exclude<Skill, 'shapes' | 'series'>, Parameters<typeof pickExercise>[3]> = {
+const FULLEST: Record<Exclude<Skill, 'shapes' | 'series' | 'letters' | 'sounds'>, Parameters<typeof pickExercise>[3]> = {
   counting: (e) => e.params.template === 'counting' && e.params.count === 10,
   comparison: (e) => e.params.template === 'comparison' && Math.max(e.params.left, e.params.right) === 10,
   addition: (e) => e.params.template === 'addition' && e.params.a + e.params.b === 10,
 };
-const SCENE_NAMES: Record<Exclude<Skill, 'shapes' | 'series'>, string> = { counting: 'contar', comparison: 'comparar', addition: 'sumar' };
+const SCENE_NAMES: Record<Exclude<Skill, 'shapes' | 'series' | 'letters' | 'sounds'>, string> = { counting: 'contar', comparison: 'comparar', addition: 'sumar' };
 const THEMES: ThemeId[] = ['enchanted-forest', 'floating-islands', 'magic-sea', 'ballet-stage'];
 
 for (const [sizeName, size] of SIZES) {
-  for (const [skillIndex, skill] of (Object.keys(FULLEST) as Array<Exclude<Skill, 'shapes' | 'series'>>).entries()) {
+  for (const [skillIndex, skill] of (Object.keys(FULLEST) as Array<Exclude<Skill, 'shapes' | 'series' | 'letters' | 'sounds'>>).entries()) {
     for (const [themeIndex, theme] of THEMES.entries()) {
       test(`visual review: ${skill} in ${theme} (${sizeName})`, async ({ page }) => {
         await page.setViewportSize(size);
@@ -143,7 +143,7 @@ for (const [sizeName, size] of SIZES) {
 /** Close-ups of the ballet objects (dancer, shoe, tutu), at high resolution, to judge their drawing. */
 test.describe('visual review: ballet objects close-up', () => {
   test.use({ deviceScaleFactor: 5 });
-  for (const [skillIndex, skill] of (Object.keys(FULLEST) as Array<Exclude<Skill, 'shapes' | 'series'>>).entries()) {
+  for (const [skillIndex, skill] of (Object.keys(FULLEST) as Array<Exclude<Skill, 'shapes' | 'series' | 'letters' | 'sounds'>>).entries()) {
     test(`ballet object of ${skill}`, async ({ page }) => {
       await page.setViewportSize(DESKTOP);
       await installFakeVoice(page);

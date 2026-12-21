@@ -63,8 +63,9 @@ test.describe('diplomas (RF16)', () => {
     await page.clock.runFor(500);
     await expect(page.getByTestId('diplomas')).toBeVisible();
     await expect(page.locator('[data-testid="gallery-item"][data-state="earned"]')).toHaveCount(1);
-    await expect(page.locator('[data-testid="gallery-item"][data-state="pending"]')).toHaveCount(14);
-    await expect(page.getByTestId('gallery-count')).toHaveText('1 de 15');
+    await expect(page.locator('[data-testid="gallery-item"][data-state="pending"]')).toHaveCount(18);
+    await expect(page.getByTestId('gallery-count').first()).toHaveText('1 de 15');
+    await expect(page.getByTestId('gallery-lectura').getByTestId('gallery-count')).toHaveText('0 de 4');
     await page.getByTestId('diplomas-back').click();
     await expect(page.getByTestId('finished')).toBeVisible();
   });

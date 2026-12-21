@@ -47,6 +47,9 @@ export interface SceneLabels {
   /** Accessible names of the series (the list, and the figure that is missing). Default «Serie» and «hueco». */
   series?: string;
   gap?: string;
+  /** Accessible names of a letter and of a syllable to tap. Default «Letra» and «Sílaba». */
+  letter?: string;
+  syllable?: string;
   keypad: KeypadLabels;
 }
 
