@@ -1,5 +1,6 @@
 import { IndexedDbAssessmentRepository, InMemoryAssessmentRepository } from './assessment-repository';
 import { IndexedDbChallengesRepository, InMemoryChallengesRepository, type ChallengesRepository } from './challenges-repository';
+import { createBackupService, type BackupService } from './backup';
 import { openNuboDb } from './db';
 import { IndexedDbRepository } from './indexeddb-repository';
 import { InMemoryRepository } from './memory-fallback';
@@ -23,6 +24,16 @@ export {
   type ChallengesRepository,
 } from './challenges-repository';
 
+export {
+  BackupError,
+  backupFileName,
+  serializeBackup,
+  type BackupFile,
+  type BackupService,
+  type BackupSummary,
+  type StagedBackup,
+} from './backup';
+
 export interface StorageHandle {
   /** Practice: activities, attempts and progress. */
   repository: ResilientRepository;
@@ -32,6 +43,8 @@ export interface StorageHandle {
   wardrobe?: WardrobeRepository;
   /** Challenges and messages the adult set. Absent in tests that do not use them. */
   challenges?: ChallengesRepository;
+  /** Export and restore of everything on the device. Absent without IndexedDB and in tests that do not use it. */
+  backup?: BackupService;
   /** False when IndexedDB is unavailable and data will not survive a reload. */
   persistent: boolean;
 }
@@ -46,6 +59,7 @@ export async function createStorage(options: ResilientOptions = {}): Promise<Sto
       assessment: new ResilientRepository(new IndexedDbAssessmentRepository(db), options),
       wardrobe: new IndexedDbWardrobeRepository(db),
       challenges: new IndexedDbChallengesRepository(db),
+      backup: createBackupService(db),
       persistent: true,
     };
   } catch {
