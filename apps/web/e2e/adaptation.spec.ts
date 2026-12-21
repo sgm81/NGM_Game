@@ -36,30 +36,34 @@ test.describe('adaptation (RF06)', () => {
     page,
   }) => {
     await startActivity(page);
-    // Exercises rotate counting, comparison, addition: counting answers are 0, 3, 6, 9 and 12.
-    for (let index = 0; index < 14; index++) {
+    // Exercises rotate counting, comparison, addition, shapes: counting answers are 0, 4, 8, 12 and 16.
+    for (let index = 0; index < 17; index++) {
       const shown = await currentExercise(page, index);
-      expect(shown.skill).toBe(['counting', 'comparison', 'addition'][index % 3]);
+      expect(shown.skill).toBe(['counting', 'comparison', 'addition', 'shapes'][index % 4]);
       expect(shown.level).toBe(1);
       await answerAndContinue(page);
     }
 
     // Reload with the window already closed: the decision is recomputed from the stored attempts.
-    const exercise14 = await currentExercise(page, 14);
-    expect(exercise14).toMatchObject({ skill: 'addition', level: 1 });
+    const exercise17 = await currentExercise(page, 17);
+    expect(exercise17).toMatchObject({ skill: 'comparison', level: 1 });
     await page.reload();
     await expect(state(page)).toHaveAttribute('data-state', 'paused');
     await page.getByTestId('resume').click();
     await expect(page.getByTestId('prompt')).toBeVisible();
     await answerAndContinue(page);
+    for (const index of [18, 19]) {
+      await currentExercise(page, index);
+      await answerAndContinue(page);
+    }
 
-    const next = await currentExercise(page, 15);
+    const next = await currentExercise(page, 20);
     expect(next).toMatchObject({ skill: 'counting', level: 2 });
 
     const store = (await readStore(page)) as unknown as {
       attempts: Array<{ skill: string; level: number; firstTryUnaided: boolean; learnerId: string }>;
     };
-    expect(store.attempts).toHaveLength(15);
+    expect(store.attempts).toHaveLength(20);
     expect(store.attempts.every((a) => a.learnerId === 'local' && a.firstTryUnaided)).toBe(true);
   });
 });

@@ -3,7 +3,7 @@ import type { Exercise, ExerciseLevel, Skill } from '@nubo/shared-types';
 import { combinationKey, generateExercise } from './generate';
 
 /** Order in which the skills take turns. The adaptation decides the level of each turn. */
-export const SKILL_ROTATION: readonly Skill[] = ['counting', 'comparison', 'addition'];
+export const SKILL_ROTATION: readonly Skill[] = ['counting', 'comparison', 'addition', 'shapes'];
 
 /** Number of previous exercises whose combinations must not repeat (D6). */
 export const NON_REPETITION_WINDOW = 5;
@@ -11,6 +11,8 @@ export const NON_REPETITION_WINDOW = 5;
 const MAX_CACHED_SESSIONS = 4;
 
 export interface GeneratedSourceOptions {
+  /** Skills that take turns by position. Defaults to all of them; the initial assessment leaves shapes out. */
+  rotation?: readonly Skill[];
   startLevel?: Partial<Record<Skill, ExerciseLevel>>;
   /** Level to practise in the turn of a skill. Replaces the fixed start level (adaptation, D5). */
   selectLevel?: (skill: Skill) => ExerciseLevel;
@@ -27,7 +29,7 @@ export interface GeneratedSourceOptions {
 
 /**
  * Exercise source backed by the generators. The skill is chosen by
- * `index % 3`. Non-repetition keeps no history: the previous exercises of the
+ * `index % rotation length`. Non-repetition keeps no history: the previous exercises of the
  * session are regenerated deterministically (and memoized per session).
  */
 export function createGeneratedExerciseSource(
@@ -37,8 +39,10 @@ export function createGeneratedExerciseSource(
     counting: 1,
     comparison: 1,
     addition: 1,
+    shapes: 1,
     ...options.startLevel,
   };
+  const rotation = options.rotation ?? SKILL_ROTATION;
   const adaptive = Boolean(options.selectLevel || options.selectObjective || options.recentComboKeys);
   const cache = new Map<string, Exercise[]>();
 
@@ -58,7 +62,7 @@ export function createGeneratedExerciseSource(
     // session was reached (fresh start or reload).
     for (let i = list.length; i <= index; i++) {
       const recent = new Set(list.slice(-NON_REPETITION_WINDOW).map(combinationKey));
-      const skill = SKILL_ROTATION[i % SKILL_ROTATION.length]!;
+      const skill = rotation[i % rotation.length]!;
       list.push(
         generateExercise(skill, startLevel[skill], sessionId, i, {
           brief: options.brief,
@@ -71,7 +75,7 @@ export function createGeneratedExerciseSource(
 
   /** Adaptive mode: level and recent combinations come from outside, nothing is regenerated. */
   function adaptiveExercise(sessionId: string, index: number): Exercise {
-    const turn = SKILL_ROTATION[index % SKILL_ROTATION.length]!;
+    const turn = rotation[index % rotation.length]!;
     const chosen = options.selectObjective?.(turn) ?? {
       skill: turn,
       level: options.selectLevel?.(turn) ?? startLevel[turn],

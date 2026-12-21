@@ -1,4 +1,4 @@
-import { assessmentLevel, deriveState } from '@nubo/adaptive-engine';
+import { ASSESSMENT_SKILLS, assessmentLevel, deriveState } from '@nubo/adaptive-engine';
 import type { ExerciseSource, SessionRepository } from '@nubo/exercise-engine';
 import { NON_REPETITION_WINDOW, createGeneratedExerciseSource } from '@nubo/exercise-generators';
 import type { ActivitySession, Attempt, Skill } from '@nubo/shared-types';
@@ -45,6 +45,7 @@ export function createAssessmentRuntime(
   };
 
   const exerciseSource = createGeneratedExerciseSource({
+    rotation: ASSESSMENT_SKILLS,
     selectObjective: (turn: Skill) => ({ skill: turn, level: assessmentLevel(answers, turn) }),
     recentComboKeys: (sessionId) =>
       answers

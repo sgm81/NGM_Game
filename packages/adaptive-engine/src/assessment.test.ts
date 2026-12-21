@@ -2,6 +2,7 @@ import type { Attempt, ExerciseLevel, Skill } from '@nubo/shared-types';
 import { describe, expect, it } from 'vitest';
 import {
   ASSESSMENT,
+  ASSESSMENT_SKILLS,
   RULE_V1,
   assessmentLevel,
   deriveState,
@@ -103,6 +104,18 @@ describe('placement (RF04, RF06)', () => {
     const answers = [...diagnose('counting', [true, true, true]), ...diagnose('comparison', [true, false, true], 2)];
     expect(placeSkills(answers)).toEqual(placeSkills(answers));
     expect(placeSkills([...answers].reverse())).toEqual(placeSkills(answers));
+  });
+});
+
+describe('el diagnóstico no incluye formas (RF04)', () => {
+  it('no hay decisión de colocación de formas y formas sigue en su nivel 1', () => {
+    const answers = [...diagnose('counting', [true, true, true]), ...diagnose('addition', [true, true, true], 3)];
+    expect(placeSkills(answers).some((d) => d.objective.startsWith('shapes'))).toBe(false);
+    const state = deriveState([], { assessment: answers });
+    expect(state.skills.shapes.target).toBe('shapes-1');
+    expect(state.skills.counting.target).toBe('counting-2');
+    expect(ASSESSMENT_SKILLS).toEqual(['counting', 'comparison', 'addition']);
+    expect(ASSESSMENT_SKILLS.length * ASSESSMENT.questionsPerSkill).toBe(ASSESSMENT.totalQuestions);
   });
 });
 

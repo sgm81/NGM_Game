@@ -2,6 +2,8 @@ export { ExerciseScene } from './ExerciseScene';
 export { CountingScene } from './CountingScene';
 export { ComparisonScene } from './ComparisonScene';
 export { AdditionScene } from './AdditionScene';
+export { ShapesScene } from './ShapesScene';
+export { ShapeFlag, SHAPE_COLOR_TOKEN, SHAPE_COLOR_NAMES } from './assets/ShapeArt';
 export type { SceneProps, SceneLabels, OptionView } from './scene';
 export { NumberKeypad, type KeypadKey, type KeypadLabels, type NumberKeypadProps } from './NumberKeypad';
 export { OBJECT_KINDS, ObjectArt, type ObjectKind } from './assets/ObjectArt';

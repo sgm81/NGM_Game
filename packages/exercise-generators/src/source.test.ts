@@ -11,17 +11,23 @@ async function run(sessionId: string, n: number, source = createGeneratedExercis
 
 describe('createGeneratedExerciseSource (D6, D7)', () => {
   it('Rotación de habilidades', async () => {
-    const six = await run('rot', 6);
-    expect(six.map((e) => e.skill)).toEqual([
-      'counting', 'comparison', 'addition', 'counting', 'comparison', 'addition',
+    const eight = await run('rot', 8);
+    expect(eight.map((e) => e.skill)).toEqual([
+      'counting', 'comparison', 'addition', 'shapes', 'counting', 'comparison', 'addition', 'shapes',
     ]);
-    expect(six.every((e) => e.level === 1)).toBe(true);
+    expect(eight.every((e) => e.level === 1)).toBe(true);
+  });
+
+  it('el diagnóstico alterna solo tres habilidades (sin formas)', async () => {
+    const source = createGeneratedExerciseSource({ rotation: ['counting', 'comparison', 'addition'] });
+    const six = await run('dx', 6, source);
+    expect(six.map((e) => e.skill)).toEqual(['counting', 'comparison', 'addition', 'counting', 'comparison', 'addition']);
   });
 
   it('uses the configured start level of each skill', async () => {
     const source = createGeneratedExerciseSource({ startLevel: { addition: 2 } });
-    const six = await run('lvl', 6, source);
-    expect(six.map((e) => e.level)).toEqual([1, 1, 2, 1, 1, 2]);
+    const eight = await run('lvl', 8, source);
+    expect(eight.map((e) => e.level)).toEqual([1, 1, 2, 1, 1, 1, 2, 1]);
   });
 
   it('Cinco ejercicios seguidos distintos sobre 300 ejercicios', async () => {
@@ -53,7 +59,7 @@ describe('createGeneratedExerciseSource (D6, D7)', () => {
 
   it('never fails to generate over many sessions', async () => {
     for (let s = 0; s < 40; s++) {
-      const list = await run(`stress-${s}`, 60, createGeneratedExerciseSource({ startLevel: { counting: 2, comparison: 2, addition: 2 } }));
+      const list = await run(`stress-${s}`, 60, createGeneratedExerciseSource({ startLevel: { counting: 2, comparison: 2, addition: 2, shapes: 2 } }));
       expect(list).toHaveLength(60);
     }
   });
@@ -62,9 +68,9 @@ describe('createGeneratedExerciseSource (D6, D7)', () => {
 describe('adaptive options (D5)', () => {
   it('uses the level given by selectLevel', async () => {
     const source = createGeneratedExerciseSource({ selectLevel: (skill) => (skill === 'counting' ? 2 : 1) });
-    const six = await run('sel', 6, source);
-    expect(six.map((e) => `${e.skill}-${e.level}`)).toEqual([
-      'counting-2', 'comparison-1', 'addition-1', 'counting-2', 'comparison-1', 'addition-1',
+    const eight = await run('sel', 8, source);
+    expect(eight.map((e) => `${e.skill}-${e.level}`)).toEqual([
+      'counting-2', 'comparison-1', 'addition-1', 'shapes-1', 'counting-2', 'comparison-1', 'addition-1', 'shapes-1',
     ]);
   });
 

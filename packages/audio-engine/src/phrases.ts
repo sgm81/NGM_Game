@@ -4,6 +4,12 @@ import { segment, type Phrase, type Segment } from './catalog';
 
 /** What is said when an exercise is presented. Says the same as `exercise.prompt` (tested). */
 export function promptPhrase(exercise: Exercise): Phrase {
+  const shapes = exercise.params;
+  if (shapes.template === 'shapes') {
+    const ask = segment('q-toca-la-figura');
+    if (shapes.task === 'name') return [segment('q-donde-esta-el'), segment(`sh-${shapes.target}`, '?'), ask];
+    return [segment(shapes.task === 'match' ? 'q-misma-forma' : 'q-forma-distinta'), ask];
+  }
   const info = objectInfo(exercise.theme, exercise.objectKind);
   const objectKey = `obj-${exercise.objectKind}`;
   const how = segment(info.gender === 'f' ? 'q-cuantas-f' : 'q-cuantos-m');
@@ -27,7 +33,17 @@ export function promptPhrase(exercise: Exercise): Phrase {
         how,
         segment('q-hay-en-total'),
       ];
+    case 'shapes':
+      return []; // handled above
   }
+}
+
+/** Kind of the shape behind an option id (`f2`), when the exercise is about shapes. */
+function shapeOf(exercise: Exercise, optionId: string): string | null {
+  const p = exercise.params;
+  const index = /^f(\d)$/.exec(optionId)?.[1];
+  if (p.template !== 'shapes' || index === undefined) return null;
+  return p.shapes[Number(index)]?.kind ?? null;
 }
 
 /** What is said after an answer: «¡Magia!» or «¡Casi! Era el diez. ¡Vamos con otro!» / «…grupo de la izquierda. ¡Vamos con otro!». */
@@ -37,6 +53,8 @@ export function feedbackPhrase(exercise: Exercise, result: AttemptResult): Phras
   const again = segment('fb-vamos-con-otro');
   if (solution === 'left') return [segment('fb-casi-era-el'), segment('fb-grupo-izquierda', '.'), again];
   if (solution === 'right') return [segment('fb-casi-era-el'), segment('fb-grupo-derecha', '.'), again];
+  const shape = shapeOf(exercise, solution);
+  if (shape) return [segment('fb-casi-era-el'), segment(`sh-${shape}`, '.'), again];
   const number = /^n(\d+)$/.exec(solution)?.[1];
   if (!number) throw new Error(`Unexpected solution option ${solution}`);
   return [segment('fb-casi-era-el'), segment(`num-${Number(number)}`, '.'), again];
@@ -61,8 +79,10 @@ export function assessmentDonePhrase(): Phrase {
  * What is said when the child chooses something: the number (or the group) and, the first time in an
  * exercise, «Toca ¡Listo!». `null` when the selection says nothing (nothing typed).
  */
-export function selectedPhrase(selection: string, first: boolean): Phrase | null {
+export function selectedPhrase(selection: string, first: boolean, exercise?: Exercise): Phrase | null {
   const hint = first ? [segment('q-toca-listo')] : [];
+  const shape = exercise ? shapeOf(exercise, selection) : null;
+  if (shape) return [segment(`sh-${shape}`, first ? '.' : undefined), ...hint];
   if (selection === 'left' || selection === 'right') {
     return [segment(selection === 'left' ? 'fb-grupo-izquierda' : 'fb-grupo-derecha', first ? '.' : undefined), ...hint];
   }

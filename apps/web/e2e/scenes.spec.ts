@@ -29,18 +29,18 @@ async function advanceTo(page: Page, wanted: string) {
   expect(await template(page)).toBe(wanted);
 }
 
-test('an activity answered correctly goes through the three templates', async ({ page }) => {
+test('an activity answered correctly goes through the templates in turn', async ({ page }) => {
   await startActivity(page);
   const seen: string[] = [];
-  for (let i = 0; i < 6; i++) {
+  for (let i = 0; i < 8; i++) {
     seen.push((await template(page))!);
     await answerCorrectly(page);
     await expect(page.getByTestId('feedback')).toContainText('¡Magia!');
     await page.clock.runFor(2 * SECOND);
     await expect(page.getByTestId('feedback')).toHaveCount(0);
   }
-  expect(seen).toEqual(['counting', 'comparison', 'addition', 'counting', 'comparison', 'addition']);
-  await expect.poll(async () => (await readStore(page)).attempts.length).toBe(6);
+  expect(seen).toEqual(['counting', 'comparison', 'addition', 'shapes', 'counting', 'comparison', 'addition', 'shapes']);
+  await expect.poll(async () => (await readStore(page)).attempts.length).toBe(8);
   expect((await readStore(page)).attempts.every((a) => a.result === 'correct')).toBe(true);
 });
 
@@ -161,12 +161,12 @@ const intersects = (a: Box, b: Box) => {
 
 for (const [name, size] of [['1280×800', DESKTOP], ['820×1180', TABLET]] as const) {
   test(`nothing leaves the screen or overlaps in 20 exercises of each template at ${name}`, async ({ page }) => {
-    test.setTimeout(120_000);
+    test.setTimeout(240_000);
     await page.setViewportSize(size);
     await installFakeVoice(page); // the speaker button is part of the layout
     await startActivity(page);
     const seen: Record<string, number> = {};
-    for (let i = 0; i < 60; i++) {
+    for (let i = 0; i < 80; i++) {
       const kind = (await template(page))!;
       seen[kind] = (seen[kind] ?? 0) + 1;
       const where = `${kind} #${i}`;
@@ -179,7 +179,27 @@ for (const [name, size] of [['1280×800', DESKTOP], ['820×1180', TABLET]] as co
           return { box: { x: r.x, y: r.y, width: r.width, height: r.height }, scene: { x: s.x, y: s.y, width: s.width, height: s.height } };
         }),
       );
-      expect(objects.length, where).toBeGreaterThan(0);
+      if (kind === 'shapes') {
+        // Shapes: every flag is a big enough button and the flags never touch each other.
+        const flags = await page.locator('[data-testid^="option-"]').evaluateAll((els) =>
+          els.map((el) => {
+            const r = el.getBoundingClientRect();
+            return { x: r.x, y: r.y, width: r.width, height: r.height };
+          }),
+        );
+        expect(flags.length, where).toBeGreaterThanOrEqual(3);
+        for (const [a, f] of flags.entries()) {
+          expect(Math.min(f.width, f.height), `${where} flag ${a} too small`).toBeGreaterThanOrEqual(90);
+          for (const [b, g] of flags.entries()) {
+            if (b > a) {
+              const apart = f.x + f.width <= g.x + 0.5 || g.x + g.width <= f.x + 0.5 || f.y + f.height <= g.y + 0.5 || g.y + g.height <= f.y + 0.5;
+              expect(apart, `${where}: flags ${a} and ${b} overlap`).toBe(true);
+            }
+          }
+        }
+      } else {
+        expect(objects.length, where).toBeGreaterThan(0);
+      }
       for (const [a, o] of objects.entries()) {
         expect(o.box.x, `${where} object ${a} left of its scene`).toBeGreaterThanOrEqual(o.scene.x - 0.5);
         expect(o.box.y, `${where} object ${a} above its scene`).toBeGreaterThanOrEqual(o.scene.y - 0.5);
@@ -191,11 +211,11 @@ for (const [name, size] of [['1280×800', DESKTOP], ['820×1180', TABLET]] as co
       }
 
       // Everything the child sees stays inside the window, above the decorated band, with no scrolling.
-      // Wrong on even positions (the tallest state: feedback and Pause visible), right on odd ones.
-      // Answering everything wrongly would make the adaptation recover counting in every turn
-      // and the three templates would stop alternating. With this pattern no window of five
-      // answers of a skill has fewer than two hits, so the rotation stays the same.
-      if (i % 2 === 0) await answerWrongly(page);
+      // Each skill gets a wrong answer (the tallest state: feedback and Pause visible), then a right one,
+      // and so on. Answering everything wrongly would make the adaptation recover counting in every turn
+      // and the four templates would stop alternating. With this pattern no window of five answers of a
+      // skill has fewer than two hits, so the rotation stays the same.
+      if (Math.floor(i / 4) % 2 === 0) await answerWrongly(page);
       else await answerCorrectly(page);
       await expect(page.getByTestId('feedback')).toBeVisible();
       const targets = [
@@ -230,6 +250,6 @@ for (const [name, size] of [['1280×800', DESKTOP], ['820×1180', TABLET]] as co
       await page.clock.runFor(2 * SECOND);
       await expect(page.getByTestId('feedback')).toHaveCount(0);
     }
-    expect(seen).toEqual({ counting: 20, comparison: 20, addition: 20 });
+    expect(seen).toEqual({ counting: 20, comparison: 20, addition: 20, shapes: 20 });
   });
 }
