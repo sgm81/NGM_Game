@@ -1,5 +1,8 @@
 export const SOUND_KEY = 'nubo.sound';
 
+/** Fired on the window when the preference is saved, so every screen that shows the switch stays in step. */
+export const SOUND_EVENT = 'nubo:sound';
+
 type StorageLike = Pick<Storage, 'getItem' | 'setItem'>;
 
 /** Device preference (not the learner's): sound is on unless it was turned off. */
@@ -17,6 +20,7 @@ export function saveSoundPreference(enabled: boolean, storage: StorageLike | nul
   } catch {
     /* private mode: the choice lasts only for this visit */
   }
+  if (typeof window !== 'undefined') window.dispatchEvent(new Event(SOUND_EVENT));
 }
 
 function defaultStorage(): StorageLike | null {

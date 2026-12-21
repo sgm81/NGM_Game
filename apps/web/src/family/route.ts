@@ -6,6 +6,7 @@ export type Route =
   | { kind: 'child' }
   | { kind: 'wardrobe' }
   | { kind: 'diplomas' }
+  | { kind: 'world' }
   | { kind: 'family'; section: Section; subject?: string };
 
 /** The dressing room (RF15), a screen of the child's, reached from the welcome and the finish screens only. */
@@ -13,13 +14,17 @@ export const WARDROBE_HASH = '#/camerino';
 /** «Mis diplomas» (RF16), the gallery of the child, reached from the same two screens. */
 export const DIPLOMAS_HASH = '#/diplomas';
 
+/** The circus corner (RF17), a screen of the child's reached from the welcome and finish screens once the day's activity is done. */
+export const WORLD_HASH = '#/mundo';
+
 /**
  * `#/familia`, `#/familia/<sección>` and `#/familia/<diplomas|recursos>/<materia>` belong to the adult panel;
- * `#/camerino` and `#/diplomas` are the child's own layers; anything else is the child's activity screen.
+ * `#/camerino`, `#/diplomas` and `#/mundo` are the child's own layers; anything else is the child's activity screen.
  */
 export function parseRoute(hash: string): Route {
   if (/^#\/camerino\/?$/.test(hash)) return { kind: 'wardrobe' };
   if (/^#\/diplomas\/?$/.test(hash)) return { kind: 'diplomas' };
+  if (/^#\/mundo\/?$/.test(hash)) return { kind: 'world' };
   const match = /^#\/familia(?:\/([^/?]*)(?:\/([a-z0-9-]+))?)?\/?$/.exec(hash);
   if (!match) return /^#\/familia(?:\/|$)/.test(hash) ? { kind: 'family', section: 'progreso' } : { kind: 'child' };
   const section = SECTIONS.find((s) => s === match[1]) ?? 'progreso';
@@ -42,7 +47,7 @@ export function useRoute(): Route {
   return parseRoute(hash);
 }
 
-/** Leaves the panel (or the dressing room) for the child's screen without keeping a trace of the panel in the address. */
+/** Leaves the panel (the dressing room or the circus corner) for the child's screen without keeping a trace of the panel in the address. */
 export function leaveFamily() {
   history.replaceState(null, '', window.location.pathname + window.location.search);
   window.dispatchEvent(new HashChangeEvent('hashchange'));

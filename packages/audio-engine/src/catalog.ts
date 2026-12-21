@@ -17,8 +17,8 @@ export interface Segment {
 /** A sentence is a sequence of segments. */
 export type Phrase = readonly Segment[];
 
-/** Prefixes: q- questions and connectors, obj- objects (plural), num- numbers in words, fb- corrections, dx- initial assessment, ch- challenges, msg- free text written by the adult, dp- diplomas. */
-export const KEY_PATTERN = /^(q|obj|num|fb|dx|ch|msg|dp)(-[a-z0-9]+)+$/;
+/** Prefixes: q- questions and connectors, obj- objects (plural), num- numbers in words, fb- corrections, dx- initial assessment, ch- challenges, wd- virtual world, msg- free text written by the adult, dp- diplomas. */
+export const KEY_PATTERN = /^(q|obj|num|fb|dx|ch|wd|msg|dp)(-[a-z0-9]+)+$/;
 
 export const NUMBER_WORDS = [
   'cero',
@@ -82,6 +82,22 @@ const STATIC_ENTRIES = {
   'ch-te-faltan': 'Te faltan',
   'ch-dias': 'días.',
   'ch-estrellas': 'estrellas.',
+  'wd-este-es': 'Este es tu rincón del circo.',
+  'wd-toca-lo-que': '¡Toca lo que quieras!',
+  'wd-vuelta': '¡Una vuelta!',
+  'wd-brazos-arriba': '¡Brazos arriba!',
+  'wd-hola-hola': '¡Hola, hola!',
+  'wd-reverencia': '¡Una reverencia!',
+  'wd-nubo-flota': '¡Nubo flota!',
+  'wd-tambor': '¡Pum, pum!',
+  'wd-campana': '¡Din, don!',
+  'wd-globos': '¡Pop, pop!',
+  'wd-nubo-sueno': 'Nubo tiene un poquito de sueño.',
+  'wd-que-rato': '¡Qué rato tan bonito!',
+  'wd-hasta-pronto': 'Hasta pronto.',
+  'wd-abre-al-terminar': 'El circo abre cuando terminas tu actividad.',
+  'wd-hoy-descansa': 'Hoy el circo descansa.',
+  'wd-ya-jugaste': 'Hoy ya has jugado mucho. ¡Mañana más!',
 } as const;
 
 const objectEntries = Object.values(THEME_OBJECTS)

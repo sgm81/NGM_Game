@@ -24,6 +24,7 @@
     "@nubo/points-engine": "workspace:*",
     "@nubo/shared-types": "workspace:*",
     "@nubo/ui": "workspace:*",
+    "@nubo/world-engine": "workspace:*",
     "idb": "^8.0.4",
     "react": "^19.1.0",
     "react-dom": "^19.1.0",

@@ -19,7 +19,7 @@ import {
 import { ExerciseScene } from '@nubo/exercise-renderers';
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createBrowserAudio, type AudioRuntime } from '../audio/browser-audio';
-import { loadSoundPreference, saveSoundPreference } from '../audio/sound-preference';
+import { SOUND_EVENT, loadSoundPreference, saveSoundPreference } from '../audio/sound-preference';
 import { useNarration } from '../audio/useNarration';
 import { strings } from '../strings';
 import { formatClock, stateName } from './format';
@@ -30,6 +30,7 @@ import { FinishStars } from '../wardrobe/FinishStars';
 import { DiplomasLink } from '../diplomas/DiplomasLink';
 import { NewDiplomas } from '../diplomas/NewDiplomas';
 import { WardrobeLink } from '../wardrobe/WardrobeLink';
+import { WorldLink } from '../world/WorldLink';
 import { Shell } from './Shell';
 import { ConfirmButton, answerControls, sceneLabels, withSelection } from './answering';
 import { useActivity, type UseActivityOptions } from './useActivity';
@@ -52,6 +53,12 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
     () => false,
   );
   useNarration(snapshot, audio.narrator, soundOn);
+  // The circus corner has its own sound switch: the preference is shared, so this screen follows it.
+  useEffect(() => {
+    const sync = () => setSoundOn(loadSoundPreference(soundStorage));
+    window.addEventListener(SOUND_EVENT, sync);
+    return () => window.removeEventListener(SOUND_EVENT, sync);
+  }, [soundStorage]);
   const { acknowledge } = useChallenges();
   const changeSound = (enabled: boolean) => {
     setSoundOn(enabled);
@@ -164,6 +171,7 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
             {soundToggle}
             <WardrobeLink />
             <DiplomasLink />
+            <WorldLink narrator={audio.narrator} />
           </div>
           <FamilyLink />
         </Panel>
@@ -321,6 +329,7 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
             </MagicButton>
             <WardrobeLink />
             <DiplomasLink />
+            <WorldLink narrator={audio.narrator} />
           </div>
         </Panel>
       )}
