@@ -24,10 +24,9 @@ export function WorldLink({ narrator }: { narrator: Narrator }) {
         data-testid="world-link"
         data-state="open"
         aria-label={world.linkLabel}
-        className="inline-flex min-h-14 min-w-14 items-center justify-center gap-3 rounded-control border-4 border-ink bg-magic px-6 py-2 text-button font-semibold text-snow no-underline shadow-soft"
+        className="inline-flex size-14 items-center justify-center rounded-full border-4 border-ink bg-magic no-underline shadow-soft"
       >
-        <TentIcon className="size-8 shrink-0" />
-        <span>{world.link}</span>
+        <TentIcon className="size-9 shrink-0" />
       </a>
     );
   }
@@ -46,10 +45,9 @@ export function WorldLink({ narrator }: { narrator: Narrator }) {
           narrator.unlock();
           narrator.say(worldPhrase(reason));
         }}
-        className="inline-flex min-h-14 min-w-14 cursor-pointer items-center justify-center gap-3 rounded-control border-4 border-dashed border-ink-soft bg-parchment px-6 py-2 text-button font-semibold text-ink-soft shadow-soft"
+        className="inline-flex size-14 cursor-pointer items-center justify-center rounded-full border-4 border-dashed border-ink-soft bg-parchment shadow-soft"
       >
-        <LockIcon className="size-8 shrink-0" />
-        <span>{world.link}</span>
+        <LockIcon className="size-9 shrink-0" />
       </button>
       <p
         role="status"
