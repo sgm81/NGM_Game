@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react';
 
-export type Section = 'progreso' | 'calendario' | 'estrellas' | 'retos' | 'mensajes' | 'diplomas' | 'recursos';
-const SECTIONS: readonly Section[] = ['calendario', 'estrellas', 'retos', 'mensajes', 'diplomas', 'recursos'];
+export type Section = 'progreso' | 'calendario' | 'estrellas' | 'retos' | 'mensajes' | 'diplomas' | 'recursos' | 'copia';
+const SECTIONS: readonly Section[] = ['calendario', 'estrellas', 'retos', 'mensajes', 'diplomas', 'recursos', 'copia'];
 export type Route =
   | { kind: 'child' }
   | { kind: 'wardrobe' }
