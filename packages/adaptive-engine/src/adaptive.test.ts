@@ -10,6 +10,8 @@ import {
   objectives,
   prerequisiteOf,
   progressOf,
+  turnSkillOf,
+  SKILLS,
 } from './index';
 import { makeAttempts, window5 } from './test-helpers';
 
@@ -64,11 +66,74 @@ describe('formas en la progresión', () => {
   });
 });
 
+describe('series en la progresión', () => {
+  it('series empieza en el nivel 1 sin respuestas y no depende de contar', () => {
+    const s = initialState();
+    expect(s.skills.series.target).toBe('series-1');
+    expect(nextObjective(s, 'series')).toBe('series-1');
+  });
+
+  it('consolida series 1 y pasa a series 2 con la misma regla', () => {
+    const s = apply(makeAttempts('series', 1, window5(4)));
+    expect(s.decisions[0]).toMatchObject({ outcome: 'consolidate', next: 'series-2', objective: 'series-1' });
+    expect(s.decisions[0]!.reason).toBe(
+      '5 respuestas de series (nivel 1) con 4 aciertos al primer intento: consolidado. Pasa a series (nivel 2).',
+    );
+    expect(nextObjective(s, 'series')).toBe('series-2');
+    expect(progressOf(s).consolidated).toBe(1);
+  });
+
+  it('con 2 o 3 aciertos sigue en series 1', () => {
+    const s = apply(makeAttempts('series', 1, window5(2)));
+    expect(s.decisions[0]).toMatchObject({ outcome: 'stay', next: 'series-1' });
+  });
+
+  it('con 0 o 1 aciertos en series 1 sigue en series 1 (sin prerrequisito) y pide explicación', () => {
+    const s = apply(makeAttempts('series', 1, window5(0)));
+    expect(s.decisions[0]).toMatchObject({ outcome: 'remediate', next: 'series-1', needsExplanation: true });
+    expect(s.skills.series.remediation).toBeNull();
+  });
+
+  it('fallar series 2 recupera series 1 en el turno de series y vuelve al superarlo', () => {
+    const reach = [
+      ...makeAttempts('series', 1, window5(5)),
+      ...makeAttempts('series', 2, window5(0), { startSecond: 10 }),
+    ];
+    const failed = apply(reach);
+    expect(failed.skills.series.remediation).toMatchObject({ prerequisite: 'series-1', from: 'series-2' });
+    expect(nextObjective(failed, 'series')).toBe('series-1');
+    const back = makeAttempts('series', 1, window5(3), { startSecond: 40, turn: 'series', startOrder: 10 });
+    const s = apply([...reach, ...back]);
+    expect(s.skills.series.remediation).toBeNull();
+    expect(nextObjective(s, 'series')).toBe('series-2');
+  });
+
+  it('el turno de cada habilidad sale de la posición con cinco habilidades', () => {
+    const [first] = makeAttempts('series', 1, [true], { turn: 'series', startOrder: 1 });
+    expect(first!.order).toBe(5);
+    expect(turnSkillOf(first!)).toBe('series');
+    expect(turnSkillOf({ ...first!, order: 6 })).toBe('counting');
+    expect(SKILLS).toEqual(['counting', 'comparison', 'addition', 'shapes', 'series']);
+  });
+
+  it('las demás habilidades no cambian con las respuestas de series', () => {
+    const s = apply(makeAttempts('series', 1, window5(5)));
+    expect(nextObjective(s, 'counting')).toBe('counting-1');
+    expect(nextObjective(s, 'shapes')).toBe('shapes-1');
+  });
+});
+
 describe('objectives and prerequisites', () => {
-  it('defines eight objectives', () => {
+  it('defines ten objectives', () => {
     expect(objectives).toEqual([
-      'counting-1', 'counting-2', 'comparison-1', 'comparison-2', 'addition-1', 'addition-2', 'shapes-1', 'shapes-2',
+      'counting-1', 'counting-2', 'comparison-1', 'comparison-2', 'addition-1', 'addition-2', 'shapes-1', 'shapes-2', 'series-1', 'series-2',
     ]);
+  });
+
+  it('Series es independiente de contar', () => {
+    expect(prerequisiteOf('series-1')).toBeNull();
+    expect(prerequisiteOf('series-2')).toBe('series-1');
+    expect(objectiveName('series-2')).toBe('series (nivel 2)');
   });
 
   it('Formas es independiente de contar', () => {
@@ -379,11 +444,11 @@ describe('progress', () => {
     expect(s.objectives['counting-1'].status).toBe('consolidated');
   });
 
-  it('Dos de ocho', () => {
+  it('Dos de diez', () => {
     const p = progressOf(
       apply([...makeAttempts('counting', 1, window5(5)), ...makeAttempts('addition', 1, window5(4), { startSecond: 20 })]),
     );
-    expect(p).toMatchObject({ consolidated: 2, total: 8, percent: 25 });
+    expect(p).toMatchObject({ consolidated: 2, total: 10, percent: 20 });
   });
 
   it('Detalle tras practicar', () => {

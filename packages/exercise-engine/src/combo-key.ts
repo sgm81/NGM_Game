@@ -13,6 +13,8 @@ export function comboKeyOf(exercise: Exercise): string {
         ? [p.left, p.right]
         : p.template === 'addition'
           ? [p.a, p.b]
-          : [p.task, p.model?.kind ?? p.target ?? '', ...p.shapes.map((s) => s.kind)];
+          : p.template === 'series'
+            ? [p.task, p.pattern, p.attribute, ...p.sequence.map((s) => `${s.kind}/${s.color}`)]
+            : [p.task, p.model?.kind ?? p.target ?? '', ...p.shapes.map((s) => s.kind)];
   return `${p.template}:${exercise.level}:${values.join(',')}`;
 }

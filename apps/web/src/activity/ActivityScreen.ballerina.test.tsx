@@ -106,6 +106,7 @@ describe('the correction message and the speaker (D5, D6)', () => {
     expect(strings.incorrect('10')).toBe('¡Casi! Era el 10. ¡Vamos con otro!');
     expect(strings.incorrect(strings.groupName.right)).toBe('¡Casi! Era el grupo de la derecha. ¡Vamos con otro!');
     expect(strings.incorrectParts('10').join(' ')).toBe(strings.incorrect('10'));
+    expect(strings.incorrect('estrella', true)).toBe('¡Casi! Era la estrella. ¡Vamos con otro!');
   });
 
   it('a wrong answer shows the whole message on the screen', async () => {

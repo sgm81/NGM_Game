@@ -1,0 +1,22 @@
+# adaptive-difficulty Delta
+
+## MODIFIED Requirements
+
+### Requirement: Objetivos y prerrequisitos
+Cada combinación de habilidad y nivel SHALL ser un objetivo: contar, comparar, sumar, formas y series, cada una en los niveles 1 y 2 (diez objetivos). Los prerrequisitos SHALL ser: contar 2 ← contar 1; comparar 1 ← contar 1; comparar 2 ← comparar 1; sumar 1 ← contar 1; sumar 2 ← sumar 1; formas 2 ← formas 1; series 2 ← series 1. Contar 1, formas 1 y series 1 no tienen prerrequisito. (RF06)
+
+#### Scenario: Prerrequisito de sumar en nivel 1
+- **WHEN** se consulta el prerrequisito del objetivo sumar 1
+- **THEN** el resultado es contar 1
+
+#### Scenario: Series es independiente de contar
+- **WHEN** se consulta el prerrequisito de series 1 y de series 2
+- **THEN** series 1 no tiene prerrequisito y el de series 2 es series 1
+
+### Requirement: Selección del siguiente objetivo
+Cada ejercicio SHALL elegirse alternando las habilidades contar, comparar, sumar, formas y series, en ese orden, y usando para cada una el objetivo que indique su estado de adaptación. Una habilidad con su nivel máximo consolidado SHALL seguir practicándose en ese nivel. (RF06, RF19)
+
+#### Scenario: Inicio sin historial
+- **GIVEN** un alumno sin respuestas registradas
+- **WHEN** se eligen los cinco primeros ejercicios
+- **THEN** son contar 1, comparar 1, sumar 1, formas 1 y series 1

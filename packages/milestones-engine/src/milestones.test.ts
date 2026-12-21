@@ -49,6 +49,36 @@ describe('diplomas de formas (RF16)', () => {
   });
 });
 
+describe('diplomas de series (RF16)', () => {
+  const seriesRound = (id: string, hits: boolean[], when: string, level: 1 | 2 = 1) =>
+    round('s1', id, hits, when, 'series' as never, level);
+
+  it('Consolidar series 1: el diploma «Objetivo consolidado: series (nivel 1)» con la fecha de la decisión', () => {
+    const attempts = seriesRound('a', [true, true, true, true, false], at('2026-03-02'));
+    const [d] = earnedDiplomas({ attempts, sessions: [] });
+    expect(d).toMatchObject({ id: 'matematicas/objetivo:series-1', day: '2026-03-02', sessionId: 's1' });
+    const def = maths.milestones.find((m) => m.id === 'objetivo:series-1')!;
+    expect(def.name).toBe('Objetivo consolidado: series (nivel 1)');
+  });
+
+  it('series 2 solo se consolida con su propia ronda y no da el de series 1', () => {
+    const attempts = seriesRound('b', [true, true, true, true, true], at('2026-03-03'), 2);
+    expect(ids({ attempts, sessions: [] })).toEqual(['objetivo:series-2']);
+  });
+
+  it('hay un hito y una guía por cada objetivo de series, sin enlaces', () => {
+    for (const objective of ['series-1', 'series-2'] as ObjectiveId[]) {
+      expect(maths.milestones.filter((m) => m.objective === objective)).toHaveLength(1);
+      const guide = maths.guides.find((g) => g.objective === objective)!;
+      expect(guide.title.length).toBeGreaterThan(5);
+      expect(guide.practises.length).toBeGreaterThan(20);
+      expect(guide.helpAtHome.length).toBeGreaterThanOrEqual(3);
+      expect(guide.watchFor.length).toBeGreaterThan(20);
+      expect(JSON.stringify(guide)).not.toMatch(/https?:|<[a-z]/i);
+    }
+  });
+});
+
 describe('milestones (RF16)', () => {
   it('has no diplomas without practice', () => {
     expect(earnedDiplomas({ attempts: [], sessions: [] })).toEqual([]);

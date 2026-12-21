@@ -1,6 +1,7 @@
 import { AdditionScene } from './AdditionScene';
 import { ComparisonScene } from './ComparisonScene';
 import { CountingScene } from './CountingScene';
+import { SeriesScene } from './SeriesScene';
 import { ShapesScene } from './ShapesScene';
 import type { SceneProps } from './scene';
 
@@ -15,5 +16,7 @@ export function ExerciseScene(props: SceneProps) {
       return <AdditionScene {...props} />;
     case 'shapes':
       return <ShapesScene {...props} />;
+    case 'series':
+      return <SeriesScene {...props} />;
   }
 }

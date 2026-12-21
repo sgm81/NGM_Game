@@ -4,7 +4,7 @@ export type ExercisePhase = 'presenting' | 'evaluating' | 'feedback';
 /** Lifecycle status of a persisted activity session. */
 export type SessionStatus = 'in_progress' | 'paused' | 'completed';
 
-export type Skill = 'counting' | 'comparison' | 'addition' | 'shapes';
+export type Skill = 'counting' | 'comparison' | 'addition' | 'shapes' | 'series';
 export type ExerciseLevel = 1 | 2;
 export type ThemeId = 'enchanted-forest' | 'floating-islands' | 'magic-sea' | 'ballet-stage';
 
@@ -33,6 +33,19 @@ export interface ShapeSpec {
 /** `name`: find the named shape. `match`: same shape as the model. `odd`: the one with a different shape. */
 export type ShapesTask = 'name' | 'match' | 'odd';
 
+/** One figure of a series: a shape in a colour. Only one of the two changes along a series. */
+export type SeriesKind = 'circle' | 'square' | 'triangle' | 'star' | 'heart';
+export interface SeriesItem {
+  kind: SeriesKind;
+  color: ShapeColor;
+}
+/** Unit of the pattern: `AB`, `ABB`, `ABC` or `AAB`. */
+export type SeriesPattern = 'AB' | 'ABB' | 'ABC' | 'AAB';
+/** `next`: what comes after (the gap is the last one). `missing`: what is missing in the middle. */
+export type SeriesTask = 'next' | 'missing';
+/** The one property that changes along a series. */
+export type SeriesAttribute = 'shape' | 'color';
+
 /** Parameters of an exercise. Scene, prompt, options and solution all derive from them. */
 export type ExerciseParams =
   | { template: 'counting'; count: number; objects: ScenePoint[] }
@@ -60,13 +73,25 @@ export type ExerciseParams =
       target?: ShapeKind;
       /** `match`: the shape to match. */
       model?: ShapeSpec;
+    }
+  | {
+      template: 'series';
+      task: SeriesTask;
+      pattern: SeriesPattern;
+      attribute: SeriesAttribute;
+      /** The whole series (5 to 7 figures), gap included. */
+      sequence: SeriesItem[];
+      /** Index of the figure that is hidden; the solution is `sequence[gap]`. */
+      gap: number;
+      /** The figures to choose from, in the order of the options (`s0`, `s1`, `s2`). */
+      choices: SeriesItem[];
     };
 
 export interface ExerciseOption {
   id: string;
   label: string;
-  /** A digit to tap, a group of the scene to tap, or a shape to tap (the label is the name of its kind). */
-  kind: 'number' | 'group' | 'shape';
+  /** A digit to tap, a group of the scene to tap, a shape to tap (the label is the name of its kind), or a figure of a series to tap (the label names it). */
+  kind: 'number' | 'group' | 'shape' | 'item';
 }
 
 /** How the child answers: tapping one of the options, or typing the number on an on-screen keypad. */

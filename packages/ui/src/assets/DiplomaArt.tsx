@@ -2,7 +2,7 @@ import { fill, stroke } from '../cn';
 import { ArtDetail, ArtLine, ArtPart, Glint, circlePath, ellipsePath } from './art';
 
 /** What a diploma shows. The art is the whole message: it carries no text to read. */
-export type DiplomaMotif = 'counting' | 'comparison' | 'addition' | 'shapes' | 'activities' | 'streak';
+export type DiplomaMotif = 'counting' | 'comparison' | 'addition' | 'shapes' | 'series' | 'activities' | 'streak';
 
 export interface DiplomaArtProps {
   motif: DiplomaMotif;
@@ -92,6 +92,23 @@ function Motif({ motif, tier }: Pick<DiplomaArtProps, 'motif' | 'tier'>) {
           <g transform="translate(62 60) rotate(-20)">
             <ArtPart d="M-9 -5 H9 V5 H-9 Z" color="mint" light={[ellipsePath(-3, -2.6, 3.5, 1.2)]} outline={O} />
           </g>
+        </>
+      );
+    }
+    case 'series': {
+      // A row that repeats. Level 1: circle, star, circle, star. Level 2: circle, star, triangle, circle, star.
+      const tri = (x: number, y: number, r: number) => `M${x} ${y - r} L${x + r * 0.87} ${y + r * 0.5} L${x - r * 0.87} ${y + r * 0.5} Z`;
+      const row = tier < 2 ? [25, 42, 58, 75] : [23, 37, 51, 65, 79];
+      const figure = (i: number, x: number) => {
+        const unit = tier < 2 ? 2 : 3;
+        const k = i % unit;
+        if (k === 0) return <ArtPart key={x} d={circlePath(x, 50, 5.4)} color="circus-berry" light={[ellipsePath(x - 1.8, 48, 2.2, 1.1)]} outline={O} />;
+        if (k === 1) return <Star key={x} x={x} y={50} size={1.25} />;
+        return <ArtPart key={x} d={tri(x, 50, 6.2)} color="sky" light={[ellipsePath(x - 1.4, 49, 1.8, 0.9)]} outline={O} />;
+      };
+      return (
+        <>
+          {row.map((x, i) => figure(i, x))}
         </>
       );
     }

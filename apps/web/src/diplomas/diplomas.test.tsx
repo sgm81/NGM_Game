@@ -183,7 +183,7 @@ describe('family panel: diplomas and resources by subject (RF16)', () => {
   it('shows the written guides without links or embedded content, for each subject', async () => {
     await openPanel('recursos');
     const guides = await screen.findAllByTestId('guide');
-    expect(guides).toHaveLength(8);
+    expect(guides).toHaveLength(10);
     expect(guides[0]!.textContent).toContain('Contar hasta 5');
     expect(guides[0]!.textContent).toContain('Cómo ayudar en casa');
     expect(screen.getAllByTestId('general-guide')).toHaveLength(2);
