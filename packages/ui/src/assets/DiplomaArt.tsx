@@ -2,7 +2,7 @@ import { fill, stroke } from '../cn';
 import { ArtDetail, ArtLine, ArtPart, Glint, circlePath, ellipsePath } from './art';
 
 /** What a diploma shows. The art is the whole message: it carries no text to read. */
-export type DiplomaMotif = 'counting' | 'comparison' | 'addition' | 'activities' | 'streak';
+export type DiplomaMotif = 'counting' | 'comparison' | 'addition' | 'shapes' | 'activities' | 'streak';
 
 export interface DiplomaArtProps {
   motif: DiplomaMotif;
@@ -67,6 +67,31 @@ function Motif({ motif, tier }: Pick<DiplomaArtProps, 'motif' | 'tier'>) {
           <Dots points={a} r={3} />
           <ArtLine d="M45 46 H55 M50 41 V51" color="gold" width={2.4} outline={O} />
           <Dots points={b} r={3} color="magic" />
+        </>
+      );
+    }
+    case 'shapes': {
+      // Level 1: circle, square and triangle in a row. Level 2: the four, with a square and a rectangle turned.
+      const tri = (x: number, y: number, r: number) => `M${x} ${y - r} L${x + r * 0.87} ${y + r * 0.5} L${x - r * 0.87} ${y + r * 0.5} Z`;
+      if (tier < 2) {
+        return (
+          <>
+            <ArtPart d={circlePath(33, 50, 7.5)} color="circus-berry" light={[ellipsePath(30.5, 47, 3.5, 1.6)]} outline={O} />
+            <ArtPart d="M43 43 H57 V57 H43 Z" color="gold" light={[ellipsePath(48, 46, 3.5, 1.4)]} outline={O} />
+            <ArtPart d={tri(67, 50, 9)} color="sky" light={[ellipsePath(65, 49, 2.6, 1.3)]} outline={O} />
+          </>
+        );
+      }
+      return (
+        <>
+          <ArtPart d={circlePath(38, 38, 7)} color="circus-berry" light={[ellipsePath(35.8, 35.2, 3.2, 1.5)]} outline={O} />
+          <ArtPart d={tri(62, 38, 9)} color="sky" light={[ellipsePath(60, 37, 2.6, 1.3)]} outline={O} />
+          <g transform="translate(38 60) rotate(30)">
+            <ArtPart d="M-6.5 -6.5 H6.5 V6.5 H-6.5 Z" color="gold" light={[ellipsePath(-2, -4, 3, 1.2)]} outline={O} />
+          </g>
+          <g transform="translate(62 60) rotate(-20)">
+            <ArtPart d="M-9 -5 H9 V5 H-9 Z" color="mint" light={[ellipsePath(-3, -2.6, 3.5, 1.2)]} outline={O} />
+          </g>
         </>
       );
     }

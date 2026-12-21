@@ -62,7 +62,7 @@ export function useNarration(
     if (!selection) return;
     const first = seen.hinted !== exercise.id;
     if (first) choice.current.hinted = exercise.id;
-    narrator.selected(selection, first);
+    narrator.selected(selection, first, exercise);
   }, [snapshot, narrator]);
 
   useEffect(() => {

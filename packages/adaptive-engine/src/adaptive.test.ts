@@ -6,6 +6,7 @@ import {
   deriveState,
   initialState,
   nextObjective,
+  objectiveName,
   objectives,
   prerequisiteOf,
   progressOf,
@@ -14,11 +15,66 @@ import { makeAttempts, window5 } from './test-helpers';
 
 const apply = (attempts: Attempt[]) => attempts.reduce(applyAttempt, initialState());
 
+describe('formas en la progresión', () => {
+  it('formas empieza en el nivel 1 sin respuestas y no depende de contar', () => {
+    const s = initialState();
+    expect(s.skills.shapes.target).toBe('shapes-1');
+    expect(nextObjective(s, 'shapes')).toBe('shapes-1');
+  });
+
+  it('consolida formas 1 y pasa a formas 2 con la misma regla', () => {
+    const s = apply(makeAttempts('shapes', 1, window5(4)));
+    expect(s.decisions[0]).toMatchObject({ outcome: 'consolidate', next: 'shapes-2', objective: 'shapes-1' });
+    expect(s.decisions[0]!.reason).toBe(
+      '5 respuestas de formas (nivel 1) con 4 aciertos al primer intento: consolidado. Pasa a formas (nivel 2).',
+    );
+    expect(nextObjective(s, 'shapes')).toBe('shapes-2');
+    expect(progressOf(s).consolidated).toBe(1);
+  });
+
+  it('con 2 o 3 aciertos sigue en formas 1', () => {
+    const s = apply(makeAttempts('shapes', 1, window5(3)));
+    expect(s.decisions[0]).toMatchObject({ outcome: 'stay', next: 'shapes-1' });
+  });
+
+  it('con 0 o 1 aciertos en formas 1 sigue en formas 1 (sin prerrequisito) y pide explicación', () => {
+    const s = apply(makeAttempts('shapes', 1, window5(1)));
+    expect(s.decisions[0]).toMatchObject({ outcome: 'remediate', next: 'shapes-1', needsExplanation: true });
+    expect(s.skills.shapes.remediation).toBeNull();
+  });
+
+  it('fallar formas 2 recupera formas 1 en el turno de formas y vuelve al superarlo', () => {
+    const reach = [
+      ...makeAttempts('shapes', 1, window5(5)),
+      ...makeAttempts('shapes', 2, window5(0), { startSecond: 10 }),
+    ];
+    const failed = apply(reach);
+    expect(failed.skills.shapes.remediation).toMatchObject({ prerequisite: 'shapes-1', from: 'shapes-2' });
+    expect(nextObjective(failed, 'shapes')).toBe('shapes-1');
+    const back = makeAttempts('shapes', 1, window5(3), { startSecond: 40, turn: 'shapes', startOrder: 10 });
+    const s = apply([...reach, ...back]);
+    expect(s.skills.shapes.remediation).toBeNull();
+    expect(nextObjective(s, 'shapes')).toBe('shapes-2');
+  });
+
+  it('las demás habilidades no cambian con las respuestas de formas', () => {
+    const s = apply(makeAttempts('shapes', 1, window5(5)));
+    expect(nextObjective(s, 'counting')).toBe('counting-1');
+    expect(nextObjective(s, 'addition')).toBe('addition-1');
+  });
+});
+
 describe('objectives and prerequisites', () => {
-  it('defines six objectives', () => {
+  it('defines eight objectives', () => {
     expect(objectives).toEqual([
-      'counting-1', 'counting-2', 'comparison-1', 'comparison-2', 'addition-1', 'addition-2',
+      'counting-1', 'counting-2', 'comparison-1', 'comparison-2', 'addition-1', 'addition-2', 'shapes-1', 'shapes-2',
     ]);
+  });
+
+  it('Formas es independiente de contar', () => {
+    expect(prerequisiteOf('shapes-1')).toBeNull();
+    expect(prerequisiteOf('shapes-2')).toBe('shapes-1');
+    expect(objectiveName('shapes-2')).toBe('formas (nivel 2)');
   });
 
   it('Prerrequisito de sumar en nivel 1', () => {
@@ -323,11 +379,11 @@ describe('progress', () => {
     expect(s.objectives['counting-1'].status).toBe('consolidated');
   });
 
-  it('Dos de seis', () => {
+  it('Dos de ocho', () => {
     const p = progressOf(
       apply([...makeAttempts('counting', 1, window5(5)), ...makeAttempts('addition', 1, window5(4), { startSecond: 20 })]),
     );
-    expect(p).toMatchObject({ consolidated: 2, total: 6, percent: 33 });
+    expect(p).toMatchObject({ consolidated: 2, total: 8, percent: 25 });
   });
 
   it('Detalle tras practicar', () => {

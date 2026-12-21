@@ -1,4 +1,5 @@
 import type { Attempt, ExerciseLevel, Skill } from '@nubo/shared-types';
+import { SKILLS } from './objectives';
 
 let counter = 0;
 
@@ -12,9 +13,9 @@ export function makeAttempts(
   const sessionId = options.sessionId ?? 's1';
   return results.map((ok, i) => {
     // With `turn`, the attempt is answered in that skill's turn (positions 1, 2, 3, 4… rotate by skill).
-    const turnIndex = (['counting', 'comparison', 'addition'] as Skill[]).indexOf(options.turn ?? skill);
+    const turnIndex = SKILLS.indexOf(options.turn ?? skill);
     const order = options.turn
-      ? ((options.startOrder ?? 1) - 1 + i) * 3 + turnIndex + 1
+      ? ((options.startOrder ?? 1) - 1 + i) * SKILLS.length + turnIndex + 1
       : (options.startOrder ?? 1) + i;
     const second = (options.startSecond ?? 0) + i;
     return {

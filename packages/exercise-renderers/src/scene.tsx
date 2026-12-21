@@ -11,6 +11,8 @@ import { SCENE_H, SCENE_W, ThemeBackdrop } from './assets/ThemeArt';
  * center to its edge, so it fills the circle the generators reserve for each object.
  */
 export const RADIUS = { counting: 0.1, addition: 0.1, comparison: 0.095 } as const;
+/** Template whose scene is a layer of objects at normalized points. */
+export type ObjectTemplate = keyof typeof RADIUS;
 const objectScale = (radius: number) => (radius * SCENE_H) / 10;
 
 export interface OptionView {
@@ -40,6 +42,8 @@ export interface SceneLabels {
   selected: string;
   /** Spoken to a screen reader while the stimulus is covered. */
   covered: string;
+  /** Accessible name of the model shown in shape exercises. Defaults to «Modelo». */
+  model?: string;
   keypad: KeypadLabels;
 }
 
@@ -106,7 +110,7 @@ export function SceneSvg({
         <CoverArt />
       ) : (
         groups.map((points, i) => (
-          <ObjectsLayer key={i} points={points} kind={exercise.objectKind} radius={RADIUS[exercise.params.template]} />
+          <ObjectsLayer key={i} points={points} kind={exercise.objectKind} radius={RADIUS[exercise.params.template as ObjectTemplate]} />
         ))
       )}
     </svg>

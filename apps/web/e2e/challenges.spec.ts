@@ -103,6 +103,8 @@ test.describe('challenges and messages (RF13, RF14)', () => {
     await page.getByTestId('start').click();
     await expect(page.getByTestId('prompt')).toBeVisible();
     await expect(page.getByTestId('for-you')).toHaveCount(0);
+    // The activity is saved asynchronously: reloading before it is stored would start from the welcome.
+    await expect.poll(async () => (await readAll(page, 'sessions')).length).toBeGreaterThan(0);
     await page.reload();
     await page.getByTestId('resume').waitFor();
     expect(await readAll(page, 'challenges')).toHaveLength(1);

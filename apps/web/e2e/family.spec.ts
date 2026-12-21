@@ -25,7 +25,7 @@ test.describe('adult gate (RF01)', () => {
     await expect(page.getByTestId('family-content')).toHaveCount(0);
     await answerGate(page, true);
     await expect(page.getByTestId('family-content')).toBeVisible();
-    await expect(page.getByTestId('summary')).toContainText('0 de 6 objetivos consolidados');
+    await expect(page.getByTestId('summary')).toContainText('0 de 8 objetivos consolidados');
   });
 
   test('the question can be answered with the keyboard alone', async ({ page }) => {
@@ -143,7 +143,7 @@ test.describe('progress (RF10)', () => {
     await expect(status('comparison-1')).toHaveAttribute('data-status', 'low');
     await expect(status('comparison-2')).toHaveAttribute('data-status', 'unassessed');
     await expect(status('counting-1')).toContainText('Consolidado');
-    await expect(page.getByTestId('summary')).toHaveText('1 de 6 objetivos consolidados · 17 %');
+    await expect(page.getByTestId('summary')).toHaveText('1 de 8 objetivos consolidados · 13 %');
     const row = page.getByTestId('objective-comparison-1');
     await expect(row.getByTestId('answered')).toHaveText('5');
     await expect(row.getByTestId('hits')).toHaveText('1');

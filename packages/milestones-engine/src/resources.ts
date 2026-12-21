@@ -68,6 +68,28 @@ export const MATHS_GUIDES: readonly ObjectiveGuide[] = [
     ],
     watchFor: 'Si el total le sale bien con objetos a la vista y mal de memoria, es lo esperado: mantened el apoyo visual un tiempo más.',
   },
+  {
+    objective: 'shapes-1',
+    title: 'Reconocer formas: círculo, cuadrado, triángulo y rectángulo',
+    practises: 'Saber cómo se llama cada forma básica y encontrarla entre otras, aunque cambie de tamaño o de color.',
+    helpAtHome: [
+      'Buscad formas por casa y por la calle: una pizza es un círculo, una ventana puede ser un rectángulo, un pañuelo doblado es un triángulo.',
+      'Dibujad las cuatro formas juntas y pedidle que señale la que nombráis. Después cambiad los papeles: señaláis vosotros y ella dice el nombre.',
+      'Recortad formas de papel de distintos colores y tamaños, y jugad a agruparlas por forma, no por color.',
+    ],
+    watchFor: 'Es muy común confundir el cuadrado con el rectángulo. Ayuda contar los lados juntos: el cuadrado tiene todos iguales y el rectángulo tiene dos largos y dos cortos.',
+  },
+  {
+    objective: 'shapes-2',
+    title: 'Formas aunque estén giradas o cambien de color',
+    practises: 'Reconocer que una forma sigue siendo la misma aunque esté girada, sea grande o pequeña o tenga otro color, y encontrar la que es distinta entre varias.',
+    helpAtHome: [
+      'Girad una pieza cuadrada y preguntad «¿sigue siendo un cuadrado?». Dejad que la gire ella con las manos y compruebe que no cambia.',
+      'Jugad a «la intrusa»: poned tres piezas de la misma forma y una distinta, de colores variados, y que encuentre la distinta.',
+      'Buscad una forma en objetos distintos: un círculo en un plato, en una moneda y en una rueda.',
+    ],
+    watchFor: 'Un cuadrado muy girado se parece a un rombo y puede despistar. No es un error de comprensión: enseñadle a girar la pieza para verlo derecho.',
+  },
 ];
 
 export const MATHS_GENERAL: readonly GeneralGuide[] = [

@@ -102,6 +102,10 @@ describe('assessment runtime (RF04)', () => {
     expect(progress?.skills.addition.target).toBe('addition-1');
     expect(progress?.decisions.map((d) => d.outcome)).toEqual(['place', 'place', 'place']);
     expect(runtime.answers()).toHaveLength(9);
+    // Shapes are left to the practice: no question, no placement, they start at level 1.
+    expect(runtime.answers().some((a) => a.skill === 'shapes')).toBe(false);
+    expect(progress?.decisions.some((d) => d.objective.startsWith('shapes'))).toBe(false);
+    expect(progress?.skills.shapes.target).toBe('shapes-1');
   });
 
   it('La práctica empieza donde se colocó, también tras recargar', async () => {

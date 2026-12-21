@@ -4,7 +4,7 @@ export type ExercisePhase = 'presenting' | 'evaluating' | 'feedback';
 /** Lifecycle status of a persisted activity session. */
 export type SessionStatus = 'in_progress' | 'paused' | 'completed';
 
-export type Skill = 'counting' | 'comparison' | 'addition';
+export type Skill = 'counting' | 'comparison' | 'addition' | 'shapes';
 export type ExerciseLevel = 1 | 2;
 export type ThemeId = 'enchanted-forest' | 'floating-islands' | 'magic-sea' | 'ballet-stage';
 
@@ -13,6 +13,25 @@ export interface ScenePoint {
   x: number;
   y: number;
 }
+
+/** Basic flat shapes of the shapes skill. */
+export type ShapeKind = 'circle' | 'square' | 'triangle' | 'rectangle';
+export type ShapeColor = 'berry' | 'gold' | 'sky' | 'mint' | 'violet' | 'orange';
+export type ShapeSize = 'small' | 'medium' | 'large';
+
+/** One drawn shape: which shape it is and how it looks (colour, size and turn never change what it is). */
+export interface ShapeSpec {
+  kind: ShapeKind;
+  color: ShapeColor;
+  size: ShapeSize;
+  /** Turn in whole degrees, 0..359. */
+  rotation: number;
+  /** Width over height of a rectangle (at least 1.7). Absent for the other shapes. */
+  aspect?: number;
+}
+
+/** `name`: find the named shape. `match`: same shape as the model. `odd`: the one with a different shape. */
+export type ShapesTask = 'name' | 'match' | 'odd';
 
 /** Parameters of an exercise. Scene, prompt, options and solution all derive from them. */
 export type ExerciseParams =
@@ -31,13 +50,23 @@ export type ExerciseParams =
       b: number;
       aObjects: ScenePoint[];
       bObjects: ScenePoint[];
+    }
+  | {
+      template: 'shapes';
+      task: ShapesTask;
+      /** The shapes to choose from, in the order of the options (`f0`, `f1`…). */
+      shapes: ShapeSpec[];
+      /** `name`: the shape asked for. */
+      target?: ShapeKind;
+      /** `match`: the shape to match. */
+      model?: ShapeSpec;
     };
 
 export interface ExerciseOption {
   id: string;
   label: string;
-  /** A digit to tap, or a group of the scene to tap. */
-  kind: 'number' | 'group';
+  /** A digit to tap, a group of the scene to tap, or a shape to tap (the label is the name of its kind). */
+  kind: 'number' | 'group' | 'shape';
 }
 
 /** How the child answers: tapping one of the options, or typing the number on an on-screen keypad. */
