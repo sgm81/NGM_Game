@@ -196,3 +196,28 @@ for (const [name, size] of [
     await expectCleanLayout(page, ['world-closed', 'world-nubo-still', 'world-ballerina-still', 'world-sound-toggle']);
   });
 }
+
+for (const [name, size] of [
+  ['escritorio 1280×800', DESKTOP],
+  ['tableta vertical 820×1180', TABLET],
+] as const) {
+  test(`the ballerina keeps her proportions in every pose (${name})`, async ({ page }) => {
+    await page.setViewportSize(size);
+    await openDoneDay(page);
+    await enterWorld(page);
+    for (let i = 0; i < 4; i++) {
+      await page.getByTestId('world-ballerina').click();
+      await page.clock.runFor(1200); // past the spin: the pose is settled
+      const shape = await page.evaluate(() => {
+        const svg = document.querySelector('[data-testid="world-ballerina"] svg')!.getBoundingClientRect();
+        const figure = document.querySelector('[data-testid="world-ballerina"] [data-part="figure"]') as SVGGraphicsElement;
+        const m = new DOMMatrix(getComputedStyle(figure).transform === 'none' ? undefined : getComputedStyle(figure).transform);
+        return { ratio: svg.width / svg.height, scaleX: m.a, scaleY: m.d };
+      });
+      // the base drawing is 100×150
+      expect(Math.abs(shape.ratio - 100 / 150), `pose ${i}`).toBeLessThan(0.01);
+      expect(Math.abs(shape.scaleX - shape.scaleY), `pose ${i} is squeezed`).toBeLessThan(0.02);
+      await page.clock.runFor(1000);
+    }
+  });
+}

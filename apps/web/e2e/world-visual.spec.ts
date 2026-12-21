@@ -43,6 +43,8 @@ for (const [sizeName, size] of SIZES) {
     await page.evaluate(() => document.fonts.ready);
     await shot('2-jugando');
     await page.getByTestId('world-ballerina').click();
+    await page.clock.runFor(1000); // the spin is over
+    await page.getByTestId('world-ballerina').click(); // arms up
     await page.getByTestId('world-nubo').click();
     await page.getByTestId('world-prop-bell').click();
     await page.clock.runFor(300);
