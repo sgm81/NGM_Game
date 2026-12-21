@@ -19,6 +19,9 @@ import { adult } from '../challenges/strings';
 import { EMPTY_DATA, loadChallengesData, type ChallengesData } from '../challenges/service';
 import { ChallengesView } from './ChallengesView';
 import { MessagesView } from './MessagesView';
+import { BackupView } from './BackupView';
+import { backupText } from './backup-strings';
+import type { BackupEnv } from './backup-env';
 
 export interface AdultAreaProps {
   storage: StorageHandle;
@@ -30,13 +33,15 @@ export interface AdultAreaProps {
   now?: () => Date;
   /** Injected in tests to fix the question. */
   random?: () => number;
+  /** Browser features of the backup section, replaced in tests. */
+  backupEnv?: BackupEnv;
 }
 
 /**
  * The family panel (RF09, RF10). It is a full-screen layer over the child's screen, with the sober adult
  * look. Whether the gate was passed lives only here: leaving the panel or reloading asks again.
  */
-export default function AdultArea({ storage, section, subject, subjects = SUBJECTS, now, random }: AdultAreaProps) {
+export default function AdultArea({ storage, section, subject, subjects = SUBJECTS, now, random, backupEnv }: AdultAreaProps) {
   const [unlocked, setUnlocked] = useState(false);
   return (
     <div className="fixed inset-0 z-50 overflow-auto bg-mist text-ink" data-testid="family-area">
@@ -52,14 +57,14 @@ export default function AdultArea({ storage, section, subject, subjects = SUBJEC
         {!unlocked ? (
           <AdultGate onPassed={() => setUnlocked(true)} onBack={leaveFamily} random={random} />
         ) : (
-          <Unlocked storage={storage} section={section} subject={subject} subjects={subjects} now={now} />
+          <Unlocked storage={storage} section={section} subject={subject} subjects={subjects} now={now} backupEnv={backupEnv} />
         )}
       </main>
     </div>
   );
 }
 
-function Unlocked({ storage, section, subject, subjects, now }: { storage: StorageHandle; section: Section; subject?: string; subjects: readonly Subject[]; now?: () => Date }) {
+function Unlocked({ storage, section, subject, subjects, now, backupEnv }: { storage: StorageHandle; section: Section; subject?: string; subjects: readonly Subject[]; now?: () => Date; backupEnv?: BackupEnv }) {
   const current = subjects.find((s) => s.id === subject) ?? subjects[0];
   const [data, setData] = useState<PanelData | null>(null);
   const [challenges, setChallenges] = useState<ChallengesData>(EMPTY_DATA);
@@ -86,7 +91,7 @@ function Unlocked({ storage, section, subject, subjects, now }: { storage: Stora
   return (
     <>
       <nav aria-label={family.nav} className="flex flex-wrap gap-2">
-        {(['progreso', 'calendario', 'estrellas', 'retos', 'mensajes', 'diplomas', 'recursos'] as const).map((s) => (
+        {(['progreso', 'calendario', 'estrellas', 'retos', 'mensajes', 'diplomas', 'recursos', 'copia'] as const).map((s) => (
           <a
             key={s}
             href={familyHref(s)}
@@ -109,7 +114,9 @@ function Unlocked({ storage, section, subject, subjects, now }: { storage: Stora
                       ? adult.messagesTitle
                       : s === 'diplomas'
                         ? diplomasPanel.titleDiplomas
-                        : diplomasPanel.titleResources}
+                        : s === 'copia'
+                          ? backupText.title
+                          : diplomasPanel.titleResources}
           </a>
         ))}
       </nav>
@@ -143,6 +150,11 @@ function Unlocked({ storage, section, subject, subjects, now }: { storage: Stora
           <>
             <h2 className="m-0 text-prompt font-semibold">{starsPanel.title}</h2>
             <StarsView data={data} />
+          </>
+        ) : section === 'copia' ? (
+          <>
+            <h2 className="m-0 text-prompt font-semibold">{backupText.title}</h2>
+            <BackupView storage={storage} hasPractice={data.attempts.length > 0} now={now} env={backupEnv} />
           </>
         ) : !current ? (
           <p className="m-0 text-body">{diplomasPanel.noSubjects}</p>

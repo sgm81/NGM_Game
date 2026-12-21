@@ -17,10 +17,10 @@
 { "format": "nubo-backup", "formatVersion": 1, "appVersion": "0.0.0", "dbVersion": 5,
   "exportedAt": "2026-12-21T10:00:00.000Z",
   "stores": { "sessions": [...], "attempts": [...], ... },
-  "checksum": "sha256:<hex de JSON.stringify(stores)>" }
+  "checksum": "crc32:<hex>:<bytes de JSON.stringify(stores)>" }
 ```
 
-Todos los almacenes de la versión de base de datos, con sus valores completos (claves en línea, `keyPath`). Un almacén con clave externa no está soportado y la exportación falla con un error claro (hoy no existe ninguno; una prueba lo vigila). La suma de control detecta truncados y ediciones; no es seguridad. `formatVersion` permite cambiar el contenedor sin tocar `dbVersion`.
+Todos los almacenes de la versión de base de datos, con sus valores completos (claves en línea, `keyPath`). Un almacén con clave externa no está soportado y la exportación falla con un error claro (hoy no existe ninguno; una prueba lo vigila). La suma de control (CRC-32 y longitud, en JavaScript puro: `crypto.subtle` no existe en contextos no seguros como una tableta por `http://` en la red local) detecta truncados y ediciones; no es seguridad. `formatVersion` permite cambiar el contenedor sin tocar `dbVersion`.
 
 ### D2. Exportación genérica
 
