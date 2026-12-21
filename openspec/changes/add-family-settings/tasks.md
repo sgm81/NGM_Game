@@ -26,4 +26,4 @@
 
 ## 5. Cierre
 
-- [ ] 5.1 Pasar la CI local completa (instalación congelada, tipos, pruebas, build, tamaño de bundle, e2e), unir el último `origin/main` y abrir la PR
+- [x] 5.1 Pasar la CI local completa (instalación congelada, tipos, pruebas, build, tamaño de bundle, e2e), unir el último `origin/main` y abrir la PR
