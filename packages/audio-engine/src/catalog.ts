@@ -17,8 +17,8 @@ export interface Segment {
 /** A sentence is a sequence of segments. */
 export type Phrase = readonly Segment[];
 
-/** Prefixes: q- questions and connectors, obj- objects (plural), num- numbers in words, fb- corrections, dx- initial assessment, ch- challenges, wd- virtual world, msg- free text written by the adult. */
-export const KEY_PATTERN = /^(q|obj|num|fb|dx|ch|wd|msg)(-[a-z0-9]+)+$/;
+/** Prefixes: q- questions and connectors, obj- objects (plural), num- numbers in words, fb- corrections, dx- initial assessment, ch- challenges, wd- virtual world, msg- free text written by the adult, dp- diplomas. */
+export const KEY_PATTERN = /^(q|obj|num|fb|dx|ch|wd|msg|dp)(-[a-z0-9]+)+$/;
 
 export const NUMBER_WORDS = [
   'cero',
@@ -75,6 +75,7 @@ const STATIC_ENTRIES = {
   'dx-me-dices': 'Tú me dices cuántos hay.',
   'dx-ya-nos-conocemos': '¡Ya nos conocemos!',
   'dx-a-jugar': 'Ahora vamos a jugar.',
+  'dp-diploma-nuevo': '¡Tienes un diploma nuevo!',
   'ch-lo-conseguiste': '¡Lo conseguiste!',
   'ch-te-falta-un-dia': 'Te falta un día.',
   'ch-te-falta-una-estrella': 'Te falta una estrella.',

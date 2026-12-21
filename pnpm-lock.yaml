@@ -31,6 +31,9 @@ importers:
       '@nubo/exercise-renderers':
         specifier: workspace:*
         version: link:../../packages/exercise-renderers
+      '@nubo/milestones-engine':
+        specifier: workspace:*
+        version: link:../../packages/milestones-engine
       '@nubo/points-engine':
         specifier: workspace:*
         version: link:../../packages/points-engine
@@ -241,6 +244,25 @@ importers:
       react-dom:
         specifier: ^19.1.0
         version: 19.3.1(react@19.3.1)
+      typescript:
+        specifier: ^5.9.0
+        version: 5.9.3
+      vitest:
+        specifier: ^3.2.0
+        version: 3.2.7(@types/node@22.20.8)(jiti@2.7.0)(jsdom@26.1.0)(lightningcss@1.33.0)(terser@5.51.4)(tsx@4.23.16)
+
+  packages/milestones-engine:
+    dependencies:
+      '@nubo/adaptive-engine':
+        specifier: workspace:*
+        version: link:../adaptive-engine
+      '@nubo/shared-types':
+        specifier: workspace:*
+        version: link:../shared-types
+    devDependencies:
+      '@types/node':
+        specifier: ^22.20.8
+        version: 22.20.8
       typescript:
         specifier: ^5.9.0
         version: 5.9.3

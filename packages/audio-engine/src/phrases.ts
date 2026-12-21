@@ -157,3 +157,8 @@ export function worldPhrase(name: WorldPhraseName): Phrase {
       return [segment('wd-ya-jugaste')];
   }
 }
+
+/** A diploma was earned at the end of the activity (RF16). */
+export function diplomaPhrase(): Phrase {
+  return [segment('dp-diploma-nuevo')];
+}

@@ -20,6 +20,7 @@
     "@nubo/exercise-engine": "workspace:*",
     "@nubo/exercise-generators": "workspace:*",
     "@nubo/exercise-renderers": "workspace:*",
+    "@nubo/milestones-engine": "workspace:*",
     "@nubo/points-engine": "workspace:*",
     "@nubo/shared-types": "workspace:*",
     "@nubo/ui": "workspace:*",
