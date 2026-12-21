@@ -1,7 +1,7 @@
 import type { Challenge, Message } from '@nubo/challenges-engine';
 import type { Purchase, Wardrobe } from '@nubo/points-engine';
 import type { ActivitySession, Attempt, LearnerProgress } from '@nubo/shared-types';
-import { openDB, type DBSchema, type IDBPDatabase } from 'idb';
+import { openDB, type DBSchema, type IDBPDatabase, type IDBPTransaction, type StoreNames } from 'idb';
 
 export const DB_NAME = 'nubo';
 export const DB_VERSION = 5;
@@ -62,40 +62,61 @@ export interface NuboDB extends DBSchema {
 
 export type NuboDatabase = IDBPDatabase<NuboDB>;
 
+type UpgradeTx = IDBPTransaction<NuboDB, StoreNames<NuboDB>[], 'versionchange'>;
+
+/** One step of the schema: what version `n` adds on top of version `n - 1`. */
+type Migration = (db: NuboDatabase, transaction: UpgradeTx) => void;
+
+/**
+ * The upgrade path, one step per version (index 0 is version 1). The app upgrades with it and the backup
+ * restore reuses it to bring an older file up to date (add-data-backup D4).
+ */
+const MIGRATIONS: readonly Migration[] = [
+  (db) => {
+    const sessions = db.createObjectStore('sessions', { keyPath: 'id' });
+    sessions.createIndex('by-updated', 'updatedAt');
+    const attempts = db.createObjectStore('attempts', { keyPath: 'id' });
+    attempts.createIndex('by-session', 'sessionId');
+  },
+  (db, transaction) => {
+    // Sessions and attempts of version 1 are kept as they are. Old attempts have no
+    // learnerId, so the index skips them and the adaptation ignores them.
+    transaction.objectStore('attempts').createIndex('by-learner', 'learnerId');
+    db.createObjectStore('progress', { keyPath: 'learnerId' });
+  },
+  (db) => {
+    // Only adds stores: nothing stored before is read, moved or changed.
+    const sessions = db.createObjectStore('assessment-sessions', { keyPath: 'id' });
+    sessions.createIndex('by-updated', 'updatedAt');
+    const attempts = db.createObjectStore('assessment-attempts', { keyPath: 'id' });
+    attempts.createIndex('by-session', 'sessionId');
+  },
+  (db) => {
+    const purchases = db.createObjectStore('purchases', { keyPath: 'id' });
+    purchases.createIndex('by-item', 'itemId', { unique: true });
+    db.createObjectStore('wardrobe', { keyPath: 'learnerId' });
+  },
+  (db) => {
+    db.createObjectStore('challenges', { keyPath: 'id' }).createIndex('by-learner', 'learnerId');
+    db.createObjectStore('messages', { keyPath: 'id' }).createIndex('by-learner', 'learnerId');
+  },
+];
+
+/** Runs the steps after `from` up to and including `to` (default: the current version). */
+export function applyMigrations(db: NuboDatabase, transaction: UpgradeTx, from: number, to: number = DB_VERSION) {
+  for (let version = from + 1; version <= to; version++) MIGRATIONS[version - 1]?.(db, transaction);
+}
+
 /** Opens (and on first run creates) the local database. */
 export function openNuboDb(name: string = DB_NAME): Promise<NuboDatabase> {
-  return openDB<NuboDB>(name, DB_VERSION, {
-    upgrade(db, oldVersion, _newVersion, transaction) {
-      if (oldVersion < 1) {
-        const sessions = db.createObjectStore('sessions', { keyPath: 'id' });
-        sessions.createIndex('by-updated', 'updatedAt');
-        const attempts = db.createObjectStore('attempts', { keyPath: 'id' });
-        attempts.createIndex('by-session', 'sessionId');
-      }
-      if (oldVersion < 2) {
-        // Sessions and attempts of version 1 are kept as they are. Old attempts have no
-        // learnerId, so the index skips them and the adaptation ignores them.
-        transaction.objectStore('attempts').createIndex('by-learner', 'learnerId');
-        db.createObjectStore('progress', { keyPath: 'learnerId' });
-      }
-      if (oldVersion < 3) {
-        // Only adds stores: nothing stored before is read, moved or changed.
-        const sessions = db.createObjectStore('assessment-sessions', { keyPath: 'id' });
-        sessions.createIndex('by-updated', 'updatedAt');
-        const attempts = db.createObjectStore('assessment-attempts', { keyPath: 'id' });
-        attempts.createIndex('by-session', 'sessionId');
-      }
-      if (oldVersion < 4) {
-        // Only adds stores: nothing stored before is read, moved or changed.
-        const purchases = db.createObjectStore('purchases', { keyPath: 'id' });
-        purchases.createIndex('by-item', 'itemId', { unique: true });
-        db.createObjectStore('wardrobe', { keyPath: 'learnerId' });
-      }
-      if (oldVersion < 5) {
-        // Only adds stores: nothing stored before is read, moved or changed.
-        db.createObjectStore('challenges', { keyPath: 'id' }).createIndex('by-learner', 'learnerId');
-        db.createObjectStore('messages', { keyPath: 'id' }).createIndex('by-learner', 'learnerId');
-      }
+  return openNuboDbAt(name, DB_VERSION);
+}
+
+/** Opens a database at a given version: older ones only to build a restore staging copy. */
+export function openNuboDbAt(name: string, version: number): Promise<NuboDatabase> {
+  return openDB<NuboDB>(name, version, {
+    upgrade(db, oldVersion, newVersion, transaction) {
+      applyMigrations(db, transaction, oldVersion, newVersion ?? version);
     },
   });
 }
