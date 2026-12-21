@@ -1,8 +1,9 @@
-import { WORLD_DAILY_MS, WORLD_SESSION_MS, WORLD_WIND_DOWN_MS, type DayKey } from './access';
+import { WORLD_WIND_DOWN_MS, worldLimits, type DayKey, type WorldAccessConfig } from './access';
 
 /** Length of the visit that starts now: a full visit, or what is left of the day. */
-export function visitLengthMs(usedMs: number): number {
-  return Math.min(WORLD_SESSION_MS, Math.max(0, WORLD_DAILY_MS - Math.max(0, usedMs)));
+export function visitLengthMs(usedMs: number, config?: Pick<WorldAccessConfig, 'visitMs'>): number {
+  const { sessionMs, dailyMs } = worldLimits(config);
+  return Math.min(sessionMs, Math.max(0, dailyMs - Math.max(0, usedMs)));
 }
 
 export type VisitPhase = 'playing' | 'winding-down' | 'over';
@@ -34,7 +35,7 @@ export function usedToday(usage: WorldUsage | null | undefined, today: DayKey): 
 }
 
 /** Adds the time of a visit to today's usage; a visit is never charged for more than its length. */
-export function addUsage(usage: WorldUsage | null | undefined, today: DayKey, spentMs: number, lengthMs: number): WorldUsage {
+export function addUsage(usage: WorldUsage | null | undefined, today: DayKey, spentMs: number, lengthMs: number, config?: Pick<WorldAccessConfig, 'visitMs'>): WorldUsage {
   const spent = Math.min(lengthMs, Math.max(0, Number.isFinite(spentMs) ? spentMs : 0));
-  return { day: today, usedMs: Math.min(WORLD_DAILY_MS, usedToday(usage, today) + Math.round(spent)) };
+  return { day: today, usedMs: Math.min(worldLimits(config).dailyMs, usedToday(usage, today) + Math.round(spent)) };
 }

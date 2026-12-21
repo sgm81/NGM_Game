@@ -10,6 +10,7 @@ import { Panel, SpeakerButton, StarShape } from '@nubo/ui';
 import { useEffect, useMemo, useRef } from 'react';
 import type { ChallengeItem } from './service';
 import { useChallenges } from './ChallengesProvider';
+import { useFeature, useSettings } from '../settings/SettingsProvider';
 import { child } from './strings';
 
 export type Row =
@@ -96,16 +97,19 @@ export function ForYou({ mode, narrator, canSpeak }: ForYouProps) {
   const { ready, refresh } = useChallenges();
   const rows = useForYouRows(mode);
   useEffect(refresh, [refresh]);
+  // The family can close the card (RF11) or leave it silent: the speakers still read on a tap.
+  const open = useFeature('forYou');
+  const autoRead = useSettings().settings.sound.autoVoice;
 
   const spoken = useRef<string | null>(null);
   const first = rows[0];
   useEffect(() => {
-    if (!canSpeak || !first || spoken.current === first.id) return;
+    if (!open || !autoRead || !canSpeak || !first || spoken.current === first.id) return;
     spoken.current = first.id;
     narrator.say(first.phrase);
-  }, [canSpeak, first, narrator]);
+  }, [open, autoRead, canSpeak, first, narrator]);
 
-  if (!ready || rows.length === 0) return null;
+  if (!open || !ready || rows.length === 0) return null;
   const hear = (row: Row) => {
     narrator.stopped();
     narrator.unlock();

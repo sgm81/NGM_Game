@@ -45,7 +45,8 @@ describe('routes', () => {
 
   it('an unknown section of the panel still asks the gate (it is not the child screen)', () => {
     expect(parseRoute('#/familia/otra/cosa')).toEqual({ kind: 'family', section: 'progreso' });
-    expect(parseRoute('#/familia/ajustes')).toEqual({ kind: 'family', section: 'progreso' });
+    expect(parseRoute('#/familia/ajustes-raros')).toEqual({ kind: 'family', section: 'progreso' });
+    expect(parseRoute('#/familia/ajustes')).toEqual({ kind: 'family', section: 'ajustes' });
   });
 
   it('anything else is the child screen', () => {

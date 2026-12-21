@@ -1,5 +1,6 @@
 import { DiplomaArt } from '@nubo/ui';
 import { useEffect } from 'react';
+import { useFeature } from '../settings/SettingsProvider';
 import { DIPLOMAS_HASH } from '../family/route';
 import { useDiplomas } from './DiplomasProvider';
 import { diplomas as text } from './strings';
@@ -11,6 +12,8 @@ import { diplomas as text } from './strings';
 export function DiplomasLink() {
   const { diplomas, refresh, ready } = useDiplomas();
   useEffect(refresh, [refresh]);
+  // Closed by the family (RF11): no button, the data stays.
+  if (!useFeature('diplomas')) return null;
   return (
     <a
       href={DIPLOMAS_HASH}

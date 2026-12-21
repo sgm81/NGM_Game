@@ -3,6 +3,7 @@ import { LockIcon, TentIcon } from '@nubo/ui';
 import type { WorldClosedReason } from '@nubo/world-engine';
 import { useEffect, useState } from 'react';
 import { WORLD_HASH } from '../family/route';
+import { useSettings } from '../settings/SettingsProvider';
 import { world } from './strings';
 import { useWorld } from './WorldProvider';
 
@@ -15,7 +16,9 @@ export function WorldLink({ narrator }: { narrator: Narrator }) {
   const { ready, access, refresh } = useWorld();
   useEffect(refresh, [refresh]);
   const [asked, setAsked] = useState<WorldClosedReason | null>(null);
-  if (!ready) return null;
+  // The family can switch the circus off (RF11): no entry at all.
+  const enabled = useSettings().settings.world.enabled;
+  if (!ready || !enabled) return null;
 
   if (access.open) {
     return (

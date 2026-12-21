@@ -2,6 +2,7 @@ import { diplomaPhrase, type Narrator } from '@nubo/audio-engine';
 import { SUBJECTS, type Diploma } from '@nubo/milestones-engine';
 import { DiplomaArt, Sparkles } from '@nubo/ui';
 import { useEffect, useRef } from 'react';
+import { useFeature } from '../settings/SettingsProvider';
 import { artOf } from './art';
 import { useDiplomas } from './DiplomasProvider';
 import { diplomas as text } from './strings';
@@ -19,14 +20,15 @@ export function defOf(diploma: Diploma) {
 export function NewDiplomas({ sessionId, narrator, announce }: { sessionId: string; narrator: Narrator; announce: boolean }) {
   const { diplomas, refresh, ready } = useDiplomas();
   useEffect(refresh, [refresh]);
+  const open = useFeature('diplomas');
   const mine = diplomas.filter((d) => d.sessionId === sessionId);
   const spoken = useRef<string | null>(null);
   useEffect(() => {
-    if (!ready || mine.length === 0 || !announce || spoken.current === sessionId) return;
+    if (!open || !ready || mine.length === 0 || !announce || spoken.current === sessionId) return;
     spoken.current = sessionId;
     narrator.say(diplomaPhrase());
-  }, [ready, mine.length, announce, sessionId, narrator]);
-  if (!ready || mine.length === 0) return null;
+  }, [open, ready, mine.length, announce, sessionId, narrator]);
+  if (!open || !ready || mine.length === 0) return null;
   return (
     <div data-testid="new-diplomas" role="status" className="nubo-fade-in relative flex items-center gap-3">
       <Sparkles />

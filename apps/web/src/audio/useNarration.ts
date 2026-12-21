@@ -1,6 +1,7 @@
 import { assessmentDonePhrase, type Narrator } from '@nubo/audio-engine';
 import { useEffect, useRef } from 'react';
 import type { ActivitySnapshot } from '../activity/useActivity';
+import { useSettings } from '../settings/SettingsProvider';
 
 type Kind = 'none' | 'loading' | 'presenting' | 'evaluating' | 'feedback' | 'stopped' | 'done' | 'other';
 
@@ -30,6 +31,11 @@ export function useNarration(
   useEffect(() => {
     narrator.setEnabled(enabled);
   }, [narrator, enabled]);
+  // «Lectura automática» of the family settings (RF11): off, nothing is read by itself.
+  const { autoVoice } = useSettings().settings.sound;
+  useEffect(() => {
+    narrator.setAutoVoice(autoVoice);
+  }, [narrator, autoVoice]);
 
   // What the child chooses is read aloud as they choose it. A selection that was already there
   // (a reload, a resume) is adopted silently.

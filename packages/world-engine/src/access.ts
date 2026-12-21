@@ -15,6 +15,8 @@ export interface WorldAccessConfig {
   requireActivity: boolean;
   /** Days of the week on which the world may open. */
   days: readonly Weekday[];
+  /** Longest single visit in ms (family settings, RF11). Absent: `WORLD_SESSION_MS`. The day's limit is twice this. */
+  visitMs?: number;
 }
 
 export const DEFAULT_WORLD_ACCESS: WorldAccessConfig = { requireActivity: true, days: ALL_WEEKDAYS };
@@ -26,6 +28,13 @@ export const WORLD_SESSION_MS = 5 * 60_000;
 export const WORLD_DAILY_MS = 10 * 60_000;
 /** The last stretch of a visit in which the child is told, calmly, that it is ending. */
 export const WORLD_WIND_DOWN_MS = 30_000;
+
+/** The longest visit and the most time per day that a configuration allows. Without `visitMs` they are the defaults. */
+export function worldLimits(config?: Pick<WorldAccessConfig, 'visitMs'>): { sessionMs: number; dailyMs: number } {
+  const visit = config?.visitMs;
+  if (visit === undefined || !Number.isFinite(visit) || visit <= 0) return { sessionMs: WORLD_SESSION_MS, dailyMs: WORLD_DAILY_MS };
+  return { sessionMs: visit, dailyMs: visit * 2 };
+}
 
 export type WorldClosedReason = 'day-closed' | 'needs-activity' | 'rested';
 export type WorldAccess = { open: true } | { open: false; reason: WorldClosedReason };
@@ -49,6 +58,6 @@ export function weekdayOf(day: DayKey): Weekday {
 export function worldAccess({ config, today, practiceDays, usedMs }: WorldAccessInput): WorldAccess {
   if (!config.days.includes(weekdayOf(today))) return { open: false, reason: 'day-closed' };
   if (config.requireActivity && !practiceDays.has(today)) return { open: false, reason: 'needs-activity' };
-  if (usedMs >= WORLD_DAILY_MS) return { open: false, reason: 'rested' };
+  if (usedMs >= worldLimits(config).dailyMs) return { open: false, reason: 'rested' };
   return { open: true };
 }

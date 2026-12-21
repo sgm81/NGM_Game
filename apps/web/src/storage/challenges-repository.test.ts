@@ -57,7 +57,7 @@ describe('IndexedDB upgrade from version 4 to 5 (Migración desde la versión 4)
   it('keeps every earlier store and adds empty challenge and message stores', async () => {
     await createV4('chal-migrate');
     const db = await openNuboDb('chal-migrate');
-    expect(db.version).toBe(5);
+    expect(db.version).toBe(6);
     expect([...db.objectStoreNames]).toEqual(expect.arrayContaining(['challenges', 'messages']));
     const practice = new IndexedDbRepository(db);
     expect((await practice.loadSessions()).map((s) => s.id)).toEqual(['practice-1']);

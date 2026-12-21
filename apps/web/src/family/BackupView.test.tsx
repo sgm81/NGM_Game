@@ -54,7 +54,7 @@ const view = (storage: StorageHandle, env: BackupEnv, hasPractice = true) =>
     </UiProvider>,
   );
 
-const STORES = ['sessions', 'attempts', 'progress', 'assessment-sessions', 'assessment-attempts', 'purchases', 'wardrobe', 'challenges', 'messages'];
+const STORES = ['sessions', 'attempts', 'progress', 'assessment-sessions', 'assessment-attempts', 'purchases', 'wardrobe', 'challenges', 'messages', 'settings'];
 function backupText(over: { dbVersion?: number; stores?: Record<string, unknown[]>; checksum?: string } = {}) {
   const stores = over.stores ?? Object.fromEntries(STORES.map((s) => [s, [] as unknown[]]));
   return JSON.stringify({

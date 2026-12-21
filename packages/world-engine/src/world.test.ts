@@ -8,6 +8,7 @@ import {
   addUsage,
   usedToday,
   visitLengthMs,
+  worldLimits,
   visitState,
   weekdayOf,
   worldAccess,
@@ -106,5 +107,29 @@ describe('visit limits (RF17)', () => {
     expect(addUsage({ day: TUESDAY, usedMs: 9 * MIN }, TUESDAY, 5 * MIN, 5 * MIN).usedMs).toBe(WORLD_DAILY_MS);
     expect(addUsage({ day: '2026-03-02', usedMs: 9 * MIN }, TUESDAY, 1000, 5 * MIN)).toEqual({ day: TUESDAY, usedMs: 1000 });
     expect(addUsage(null, TUESDAY, -5, 5 * MIN).usedMs).toBe(0);
+  });
+});
+
+describe('visit length from the family settings (RF11)', () => {
+  it('without a configured length everything is as before', () => {
+    expect(worldLimits()).toEqual({ sessionMs: WORLD_SESSION_MS, dailyMs: WORLD_DAILY_MS });
+    expect(worldLimits(DEFAULT_WORLD_ACCESS)).toEqual({ sessionMs: WORLD_SESSION_MS, dailyMs: WORLD_DAILY_MS });
+    expect(worldLimits({ visitMs: -1 })).toEqual({ sessionMs: WORLD_SESSION_MS, dailyMs: WORLD_DAILY_MS });
+  });
+
+  it('a shorter visit shortens the day too (twice the visit)', () => {
+    const config = { ...DEFAULT_WORLD_ACCESS, visitMs: 3 * 60_000 };
+    expect(visitLengthMs(0, config)).toBe(3 * 60_000);
+    expect(visitLengthMs(5 * 60_000, config)).toBe(60_000);
+    expect(visitLengthMs(6 * 60_000, config)).toBe(0);
+    expect(worldAccess({ ...base, config, usedMs: 6 * 60_000 })).toEqual({ open: false, reason: 'rested' });
+    expect(worldAccess({ ...base, config, usedMs: 5 * 60_000 })).toEqual({ open: true });
+    expect(addUsage(null, TUESDAY, 10 * 60_000, 10 * 60_000, config).usedMs).toBe(6 * 60_000);
+  });
+
+  it('a longer visit lengthens it', () => {
+    const config = { ...DEFAULT_WORLD_ACCESS, visitMs: 8 * 60_000 };
+    expect(visitLengthMs(0, config)).toBe(8 * 60_000);
+    expect(visitLengthMs(8 * 60_000, config)).toBe(8 * 60_000);
   });
 });

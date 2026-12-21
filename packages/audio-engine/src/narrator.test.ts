@@ -209,4 +209,34 @@ describe('narrator: what the child chooses', () => {
     await flush();
     expect(on.speaker.spokenText).toEqual([]);
   });
+
+  it('Lectura automática apagada: nothing is read by itself, the effects still sound, a tap still speaks', async () => {
+    const { narrator, speaker, effects } = setup();
+    narrator.setAutoVoice(false);
+    const e = exercise(0);
+    narrator.presented(e);
+    narrator.selected('n1', true);
+    narrator.answered(e, 'correct');
+    narrator.acknowledged();
+    await flush();
+    expect(speaker.spokenText).toEqual([]);
+    expect(effects.played).toEqual(['correct']);
+    narrator.replay(e);
+    await flush();
+    expect(speaker.spokenText).toEqual([e.prompt]);
+    speaker.finish();
+    narrator.setAutoVoice(true);
+    narrator.presented(exercise(1));
+    await flush();
+    expect(speaker.spokenText).toHaveLength(2);
+  });
+
+  it('Lectura automática apagada y sonido apagado: silence', async () => {
+    const { narrator, speaker, effects } = setup(false);
+    narrator.setAutoVoice(false);
+    narrator.replay(exercise(0));
+    await flush();
+    expect(speaker.spokenText).toEqual([]);
+    expect(effects.played).toEqual([]);
+  });
 });

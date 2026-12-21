@@ -20,7 +20,8 @@ import { seriesWord } from '@nubo/exercise-generators';
 import { ExerciseScene } from '@nubo/exercise-renderers';
 import { useEffect, useRef, useState, useSyncExternalStore, type ReactNode } from 'react';
 import { createBrowserAudio, type AudioRuntime } from '../audio/browser-audio';
-import { SOUND_EVENT, loadSoundPreference, saveSoundPreference } from '../audio/sound-preference';
+import { saveSoundPreference } from '../audio/sound-preference';
+import { useSoundOn } from '../audio/useSoundOn';
 import { useNarration } from '../audio/useNarration';
 import { strings } from '../strings';
 import { formatClock, stateName } from './format';
@@ -47,19 +48,13 @@ export function ActivityScreen(props: ActivityScreenProps = {}) {
   const { audio: injectedAudio, soundStorage, ...activityOptions } = props;
   const { ready, snapshot, remainingMs, unsaved, persistent, send, startNew } = useActivity(activityOptions);
   const [audio] = useState<AudioRuntime>(() => injectedAudio ?? createBrowserAudio());
-  const [soundOn, setSoundOn] = useState(() => loadSoundPreference(soundStorage));
+  const [soundOn, setSoundOn] = useSoundOn(soundStorage);
   const voiceAvailable = useSyncExternalStore(
     audio.speaker.subscribe,
     () => audio.speaker.available,
     () => false,
   );
   useNarration(snapshot, audio.narrator, soundOn);
-  // The circus corner has its own sound switch: the preference is shared, so this screen follows it.
-  useEffect(() => {
-    const sync = () => setSoundOn(loadSoundPreference(soundStorage));
-    window.addEventListener(SOUND_EVENT, sync);
-    return () => window.removeEventListener(SOUND_EVENT, sync);
-  }, [soundStorage]);
   const { acknowledge } = useChallenges();
   const changeSound = (enabled: boolean) => {
     setSoundOn(enabled);
